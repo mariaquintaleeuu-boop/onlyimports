@@ -314,7 +314,7 @@
   "type": "Sombras y paletas",
   "price": 16000,
   "offer": 0,
-  "stock": 1,
+  "stock": 0,
   "img": "img/p/04ded7202258b853.jpg",
   "mp": "",
   "variants": [],
@@ -962,7 +962,7 @@
   "type": "Bálsamos y tintes",
   "price": 28000,
   "offer": 0,
-  "stock": 1,
+  "stock": 0,
   "img": "img/p/29fcc951fa0ca2ac.jpg",
   "mp": "",
   "variants": [
@@ -973,7 +973,7 @@
    },
    {
     "name": "Pink positive",
-    "stock": 1,
+    "stock": 0,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA52356723?pdp_filters=seller_id%3A2986264091"
    },
