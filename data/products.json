@@ -884,7 +884,7 @@
   "type": "Delineadores de labios",
   "price": 12500,
   "offer": 0,
-  "stock": 7,
+  "stock": 8,
   "img": "img/p/eb81039d6a721405.jpg",
   "images": [
    "img/p/8e3d5e957423fd52.jpg",
@@ -907,7 +907,7 @@
    },
    {
     "name": "Dark cocoa",
-    "stock": 3,
+    "stock": 4,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA52903161?pdp_filters=seller_id%3A2986264091",
     "mlIds": [
