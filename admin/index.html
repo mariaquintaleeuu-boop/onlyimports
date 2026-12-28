@@ -242,7 +242,7 @@ textarea.in{resize:vertical;min-height:70px}
     <div id="list"></div>
   </main>
 
-  <div class="wrap hidden" id="ml-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4;color:var(--bad);font-size:14px"><b>⚠️ El stock no se está copiando de Mercado Libre.</b> Entrá a la pestaña Pedidos y tocá "Volver a conectar".</div></div>
+  <div class="wrap hidden" id="ml-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4;color:var(--bad);font-size:14px"><b>⚠️ El stock no se está copiando de Mercado Libre.</b> <span id="ml-warn-msg"></span></div></div>
   <div class="wrap hidden" id="perm-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4">
     <h2 style="color:var(--bad)">⚠️ Tu clave no puede guardar cambios</h2>
     <p style="font-size:14px;line-height:1.5">La clave de GitHub con la que entraste solo tiene permiso para <b>leer</b>. Para arreglarlo (la clave sigue siendo la misma, no hay que cambiarla acá):</p>
@@ -511,7 +511,7 @@ async function login(t) {
   $('#app').classList.remove('hidden');
   fillDesign(); renderList(); updateSaveState();
   checkWrite();
-  statsApi('/ml/status').then((st) => { if (st.connected && (st.error || !st.synced || Date.now() - st.synced > 3600e3)) $('#ml-warn').classList.remove('hidden'); }).catch(() => {});
+  statsApi('/ml/status').then((st) => { if (st.connected && (st.error || !st.synced || Date.now() - st.synced > 3600e3)) { $('#ml-warn-msg').textContent = st.error && st.error.reconnect ? 'Entrá a la pestaña Pedidos y tocá "Volver a conectar".' : (st.error ? st.error.msg + ' ' : '') + 'Si sigue así, pasale este aviso a Claude.'; $('#ml-warn').classList.remove('hidden'); } }).catch(() => {});
   if (/[?&]ml=/.test(location.search)) {
     const ok = /ml=ok/.test(location.search);
     history.replaceState(null, '', location.pathname);
