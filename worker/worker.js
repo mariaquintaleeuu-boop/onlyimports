@@ -99,6 +99,16 @@ async function stats(db, days) {
 const SELF = 'https://onlyimports-api.mariaquintaleeuu.workers.dev';
 const REPO = 'mariaquintaleeuu-boop/onlyimports';
 const ML = 'https://api.mercadolibre.com';
+// Mercado Libre sometimes answers 429 ("too fast") even to a single request: it did nothing, so it is safe to ask again
+async function mlFetch(url, opt) {
+  let r;
+  for (const wait of [0, 700, 1500, 3000]) {
+    if (wait) await new Promise((ok) => setTimeout(ok, wait));
+    r = await fetch(url, opt);
+    if (r.status !== 429) break;
+  }
+  return r;
+}
 // Several listings at once. Mercado Libre shut down /items?ids= in Dec 2026 (410); /items/bulk wants "body." before each field and answers status_code
 const bulkUrl = (ids, fields) => ML + '/items/bulk?ids=' + ids.join(',') + '&attributes=' + ['id', 'status_code', ...fields.split(',').map((f) => 'body.' + f)].join(',');
 const bulkItems = (arr) => (Array.isArray(arr) ? arr : (arr && arr.results) || []).filter((x) => x && x.body && (x.status_code || x.code || 200) === 200 && (x.body.id || x.id)).map((x) => ({ ...x.body, id: x.body.id || x.id }));
@@ -121,7 +131,7 @@ async function mlToken(db) {
   const cfg = await kvGet(db, 'ml_cfg'), tok = await kvGet(db, 'ml_tok');
   if (!cfg || !tok) return null;
   if (tok.exp > Date.now() + 5 * 60e3) return tok;
-  const r = await fetch(ML + '/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+  const r = await mlFetch(ML + '/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     body: new URLSearchParams({ grant_type: 'refresh_token', client_id: cfg.id, client_secret: cfg.secret, refresh_token: tok.refresh }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -261,7 +271,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
   const known = (await kvGet(db, 'ml_items')) || {}, firstRun = !Object.keys(known).length, v2 = !(await kvGet(db, 'ml_v2'));
   const ids = new Set(Object.keys(known));
   for (let off = 0; off < 500; off += 100) {
-    const r = await fetch(ML + '/users/' + tok.user + '/items/search?limit=100&offset=' + off, { headers: H });
+    const r = await mlFetch(ML + '/users/' + tok.user + '/items/search?limit=100&offset=' + off, { headers: H });
     if (!r.ok) return mlFail(db, 'Error leyendo tus publicaciones (' + r.status + ').', r.status === 401);
     const j = await r.json();
     (j.results || []).forEach((x) => ids.add(x));
@@ -269,7 +279,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
   }
   const items = [], list = [...ids];
   for (let i = 0; i < list.length; i += 20) {
-    const r = await fetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,status,permalink,catalog_product_id,user_product_id'), { headers: H });
+    const r = await mlFetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,status,permalink,catalog_product_id,user_product_id'), { headers: H });
     if (!r.ok) return mlFail(db, 'Error leyendo stock de Mercado Libre (' + r.status + ').', r.status === 401);
     items.push(...bulkItems(await r.json()));
   }
@@ -341,12 +351,12 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
     if (added >= 5) { delete next[it.id]; continue; } // the rest go in the next run
     const like = lookAlike(products, it.title);
     if (like) { lines.push('"' + it.title + '" parece ser "' + like.name + '", que ya está en la página: no lo agregué para no repetirlo.'); continue; }
-    const [full, desc] = await Promise.all([fetch(ML + '/items/' + it.id, { headers: H }), fetch(ML + '/items/' + it.id + '/description', { headers: H })]);
+    const [full, desc] = await Promise.all([mlFetch(ML + '/items/' + it.id, { headers: H }), mlFetch(ML + '/items/' + it.id + '/description', { headers: H })]);
     if (!full.ok) { delete next[it.id]; continue; }
     const it2 = await full.json(), code = gtinsOf(it2), twin = findCode(products, code);
     const rel = twin ? { p: twin.p, v: twin.v, twin: true } : relative(products, { ...it2, title: it2.title || it.title });
     let text = desc.ok ? (await desc.json()).plain_text : '';
-    if (!text && !rel && it2.catalog_product_id) { const c = await fetch(ML + '/products/' + it2.catalog_product_id, { headers: H }); if (c.ok) text = ((await c.json()).short_description || {}).content; }
+    if (!text && !rel && it2.catalog_product_id) { const c = await mlFetch(ML + '/products/' + it2.catalog_product_id, { headers: H }); if (c.ok) text = ((await c.json()).short_description || {}).content; }
     const p = productFrom(it2, text, products);
     if (rel) {
       let v = rel.v;
@@ -398,7 +408,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
   if (jobs.length) {
     const bad = (await kvGet(db, 'ml_bad')) || {}, failed = new Set();
     for (const j of jobs.slice(0, 15)) { // the rest go in the next run
-      const r = await fetch(ML + '/items/' + j.x.id, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ available_quantity: j.q }) });
+      const r = await mlFetch(ML + '/items/' + j.x.id, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ available_quantity: j.q }) });
       const d = await r.json().catch(() => ({}));
       if (r.ok) { next[j.x.id] = { q: j.q, was: j.x.q, at: Date.now() }; j.done = true; continue; }
       failed.add(j.key);
@@ -419,7 +429,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
   // 4) count Mercado Libre sales (for "Cálculo"); stock is already handled above
   try {
     const since = (await kvGet(db, 'ml_since')) || new Date().toISOString();
-    const r = await fetch(ML + '/orders/search?seller=' + tok.user + '&order.status=paid&sort=date_asc&limit=50&order.date_created.from=' + encodeURIComponent(since), { headers: H });
+    const r = await mlFetch(ML + '/orders/search?seller=' + tok.user + '&order.status=paid&sort=date_asc&limit=50&order.date_created.from=' + encodeURIComponent(since), { headers: H });
     if (r.ok) {
       const orders = (await r.json()).results || [];
       for (const o of orders) {
@@ -456,7 +466,7 @@ async function mlApi(req, db) {
   }
   const tok = await mlToken(db);
   if (!tok) return json(req, { error: 'Mercado Libre no está conectado.' }, 400);
-  const r = await fetch(ML + path, { method, headers: { Authorization: 'Bearer ' + tok.access, 'Content-Type': 'application/json', Accept: 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(b.body || {}) });
+  const r = await mlFetch(ML + path, { method, headers: { Authorization: 'Bearer ' + tok.access, 'Content-Type': 'application/json', Accept: 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(b.body || {}) });
   const text = await r.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text.slice(0, 500); }
   if (method !== 'GET' && !path.endsWith('/validate')) {
@@ -471,7 +481,7 @@ async function mlScan(req, db) {
   const b = await req.json(), raw = String(b.code || '').replace(/\D/g, '').slice(0, 14), q = str(b.q, 120).trim(), gh = await kvGet(db, 'gh_token'), tok = await mlToken(db);
   if (!tok || !gh) return json(req, { ok: false, error: 'Mercado Libre no está conectado.' });
   if (!raw && q.length < 3) return json(req, { ok: false, error: 'Falta el código.' });
-  const search = (s) => fetch(ML + '/products/search?status=active&site_id=MLA&limit=10&' + s, { headers: { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' } });
+  const search = (s) => mlFetch(ML + '/products/search?status=active&site_id=MLA&limit=10&' + s, { headers: { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' } });
   const [r, fr] = await Promise.all([search(q ? 'q=' + encodeURIComponent(q) : 'product_identifier=' + raw), readProducts(gh)]);
   if (!r.ok && r.status !== 404) return json(req, { ok: false, error: 'Mercado Libre no contestó (' + r.status + '). Probá de nuevo.' });
   if (!fr.ok) return json(req, { ok: false, error: 'No se pudieron leer los productos de la página.' });
@@ -499,7 +509,7 @@ async function mlPublish(req, db) {
   const products = JSON.parse(b64ToText((await fr.json()).content));
   const find = (l) => { const p = l.find((x) => x.id === b.pid), v = p && b.tone ? (p.variants || []).find((x) => x.name === b.tone) : null; return p && (v || !(p.variants || []).length) ? { p, v } : null; };
   const H = { Authorization: 'Bearer ' + tok.access, 'Content-Type': 'application/json', Accept: 'application/json' };
-  const get = async (path) => { const r = await fetch(ML + path, { headers: H }); return r.ok ? r.json() : null; };
+  const get = async (path) => { const r = await mlFetch(ML + path, { headers: H }); return r.ok ? r.json() : null; };
   const cat = /^MLA\d+$/.test(b.catalog || '') ? await get('/products/' + b.catalog) : null;
   if (b.catalog && !cat) return no('No encontré ese producto en el catálogo de Mercado Libre.');
   const isNew = !b.pid && !!cat;
@@ -528,17 +538,17 @@ async function mlPublish(req, db) {
     if (gtin) attributes.push({ id: 'GTIN', value_name: gtin });
   }
   body.attributes = attributes;
-  const val = await fetch(ML + '/items/validate', { method: 'POST', headers: H, body: JSON.stringify(body) });
+  const val = await mlFetch(ML + '/items/validate', { method: 'POST', headers: H, body: JSON.stringify(body) });
   const vj = val.status === 204 ? {} : await val.json().catch(() => ({}));
   const errs = val.ok ? [] : (vj.cause || []).filter((c) => c.type !== 'warning').map((c) => /GTIN/.test(c.message) ? 'Falta el código de barras (o no es de este producto).' : /already|duplicat/i.test(c.message) ? 'Ya tenés una publicación igual en Mercado Libre.' : str(c.message, 200));
   if (!val.ok && !errs.length && !(vj.cause || []).length) errs.push(str(vj.message || val.status, 200));
   const sum = { name: cat ? cat.name : body.family_name, price, qty, catalog: !!cat, type: body.listing_type_id };
   if (errs.length || b.check) return json(req, { ok: !errs.length, errors: [...new Set(errs)], sum });
-  const r = await fetch(ML + '/items', { method: 'POST', headers: H, body: JSON.stringify(body) }), it = await r.json().catch(() => ({}));
+  const r = await mlFetch(ML + '/items', { method: 'POST', headers: H, body: JSON.stringify(body) }), it = await r.json().catch(() => ({}));
   if (!r.ok) { const e = str(((it.cause || []).find((c) => c.type !== 'warning') || {}).message || it.message || r.status, 200); await mlLog(db, 'Mercado Libre rechazó publicar "' + full + '": ' + e); return json(req, { ok: false, errors: [e], sum }); }
   // known from the start, so the sync doesn't add it to the shop as a new product
   const known = (await kvGet(db, 'ml_items')) || {}; known[it.id] = { q: qty }; await kvSet(db, 'ml_items', known);
-  if (!cat && (v && v.desc || p.desc)) await fetch(ML + '/items/' + it.id + '/description', { method: 'POST', headers: H, body: JSON.stringify({ plain_text: [p.desc, v && v.desc].filter(Boolean).join('\n\n') }) }).catch(() => {});
+  if (!cat && (v && v.desc || p.desc)) await mlFetch(ML + '/items/' + it.id + '/description', { method: 'POST', headers: H, body: JSON.stringify({ plain_text: [p.desc, v && v.desc].filter(Boolean).join('\n\n') }) }).catch(() => {});
   const link = it.catalog_product_id ? 'https://www.mercadolibre.com.ar/p/' + it.catalog_product_id + '?pdp_filters=seller_id%3A' + tok.user : it.permalink;
   let linked = false, placed = null;
   const codes = [...new Set([digits(gtin), ...(cat ? gtinsOf(cat) : [])].filter((x) => x.length > 6))];
@@ -573,11 +583,11 @@ async function mlRoutes(req, url, db, admin) {
     const st = await kvGet(db, 'ml_state'), cfg = await kvGet(db, 'ml_cfg');
     const back = (q) => Response.redirect('https://onlyimports.lat/admin/?ml=' + q, 302);
     if (!st || st.v !== url.searchParams.get('state') || st.exp < Date.now() || !cfg) return back('error');
-    const r = await fetch(ML + '/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    const r = await mlFetch(ML + '/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams({ grant_type: 'authorization_code', client_id: cfg.id, client_secret: cfg.secret, code: url.searchParams.get('code') || '', redirect_uri: SELF + '/ml/callback' }) });
     const j = await r.json();
     if (!r.ok) { await mlLog(db, 'Mercado Libre rechazó la conexión: ' + (j.message || j.error || r.status)); return back('error'); }
-    const me = await fetch(ML + '/users/me', { headers: { Authorization: 'Bearer ' + j.access_token } }).then((x) => x.json()).catch(() => ({}));
+    const me = await mlFetch(ML + '/users/me', { headers: { Authorization: 'Bearer ' + j.access_token } }).then((x) => x.json()).catch(() => ({}));
     await kvSet(db, 'ml_tok', { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000, user: j.user_id, nick: me.nickname || '' });
     if (!(await kvGet(db, 'ml_since'))) await kvSet(db, 'ml_since', new Date().toISOString());
     await db.prepare("DELETE FROM kv WHERE k IN ('ml_state', 'ml_err')").run();
@@ -620,7 +630,7 @@ async function mlRoutes(req, url, db, admin) {
     if (part === 'items') {
       const ids = new Set();
       for (let off = 0; off < 500; off += 100) {
-        const r = await fetch(ML + '/users/' + tok.user + '/items/search?limit=100&offset=' + off, { headers: H });
+        const r = await mlFetch(ML + '/users/' + tok.user + '/items/search?limit=100&offset=' + off, { headers: H });
         if (!r.ok) return json(req, { error: 'ML ' + r.status }, 502);
         const j = await r.json(); (j.results || []).forEach((x) => ids.add(x));
         if (!j.paging || off + 100 >= j.paging.total) break;
@@ -628,7 +638,7 @@ async function mlRoutes(req, url, db, admin) {
       for (const id of Object.keys((await kvGet(db, 'ml_items')) || {})) ids.add(id);
       const list = [...ids], items = [];
       for (let i = 0; i < list.length; i += 20) {
-        const r = await fetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,sold_quantity,status,permalink,catalog_listing,listing_type_id,health,catalog_product_id,user_product_id'), { headers: H });
+        const r = await mlFetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,sold_quantity,status,permalink,catalog_listing,listing_type_id,health,catalog_product_id,user_product_id'), { headers: H });
         if (!r.ok) return json(req, { error: 'ML ' + r.status }, 502);
         items.push(...bulkItems(await r.json()));
       }
@@ -637,10 +647,10 @@ async function mlRoutes(req, url, db, admin) {
     if (part === 'visits') {
       const ids = (url.searchParams.get('ids') || '').split(',').filter((x) => /^MLA\d+$/.test(x)).slice(0, 40);
       const out = {};
-      const r = await fetch(ML + '/visits/items?ids=' + ids.join(',') + '&date_from=' + iso(from) + '&date_to=' + iso(to), { headers: H });
+      const r = await mlFetch(ML + '/visits/items?ids=' + ids.join(',') + '&date_from=' + iso(from) + '&date_to=' + iso(to), { headers: H });
       if (r.ok) { const j = await r.json(); for (const id of ids) out[id] = +((j || {})[id]) || 0; return json(req, { visits: out, via: 'multi' }); }
       for (const id of ids) {
-        const rr = await fetch(ML + '/items/' + id + '/visits/time_window?last=' + days + '&unit=day', { headers: H });
+        const rr = await mlFetch(ML + '/items/' + id + '/visits/time_window?last=' + days + '&unit=day', { headers: H });
         out[id] = rr.ok ? ((await rr.json()).total_visits || 0) : null;
       }
       return json(req, { visits: out, via: 'single', multiStatus: r.status });
@@ -648,7 +658,7 @@ async function mlRoutes(req, url, db, admin) {
     if (part === 'orders') {
       const per = {}, list = []; let orders = 0, revenue = 0;
       for (let off = 0; off < 1000; off += 50) {
-        const r = await fetch(ML + '/orders/search?seller=' + tok.user + '&order.status=paid&order.date_created.from=' + from.toISOString().replace('Z', '-00:00') + '&sort=date_desc&limit=50&offset=' + off, { headers: H });
+        const r = await mlFetch(ML + '/orders/search?seller=' + tok.user + '&order.status=paid&order.date_created.from=' + from.toISOString().replace('Z', '-00:00') + '&sort=date_desc&limit=50&offset=' + off, { headers: H });
         if (!r.ok) return json(req, { error: 'ML ' + r.status }, 502);
         const j = await r.json();
         for (const o of j.results || []) {
@@ -664,7 +674,7 @@ async function mlRoutes(req, url, db, admin) {
     if (part === 'buybox') {
       const ids = (url.searchParams.get('ids') || '').split(',').filter((x) => /^MLA\d+$/.test(x)).slice(0, 40), out = {};
       for (const id of ids) {
-        const r = await fetch(ML + '/products/' + id + '/items?limit=10', { headers: H });
+        const r = await mlFetch(ML + '/products/' + id + '/items?limit=10', { headers: H });
         if (!r.ok) { out[id] = { err: r.status }; continue; }
         const res = ((await r.json()).results || []).filter((x) => x && x.price);
         if (!res.length) { out[id] = null; continue; }
