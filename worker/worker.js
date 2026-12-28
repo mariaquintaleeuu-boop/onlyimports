@@ -918,7 +918,7 @@ async function aiRoute(req, db) {
     return null;
   });
   const good = todo.filter(Boolean), lost = todo.length - good.length;
-  let say = str(r.say, 700).replace(/\s*\((?:id\s*)?p\w{1,12}\)/gi, '').trim();
+  let say = str(r.say, 700).replace(/\s*\((?:id\s*)?(p\w{1,14})\)/g, (m, id) => products.some((p) => p.id === id) ? '' : m).trim();
   if (!good.length && !scan && (lost || !say || /^\s*(listo|hecho|ya )|aplicad|cambi[eé] |actualic/i.test(say))) say = 'No cambié nada, porque no me quedó claro. Decime el nombre del producto y qué le cambio.';
   return json(req, { ok: true, say: say || 'Esto es lo que voy a cambiar:', do: good, lost, model: String(aiText.used || '').split('/').pop() });
 }
