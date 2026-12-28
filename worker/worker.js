@@ -826,16 +826,17 @@ let AI = null;
 const MODELS = ['@cf/openai/gpt-oss-120b', '@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it'];
 async function aiText(messages, max) {
   if (!AI) throw new Error('sin IA');
-  let last;
+  let last; const why = [];
   for (const m of MODELS) {
+    let t0 = Date.now();
     try {
-      const r = await AI.run(m, { messages, max_tokens: max || 2500, temperature: 0.1, reasoning_effort: 'low' });
+      const r = await Promise.race([AI.run(m, { messages, max_tokens: max || 2500, temperature: 0.1, reasoning_effort: 'low' }), new Promise((ok, no) => setTimeout(() => no(new Error('tardó')), 20e3))]);
       const t = r && (typeof r.response === 'string' ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
       if (t) { aiText.used = m; return t; }
-      last = new Error('respuesta vacía');
-    } catch (e) { last = e; }
+      last = new Error('respuesta vacía'); why.push(m.split('/').pop() + ' vacía ' + str(JSON.stringify(r), 200));
+    } catch (e) { last = e; why.push(m.split('/').pop() + ' ' + (Date.now() - t0) + 'ms ' + str(e && e.message, 160)); }
   }
-  throw last;
+  throw Object.assign(last, { why });
 }
 const aiJSON = (t) => { const i = t.indexOf('{'), j = t.lastIndexOf('}'); return JSON.parse(t.slice(i, j + 1)); };
 // Spelling of a product name ("santin concealer elf" → "e.l.f. Satin Concealer"). Never throws
@@ -857,7 +858,7 @@ Acciones posibles (usá el id exacto de la lista; "tone" solo si el producto tie
 {"a":"mlprice","id":"p1","tone":"","v":20000} precio en Mercado Libre; {"a":"mlpause","id":"p1","tone":""} pausar allá; {"a":"mlon","id":"p1","tone":""} volver a activar allá
 {"a":"set","k":"clave","v":valor} datos de la página. Claves: tagline, heroTitle, heroHighlight, heroText, badges (lista completa de textos), place, email, instagram, tiktok, transferDiscount (%), freeShippingFrom ($), shipping.avellaneda, shipping.lanus, shipping.caba15, shipping.caba20, shipping.caba25, colors.pink, colors.purple, colors.peach (#rrggbb)
 {"a":"claude"} para todo lo que no está en esta lista: cambiar el diseño, agregar secciones o funciones, arreglar un error, borrar un producto, cambiar la clave
-Reglas: hacé solo lo que pide, nada más. Si puede ser más de un producto o tono, o falta un número, no hagas nada: "do" vacío y preguntá en "say" nombrando las opciones con sus nombres. Nunca le hables de ids, claves ni JSON. "Descuento", "oferta" o "rebaja" es offer; "subir" o "bajar el precio" es price. "Precio" sin aclarar es el de la página. Con porcentajes, calculá y redondeá a 10. Nunca inventes productos ni precios. Si solo pregunta algo, contestá con los datos de la lista y "do" vacío.`;
+Reglas: hacé solo lo que pide, nada más. Si puede ser más de un producto o tono, o falta un número, no hagas nada: "do" vacío y preguntá en "say" nombrando las opciones con sus nombres. Nunca le hables de ids, claves ni JSON. "Descuento", "oferta" o "rebaja" es offer; "subir" o "bajar el precio" es price. "Precio" sin aclarar es el de la página. Con porcentajes, calculá y redondeá a 10. En "say" nunca digas que ya está hecho: ella todavía lo tiene que confirmar. Nunca inventes productos ni precios. Si solo pregunta algo, contestá con los datos de la lista y "do" vacío.`;
 const AI_SCAN = `Sos la ayudante del panel de Only Imports, una tienda argentina de maquillaje importado. La dueña está por publicar un producto y te pide cambios en el formulario. Devolvé SOLO un JSON: {"say":"respuesta corta en español rioplatense","do":[acciones]}
 Acciones: {"a":"form","k":"campo","v":valor}. Campos: price (precio sin cuotas en Mercado Libre, número), qty (cantidad), name (nombre en la página), tone (nombre del tono), type ("both" con y sin cuotas, "gold_special" solo sin cuotas, "gold_pro" solo con cuotas), cuotas (3, 6, 9 o 12), size ("chico", "mediano" o "grande").
 Si el formulario tiene "items" (varios productos), agregá "i" con el número del producto en price, qty, name, tone y size; sin "i" vale para todos. type y cuotas son siempre para todos.
@@ -878,12 +879,13 @@ async function aiRoute(req, db) {
   let r;
   try { r = aiJSON(await aiText([{ role: 'system', content: (scan ? AI_SCAN : AI_RULES) + '\n\n' + context }, ...past, { role: 'user', content: text }])); }
   catch (e) {
+    console.log('ia', String(e && e.message), JSON.stringify(e.why || ''));
     const full = /neuron|allocation|limit|429|4006/i.test(String(e && e.message));
-    return json(req, { ok: false, busy: true, error: full ? 'La IA ya usó todo lo gratis de hoy. Vuelve a andar a la noche.' : 'La IA no contestó. Probá de nuevo.' });
+    return json(req, { ok: false, busy: true, error: full ? 'La IA ya usó todo lo gratis de hoy. Vuelve a andar a la noche.' : 'La IA no contestó. Probá de nuevo.', why: e.why || str(e && e.message, 200) });
   }
   const num = (v, max) => Number.isFinite(+v) && Math.abs(+v) <= max ? Math.round(+v) : null;
   const many = (x) => { // "10% off every lip gloss" → one change per product
-    const v = +x.v, ids = Array.isArray(x.ids) ? x.ids : [], t = plain(x.type || ''), br = brandKey(x.brand || '');
+    const v = x.k === 'offer' ? -Math.abs(+x.v) : +x.v, ids = Array.isArray(x.ids) ? x.ids : [], t = plain(x.type || ''), br = brandKey(x.brand || '');
     if (!['price', 'offer', 'mlprice'].includes(x.k) || !Number.isFinite(v) || !v || v <= -90 || v > 300) return [null];
     const l = products.filter((p) => (!ids.length || ids.includes(p.id)) && (!t || plain(p.type) === t) && (!br || brandKey(p.brand) === br) && (x.k !== 'mlprice' || p.mlPrice));
     return l.length ? l.map((p) => ({ a: x.k, id: p.id, v: Math.round((x.k === 'mlprice' ? p.mlPrice : p.price) * (1 + v / 100) / 10) * 10 })) : [null];
@@ -916,7 +918,9 @@ async function aiRoute(req, db) {
     return null;
   });
   const good = todo.filter(Boolean), lost = todo.length - good.length;
-  return json(req, { ok: true, say: str(r.say, 700) || (good.length ? 'Esto es lo que voy a cambiar:' : 'No entendí bien. ¿Me lo decís de otra forma?'), do: good, lost, model: String(aiText.used || '').split('/').pop() });
+  let say = str(r.say, 700).replace(/\s*\((?:id\s*)?p\w{1,12}\)/gi, '').trim();
+  if (!good.length && !scan && (lost || !say || /^\s*(listo|hecho|ya )|aplicad|cambi[eé] |actualic/i.test(say))) say = 'No cambié nada, porque no me quedó claro. Decime el nombre del producto y qué le cambio.';
+  return json(req, { ok: true, say: say || 'Esto es lo que voy a cambiar:', do: good, lost, model: String(aiText.used || '').split('/').pop() });
 }
 
 export default {
