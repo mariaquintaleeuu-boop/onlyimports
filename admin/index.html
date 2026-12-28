@@ -1206,8 +1206,8 @@ function rivalsHTML(r) {
   else if (r.open) h += '<p>Nadie más lo está vendiendo ahora.</p>';
   if (w && w.status === 'winning') h += '<p>En Mercado Libre, el que aparece primero sos <b>vos</b>.</p>';
   else if (w) h += '<p>El que aparece primero lo vende a <b>' + money.format(w.price) + '</b>' + (w.cuotas ? ', con cuotas' : '') + (w.toWin > 0 && w.toWin < w.mine ? '. Para aparecer primero vos, Mercado Libre pide ' + money.format(w.toWin) : '') + '.</p>';
-  if (!others.length && !r.open) h += '<p>Mercado Libre no le muestra a esta página los precios de los demás para este producto. Tocá el botón y los ves todos en Mercado Libre, con las cuotas de cada uno.</p>';
-  else if (!r.open) h += '<p>Las cuotas de cada vendedor se ven en Mercado Libre.</p>';
+  if (!others.length && !r.open) h += '<p>Mercado Libre no le muestra a esta página los precios de los demás para este producto. Tocá el botón y los ves todos en Mercado Libre. Los que dicen <b>Mismo precio en 3 cuotas</b> venden con cuotas.</p>';
+  else if (!r.open) h += '<p>Para ver quién da cuotas, tocá el botón: son los que dicen <b>Mismo precio en 3 cuotas</b>.</p>';
   return h + (r.page ? '<a class="btn soft full" href="' + esc(r.page) + '" target="_blank" rel="noopener">Ver todos los precios</a>' : '');
 }
 function paintRivals() { const b = $('#sc-rival'); if (b) { b.innerHTML = rivalsHTML(scan.rivals); b.classList.toggle('hidden', !scan.rivals); } }
