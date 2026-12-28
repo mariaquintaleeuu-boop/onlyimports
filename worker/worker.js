@@ -917,10 +917,22 @@ async function aiRoute(req, db) {
     if (['mlpause', 'mlon'].includes(x.a)) return o;
     return null;
   });
-  const good = todo.filter(Boolean), lost = todo.length - good.length;
+  // stock of a tone she didn't name: ask, never guess
+  const lastSay = past.length && past[past.length - 1].role === 'assistant' ? ' ' + plain(past[past.length - 1].content) + ' ' : '', said = ' ' + plain(text) + ' ';
+  const named = (tone, s) => plain(tone).split(' ').some((x) => /^\d+$/.test(x) ? s.includes(' ' + x + ' ') : x.length > 2 && s.includes(' ' + x.slice(0, 4))), asks = [];
+  const good = todo.filter((x) => {
+    if (!x) return false;
+    const p = products.find((y) => y.id === x.id), vs = (p && p.variants) || [];
+    if (scan || !['stock', 'add'].includes(x.a) || vs.length < 2 || named(x.tone, said) || /\b(tod[oa]s|cada)\b/.test(said)) return true;
+    if (lastSay && named(x.tone, lastSay) && vs.filter((v) => named(v.name, lastSay)).length === 1) return true;
+    if (!asks.some((y) => y.id === p.id)) asks.push({ id: p.id, t: '¿Qué tono de ' + p.name + '? Tenés: ' + vs.map((v) => v.name + ' (' + (+v.stock || 0) + ')').join(', ') + '.' });
+    return false;
+  });
+  const ask = asks.map((x) => x.t).join(' '), lost = todo.length - good.length;
   let say = str(r.say, 700).replace(/\s*\((?:id\s*)?(p\w{1,14})\)/g, (m, id) => products.some((p) => p.id === id) ? '' : m).trim();
-  if (!good.length && !scan && (lost || !say || /^\s*(listo|hecho|ya )|aplicad|cambi[eé] |actualic/i.test(say))) say = 'No cambié nada, porque no me quedó claro. Decime el nombre del producto y qué le cambio.';
-  return json(req, { ok: true, say: say || 'Esto es lo que voy a cambiar:', do: good, lost, model: String(aiText.used || '').split('/').pop() });
+  if (ask && !good.length) say = ask;
+  else if (!good.length && !scan && (lost || !say || /^\s*(listo|hecho|ya )|aplicad|cambi[eé] |actualic/i.test(say))) say = 'No cambié nada, porque no me quedó claro. Decime el nombre del producto y qué le cambio.';
+  return json(req, { ok: true, say: say || 'Esto es lo que voy a cambiar:', do: good, lost, ask, model: String(aiText.used || '').split('/').pop() });
 }
 
 export default {
