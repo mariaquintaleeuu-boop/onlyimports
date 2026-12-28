@@ -109,6 +109,30 @@ textarea.in{resize:vertical;min-height:70px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .seg button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;font-weight:700;font-size:15px;line-height:1.3}.seg button small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .seg button.on{border-color:var(--purple);background:#f4ecff}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.three button{padding:12px 10px}
+.sale{font-size:15px;line-height:1.5;margin:-6px 0 16px;color:var(--muted)}.sale b{color:var(--ink)}
+.rival{border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px}
+.rival .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.rival .two div{font-size:13px;color:var(--muted)}.rival .two b{display:block;font-size:20px;color:var(--ink);line-height:1.2}
+.rival ul{list-style:none;margin:0 0 10px;padding:0;font-size:14px;max-height:236px;overflow:auto}.rival li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.rival li span{color:var(--muted)}
+.rival p{font-size:14px;line-height:1.45;margin:0 0 10px}.rival a.btn{display:block;text-align:center;text-decoration:none}
+.ia{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 16px}
+.home .ia{background:#fff}
+.ia h3{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}.ia h3 i{font:700 12px Poppins,sans-serif;color:#fff;background:linear-gradient(100deg,var(--pink),var(--purple));border-radius:8px;padding:3px 8px}
+.ia .hint{font-size:14px;line-height:1.45;color:var(--muted);margin:0 0 10px}
+.ia textarea{min-height:52px;font-size:16px;line-height:1.4;resize:vertical;background:#fff}
+.ia .btn{margin-top:8px}
+.msg{font-size:15px;line-height:1.45;margin:0 0 8px;padding:10px 14px;border-radius:16px;width:fit-content;max-width:92%}
+.msg.me{background:#f4ecff;margin-left:auto;border-bottom-right-radius:5px}.msg.it{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg ul{margin:8px 0 0;padding:0;list-style:none}.msg li{padding:7px 0;border-top:1px solid var(--line)}
+.msg .row{margin-top:8px}
+.lt{border:2px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;position:relative}.lt.bad{border-color:#f3b4b4}.lt.ok{border-color:#a9dcbf;background:#f5fcf8}
+.lt .found{grid-template-columns:64px 1fr;gap:12px;margin:0 34px 10px 0}.lt .found img{width:64px;height:64px}.lt .found b{font-size:15px}
+.lt .x{position:absolute;right:10px;top:10px;width:32px;height:32px;font-size:17px}
+.lt .duo{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:end}.lt .duo .stepper button{width:42px;height:42px;font-size:20px}.lt .duo .stepper b{font-size:19px;min-width:26px}
+.lt .sale{margin:8px 0 0;font-size:14px}.lt .wrong{margin:10px 0 0}.lt .opt{padding:8px 12px;margin-bottom:8px;font-size:14px}
+.lt p{font-size:15px;line-height:1.45;margin:0 0 10px}
+.go-all{position:sticky;bottom:-30px;background:#fff;padding:12px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:4px}
+.go-all p{font-size:14px;line-height:1.4;color:var(--muted);margin:0 0 8px}
 .wrong{background:#fff0f0;color:#a32626;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin:0 0 14px}
 .pick{position:sticky;top:104px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.4}
 .pick button{flex:none;border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
@@ -299,6 +323,7 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
   <main class="wrap home" id="tab-home">
     <div class="status-card" id="home-status"><i></i><div><b>Revisando que todo esté en orden…</b><span>Tarda unos segundos.</span></div></div>
     <button class="hero" type="button" data-scan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h3M17 4h3a1 1 0 0 1 1 1v3M21 16v3a1 1 0 0 1-1 1h-3M7 20H4a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/></svg><div><b>Sacale una foto al código de barras</b><span>Para cargar algo nuevo o sumar stock de algo que ya tenés</span></div></button>
+    <label class="btn soft full" style="display:block;text-align:center;margin:0 0 10px;padding:14px">Subir varios productos juntos<input type="file" accept="image/*" multiple data-many hidden></label>
     <div id="home-todo"></div>
     <h2>¿Qué querés hacer?</h2>
     <div class="tiles">
@@ -311,6 +336,8 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
       <button class="tile" data-guide="texts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>Cambiar textos, envíos o contacto</button>
       <button class="tile" data-guide="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5h.01"/></svg>Tengo una duda o algo no anda</button>
     </div>
+    <div class="ia" data-ia="home" style="margin-top:22px"></div>
+    <div id="home-asks"></div>
     <h2>Cómo funciona</h2>
     <div class="know"><h3>Esto pasa solo</h3><ul>
       <li>Vendés en Mercado Libre y el stock baja en la página.</li>
@@ -382,6 +409,8 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
   <main class="wrap hidden" id="tab-ml">
     <p class="lead">La página y Mercado Libre se pasan el stock solas. Acá ves si la conexión anda bien. Para cambiar el precio, pausar o publicar <b>un producto</b>, tocá el botón de abajo y elegilo.</p>
     <button class="btn full" type="button" id="ml-pick" style="background:#ffe600;color:#2d3277">Elegir un producto</button>
+    <div class="card" style="margin-top:16px"><h2>Precios de la competencia</h2><p class="hint-top" style="margin-top:-4px">Compara lo que cobrás vos con lo que cobran otros por el mismo producto.</p><div id="ml-comp"></div><button class="btn soft full" type="button" id="ml-comp-go">Comparar mis precios</button></div>
+    <div class="card hidden" id="ml-warn"></div>
     <div class="card" id="ml-card" style="margin-top:16px"><h2>Conexión</h2><div id="ml-body"><p class="empty">Cargando…</p></div></div>
   </main>
 
@@ -678,7 +707,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   if (b.dataset.tab === 'stats') loadStats();
   if (b.dataset.tab === 'home') loadHome();
   if (b.dataset.tab === 'orders') loadOrders();
-  if (b.dataset.tab === 'ml') loadMl();
+  if (b.dataset.tab === 'ml') { loadMl(); loadWarnings(); }
   if (b.dataset.tab === 'ideas') loadIdeas();
   if (b.dataset.tab === 'calc') loadCalc();
   if (b.dataset.tab === 'coupons') renderCoupons();
@@ -924,7 +953,7 @@ async function loadHome() {
   const [st, os, ideas, items] = await Promise.all([statsApi('/ml/status').catch(no), statsApi('/orders').catch(no), statsApi('/suggestions').catch(no), statsApi('/ml/metrics?part=items').catch(no)]);
   home.st = st; home.orders = os; home.ideas = ideas;
   if (items && items.items) { mlItems = items.items; findDiffs(); }
-  renderHome(); badges();
+  renderHome(); badges(); paintIa('home'); loadAsks();
 }
 // Products whose stock is not the same in both places (only those that really are on sale, or sold out, in Mercado Libre)
 function findDiffs() {
@@ -1002,6 +1031,7 @@ const GUIDES = {
     { l: 'No, es un producto nuevo', to: 'new' }] },
   new: { title: 'Cargar un producto nuevo', ask: '¿Cómo preferís hacerlo?', opts: [
     { l: 'Con una foto del código de barras (lo más fácil)', to: 'scan' },
+    { l: 'Varios juntos, con una foto de cada código', steps: ['Sacale una foto al código de barras de cada producto, con la cámara del celular.', 'Tocá <b>Empezar</b>, después <b>Elegir fotos que ya tengo</b>, y marcá todas.', 'Poné cuántos tenés y el precio de cada uno.', 'Tocá <b>Subir todo</b>. Van a la página y a Mercado Libre, uno atrás del otro.'], go: ['Empezar', () => { closeGuide(); openScan(); }] },
     { l: 'A mano, con mis fotos', steps: ['Poné la foto, el nombre, el precio y cuántos tenés.', 'Más abajo, completá la marca y elegí la categoría.', 'Tocá <b>Guardar</b>. Ya queda en la página.', 'Te pregunta si lo querés publicar también en Mercado Libre. Tené a mano la caja, por el código de barras.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] },
     { l: 'Publicarlo primero en Mercado Libre', steps: ['Publicalo en Mercado Libre como siempre.', 'En 15 minutos o menos aparece solo en la página, con las mismas fotos y 20% más barato.', 'Si querés, después le cambiás el nombre o el precio de la página.'], note: 'Hacelo de una sola forma. Si lo cargás en los dos lados, puede quedar repetido.', go: ['Entendido', () => closeGuide()] },
     { l: 'Todavía no llegó, pero lo quiero anunciar', steps: ['Cargalo como un producto nuevo, con el stock en 0.', 'Más abajo, marcá <b>Preventa</b> y tocá <b>Guardar</b>.', 'En la página sale con el botón "Reservar por WhatsApp".', 'Cuando llegue, sacale la marca de Preventa y ponele el stock.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] }] },
@@ -1022,7 +1052,9 @@ const GUIDES = {
     ['Cambié el precio en la página y en Mercado Libre no cambió', 'Son dos precios separados. El de allá se cambia con el botón amarillo del producto.'],
     ['Me sale un cartel rojo de Mercado Libre', 'En Inicio, tocá <b>Volver a conectar</b>, entrá con la cuenta de la tienda y tocá <b>Autorizar</b>.'],
     ['No me lee el código de barras', 'Acercate hasta que las rayitas ocupen casi toda la foto, sin sombras ni brillo. Si no hay caso, escribí los números que están debajo.'],
-    ['Mercado Libre no me deja publicar', 'Casi siempre es el código de barras. Fijate que estén todos los números y que sea de la misma caja.'],
+    ['Mercado Libre no me deja publicar', 'Casi siempre es el código de barras. Fijate que estén todos los números y que sea de la misma caja. Si dice que la marca lo reclamó, no insistas ni le cambies el nombre, porque te pueden suspender la cuenta: subilo solo a la página.'],
+    ['¿Por qué con cuotas sale más caro?', 'Mercado Libre te cobra más comisión por dar cuotas. Al precio con cuotas se le suma justo esa diferencia, así te queda lo mismo que sin cuotas.'],
+    ['¿Qué le puedo pedir a la IA?', 'Precios, ofertas, stock, nombres, descripciones, los envíos y los textos de la página. Siempre te muestra el cambio antes de hacerlo. Si es algo que no puede, lo anota para Claude.'],
     ['¿Puedo usar el panel en el celular y en la compu?', 'Sí, en los dos a la vez. Los cambios se juntan.'],
     ['¿Puedo romper algo?', 'Es difícil. De la página queda una copia cada vez que guardás: si algo sale mal, pedí ayuda y se recupera.'],
   ] },
@@ -1057,12 +1089,13 @@ const mlOff = (n) => Math.round(n * 0.8 / 10) * 10;
 document.addEventListener('click', (e) => { if (e.target.closest('[data-scan]')) openScan(); });
 $('#scan-close').addEventListener('click', () => closeScan());
 function openScan() {
-  let type = ''; try { type = localStorage.getItem('oi-mltype') || ''; } catch (e) {}
-  Object.assign(scan, { step: 'start', msg: '', err: '', code: '', list: [], cand: null, target: null, alone: false, n: 1, price: '', name: '', tone: '', size: 'chico', type: type || 'gold_special', done: null });
+  const mem = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  Object.assign(scan, { step: 'start', msg: '', err: '', blocked: false, code: '', list: [], cand: null, target: null, alone: false, n: 1, price: '', name: '', tone: '', size: 'chico', type: mem('oi-mlsale', 'both'), cuotas: +mem('oi-mlcuotas', 3), rivals: null, used: '', done: null });
+  lote = []; ia.scan = { log: [], busy: false };
   $('#scan').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden');
   renderScan(); loadReader().catch(() => {});
 }
-function closeScan() { if (scan.step === 'send') return; scan.step = ''; $('#scan').classList.add('hidden'); $('#sheet-bg').classList.add('hidden'); }
+function closeScan() { if (scan.step === 'send' || loteBusy) return toast('Esperá que termine de subir', true); scan.step = ''; $('#scan').classList.add('hidden'); $('#sheet-bg').classList.add('hidden'); }
 
 // The reader lives in this site (nothing is loaded from outside, the photo never leaves the phone)
 let reader = null;
@@ -1100,7 +1133,7 @@ async function lookUp(body) {
   if (scan.step !== 'wait') return; // closed meanwhile
   if (!r.ok) { scan.step = 'start'; scan.err = r.error; return renderScan(); }
   await refreshProducts();
-  scan.list = r.list;
+  scan.list = r.list; scan.used = r.used || '';
   if (r.own && scanTarget(r.own)) { scan.target = r.own; scan.cand = r.list.find((x) => x.same) || r.list[0] || null; return toTarget(); }
   if (r.list.length === 1 && !body.q) return choose(r.list[0]);
   scan.step = r.list.length ? 'pick' : 'none'; renderScan();
@@ -1109,14 +1142,67 @@ const scanTarget = (t) => { const p = t && byPid(t.pid), v = p && t.tone ? p.var
 function toTarget() { // it is already in the shop: add stock, or publish it if it is only here
   const t = scanTarget(scan.target), linked = t.o.ml || (t.o.mlIds || []).length;
   scan.n = 1; scan.step = linked || !scan.cand ? 'own' : 'form';
-  if (scan.step === 'form') { scan.n = Math.max(1, +t.o.stock || 0); scan.price = Math.round((+t.p.offer || +t.p.price || 0) / 0.8 / 100) * 100 || ''; }
-  renderScan();
+  if (scan.step === 'form') { scan.n = Math.max(1, +t.o.stock || 0); scan.price = priceGuess(t.p); }
+  renderScan(); loadRivals();
 }
 function choose(x) {
-  scan.cand = x; scan.size = x.size || 'chico'; scan.name = x.short; scan.tone = x.kin ? x.kin.tone : '';
+  scan.cand = x; scan.size = x.size || 'chico'; scan.name = x.short; scan.tone = x.kin ? x.kin.tone : ''; scan.price = x.kin && byPid(x.kin.pid) ? priceGuess(byPid(x.kin.pid)) : '';
   if (x.same && scanTarget(x.same)) { scan.target = x.same; return toTarget(); }
-  scan.step = !scan.alone && x.maybe && scanTarget(x.maybe) ? 'maybe' : 'form'; scan.n = 1; renderScan();
+  scan.step = !scan.alone && x.maybe && scanTarget(x.maybe) ? 'maybe' : 'form'; scan.n = 1; renderScan(); loadRivals();
 }
+const priceGuess = (p) => +p.mlPrice || Math.round((+p.offer || +p.price || 0) / 0.8 / 100) * 100 || '';
+
+// Installments: that listing costs more, exactly what Mercado Libre charges on top, so the seller gets the same
+const feeK = {};
+function kOf(cat, n) {
+  const key = (cat || '') + '|' + n; if (key in feeK) return feeK[key];
+  feeK[key] = 0;
+  statsApi('/ml/quote', { method: 'POST', body: JSON.stringify({ price: 30000, category: cat || '', cuotas: n }) }).then((r) => { if (r.ok) { feeK[key] = r.k; paintSales(); } else delete feeK[key]; }).catch(() => { delete feeK[key]; });
+  return 0;
+}
+const inCuotas = (price, k) => Math.ceil(price * k / 10 - 1e-6) * 10;
+function saleLine(price, type, n, cat) {
+  const p = Math.round(+price || 0), k = type === 'gold_special' ? 1 : kOf(cat, n);
+  if (p < 1) return type === 'gold_special' ? '' : 'Poné el precio sin cuotas. El de ' + n + ' cuotas se calcula solo.';
+  const c = k ? '<b>' + money.format(inCuotas(p, k)) + '</b>' : 'calculando…';
+  return type === 'gold_special' ? 'Sale a <b>' + money.format(p) + '</b>, sin cuotas.' : (type === 'both' ? 'Sin cuotas <b>' + money.format(p) + '</b>. En ' : 'En ') + n + ' cuotas ' + c + (type === 'both' ? '. A vos te queda lo mismo.' : '.');
+}
+const saleSeg = (type) => '<p class="fl">¿Cómo lo vendés en Mercado Libre?</p><div class="seg three">' + [['both', 'Las dos', 'Con y sin cuotas'], ['gold_special', 'Sin cuotas', ''], ['gold_pro', 'Con cuotas', '']].map((o) => '<button type="button" data-stype="' + o[0] + '" class="' + (type === o[0] ? 'on' : '') + '">' + o[1] + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>').join('') + '</div>';
+const cuotasSel = (n) => '<label class="f"><span>Cuántas cuotas</span><select class="in" data-cuotas>' + [3, 6, 9, 12].map((x) => '<option' + (x === +n ? ' selected' : '') + ' value="' + x + '">' + x + ' cuotas</option>').join('') + '</select></label>';
+const SIZES = [['chico', 'Chico (labial, máscara, delineador)'], ['mediano', 'Mediano (base, sérum, perfume)'], ['grande', 'Grande (crema grande, set)']];
+const sizeOpts = (s) => SIZES.map((o) => '<option value="' + o[0] + '"' + (s === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+function setSale(k, v) { scan[k] = v; try { localStorage.setItem(k === 'type' ? 'oi-mlsale' : 'oi-mlcuotas', v); } catch (e) {} paintSales(); }
+function paintSales() {
+  const l = $('#sc-sale'); if (l && scan.cand) l.innerHTML = saleLine(scan.price, scan.type, scan.cuotas, scan.cand.cat);
+  document.querySelectorAll('#scan-body [data-stype]').forEach((b) => b.classList.toggle('on', b.dataset.stype === scan.type));
+  lote.forEach((it) => { const x = $('#lt-' + it.id + ' .sale'); if (x && it.cand) x.innerHTML = loteLine(it); });
+}
+
+// What the others charge for the same product
+async function loadRivals() {
+  if (!scan.cand || !['form', 'own'].includes(scan.step)) return;
+  const id = scan.cand.id, t = scanTarget(scan.target); if (scan.rivals && scan.rivals.id === id) return;
+  scan.rivals = { id, wait: true }; paintRivals();
+  const items = t ? listingsOf(t.o).filter((x) => x.status === 'active').map((x) => x.id) : [];
+  const r = await statsApi('/ml/rivals', { method: 'POST', body: JSON.stringify({ catalog: id, items }) }).catch(() => ({}));
+  if (!scan.rivals || scan.rivals.id !== id) return;
+  scan.rivals = { id, ...r, page: r.page || 'https://www.mercadolibre.com.ar/p/' + id + '/s' }; paintRivals();
+}
+function rivalsHTML(r) {
+  if (!r) return '';
+  if (r.wait) return '<p class="fl">Competencia</p><p style="margin:0">Buscando los precios de otros vendedores…</p>';
+  const l = r.list || [], others = l.filter((x) => !x.own), w = r.win, cu = (x) => x.own ? 'Tuyo' : x.cuotas === null ? '' : (x.cuotas ? 'Con cuotas' : 'Sin cuotas') + (x.free ? ', envío gratis' : '');
+  let h = '<p class="fl">Competencia</p>';
+  if (others.length) h += '<div class="two"><div>Más bajo<b>' + money.format(r.low) + '</b></div><div>Más alto<b>' + money.format(r.high) + '</b></div></div><ul>' + l.map((x) => '<li><b>' + money.format(x.price) + '</b><span>' + cu(x) + '</span></li>').join('') + '</ul>';
+  else if (r.open) h += '<p>Nadie más lo está vendiendo ahora.</p>';
+  if (w && w.status === 'winning') h += '<p>En Mercado Libre, el que aparece primero sos <b>vos</b>.</p>';
+  else if (w) h += '<p>El que aparece primero lo vende a <b>' + money.format(w.price) + '</b>' + (w.cuotas ? ', con cuotas' : '') + (w.toWin > 0 && w.toWin < w.mine ? '. Para aparecer primero vos, Mercado Libre pide ' + money.format(w.toWin) : '') + '.</p>';
+  if (!others.length && !r.open) h += '<p>Mercado Libre no le muestra a esta página los precios de los demás para este producto. Tocá el botón y los ves todos en Mercado Libre, con las cuotas de cada uno.</p>';
+  else if (!r.open) h += '<p>Las cuotas de cada vendedor se ven en Mercado Libre.</p>';
+  return h + (r.page ? '<a class="btn soft full" href="' + esc(r.page) + '" target="_blank" rel="noopener">Ver todos los precios</a>' : '');
+}
+function paintRivals() { const b = $('#sc-rival'); if (b) { b.innerHTML = rivalsHTML(scan.rivals); b.classList.toggle('hidden', !scan.rivals); } }
+
 const thumb = (img, name, sub) => '<div class="found"><img src="' + esc(img) + '" alt=""><div><b>' + esc(name) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div></div>';
 const stepHTML = () => '<div class="stepper"><button type="button" data-sn="-1" aria-label="Restar uno">−</button><b>' + scan.n + '</b><button type="button" data-sn="1" aria-label="Sumar uno">+</button></div>';
 function scanPagePrice() {
@@ -1129,37 +1215,44 @@ function renderScan() {
   let h = '';
   if (S.step === 'start') h = err + '<p class="q">Sacale una foto a las rayitas de la caja</p>' +
     '<label class="btn grad upl">Sacar la foto<input type="file" accept="image/*" capture="environment" data-photo></label>' +
-    '<label class="btn soft upl">Elegir una foto que ya tengo<input type="file" accept="image/*" data-photo></label>' +
+    '<label class="btn soft upl">Elegir fotos que ya tengo<small style="display:block;font-weight:500;font-size:14px">Una, o varias juntas para subir todo de una vez</small><input type="file" accept="image/*" multiple data-photo></label>' +
     '<p class="note">De cerca, con buena luz y que entren todas las rayitas. Mercado Libre completa el nombre, las fotos y la descripción.</p>' +
     '<label class="f"><span>O escribí los números que están debajo</span><input class="in" id="sc-code" inputmode="numeric" autocomplete="off" value="' + esc(S.code) + '"></label><button class="btn soft full" type="button" data-sgo="code">Buscar</button>';
   if (S.step === 'wait' || S.step === 'send') h = '<p class="empty" style="font-size:16px;padding:60px 0">' + esc(S.msg) + '</p>';
-  if (S.step === 'pick') h = '<p class="q">¿Cuál es el tuyo? Fijate bien el tono y el tamaño</p>' + S.list.map((c, i) => '<button type="button" class="opt pic" data-sp="' + i + '"><img src="' + esc(c.img) + '" alt="">' + esc(c.name) + '</button>').join('') + '<button type="button" class="back" data-sgo="none">Ninguno es igual</button>';
+  if (S.step === 'pick') h = (S.used ? '<p class="note">Así como estaba escrito no aparecía. Lo busqué como <b>' + esc(S.used) + '</b>.</p>' : '') + '<p class="q">¿Cuál es el tuyo? Fijate bien el tono y el tamaño</p>' + S.list.map((c, i) => '<button type="button" class="opt pic" data-sp="' + i + '"><img src="' + esc(c.img) + '" alt="">' + esc(c.name) + '</button>').join('') + '<button type="button" class="back" data-sgo="none">Ninguno es igual</button>';
   if (S.step === 'none') h = '<p class="q">Mercado Libre no tiene este código cargado</p><label class="f"><span>Buscalo por el nombre, la marca y el tono</span><input class="in" id="sc-q" placeholder="Ej: elf halo glow light pink"></label><button class="btn grad full" type="button" data-sgo="name">Buscar</button>' +
     '<p class="note" style="margin-top:14px">Si tampoco aparece, cargalo a mano con tus fotos.</p><button class="btn soft full" type="button" data-sgo="hand">Cargarlo a mano</button><button type="button" class="back" data-sgo="again">Probar con otra foto</button>';
   if (S.step === 'maybe') { const m = scanTarget(x.maybe); h = '<p class="q">¿Es este, que ya tenés en la página?</p>' + thumb(imgSrc((m.v && m.v.img) || m.p.img), m.p.name + (m.v ? ' · ' + m.v.name : ''), 'En la página') + thumb(x.img, x.name, 'Lo que dice el código') +
     '<button class="btn grad full" type="button" data-sgo="same">Sí, es el mismo</button><button class="btn soft full" type="button" data-sgo="other" style="margin-top:8px">No, es otro</button>'; }
   if (S.step === 'own') h = '<p class="q">Ya lo tenés cargado</p>' + thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), 'Ahora hay ' + (+t.o.stock || 0)) +
-    '<div class="big"><p class="fl">¿Cuántos llegaron?</p>' + stepHTML() + '</div><button class="btn grad full" type="button" data-sgo="add">Sumar ' + S.n + ': quedan ' + ((+t.o.stock || 0) + S.n) + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>';
+    '<div class="big"><p class="fl">¿Cuántos llegaron?</p>' + stepHTML() + '</div><button class="btn grad full" type="button" data-sgo="add">Sumar ' + S.n + ': quedan ' + ((+t.o.stock || 0) + S.n) + '</button>' + (x ? '<div class="rival hidden" id="sc-rival" style="margin-top:16px"></div>' : '') + '<button type="button" class="back" data-sgo="again">No es este producto</button>';
   if (S.step === 'form') { const kin = !t && !S.alone && x.kin && byPid(x.kin.pid);
     h = thumb(x.img, x.name, 'Las fotos y la descripción se ponen solas') + (kin ? '<p class="note">Es un tono nuevo de <b>' + esc(kin.name) + '</b>, que ya vendés. En la página se agrega ahí adentro.</p><label class="f" style="font-size:15px"><span>Nombre del tono</span><input class="in" id="sc-tone" maxlength="60" value="' + esc(S.tone) + '"></label>' : t ? '<p class="note">Ya está en la página, pero no en Mercado Libre.</p>' : '') +
     '<div class="big"><p class="fl">¿Cuántos tenés?</p>' + stepHTML() + '</div>' +
-    '<label class="f" style="font-size:15px;margin-bottom:6px"><span>Precio en Mercado Libre ($)</span><input class="in" id="sc-price" type="number" inputmode="numeric" min="1" value="' + esc(S.price) + '" style="font-size:20px"></label><p class="sub" id="sc-page" style="margin:0 0 16px;font-size:14px">' + scanPagePrice() + '</p>' +
-    '<p class="fl">Tipo de publicación</p><div class="seg"><button type="button" data-stype="gold_special" class="' + (S.type === 'gold_special' ? 'on' : '') + '">Clásica<small>Menos comisión</small></button><button type="button" data-stype="gold_pro" class="' + (S.type === 'gold_pro' ? 'on' : '') + '">Premium<small>Más cuotas, más comisión</small></button></div>' +
-    '<details class="adv2" style="margin:0 0 14px"><summary>Más opciones</summary>' + (t || kin ? '' : '<label class="f"><span>Nombre en la página</span><input class="in" id="sc-name" maxlength="90" value="' + esc(S.name) + '"></label>') +
-      '<label class="f"><span>Tamaño del paquete (para el envío)</span><select class="in" id="sc-size">' + [['chico', 'Chico (labial, máscara, delineador)'], ['mediano', 'Mediano (base, sérum, perfume)'], ['grande', 'Grande (crema grande, set)']].map((o) => '<option value="' + o[0] + '"' + (S.size === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></details>' +
-    err + '<button class="btn grad full" type="button" data-sgo="publish" style="padding:16px;font-size:17px">' + (t ? 'Publicar en Mercado Libre' : 'Publicar en los dos') + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>' + (kin ? '<br><button type="button" class="back" data-sgo="other" style="padding-top:0">No es un tono de ese: cargarlo aparte</button>' : ''); }
+    '<div class="rival hidden" id="sc-rival"></div>' +
+    '<label class="f" style="font-size:15px;margin-bottom:6px"><span>Precio en Mercado Libre, sin cuotas ($)</span><input class="in" id="sc-price" type="number" inputmode="numeric" min="1" value="' + esc(S.price) + '" style="font-size:20px"></label><p class="sub" id="sc-page" style="margin:0 0 16px;font-size:14px">' + scanPagePrice() + '</p>' +
+    saleSeg(S.type) + '<p class="sale" id="sc-sale">' + saleLine(S.price, S.type, S.cuotas, x.cat) + '</p>' +
+    '<details class="adv2" style="margin:0 0 14px"><summary>Más opciones</summary>' + cuotasSel(S.cuotas) + (t || kin ? '' : '<label class="f"><span>Nombre en la página</span><input class="in" id="sc-name" maxlength="90" value="' + esc(S.name) + '"></label>') +
+      '<label class="f"><span>Tamaño del paquete (para el envío)</span><select class="in" id="sc-size">' + sizeOpts(S.size) + '</select></label></details>' +
+    '<div class="ia" data-ia="scan"></div>' + (S.blocked ? blockedHTML(!t) : '') +
+    err + (S.blocked ? '' : '<button class="btn grad full" type="button" data-sgo="publish" style="padding:16px;font-size:17px">' + (t ? 'Publicar en Mercado Libre' : 'Publicar en los dos') + '</button>') + '<button type="button" class="back" data-sgo="again">No es este producto</button>' + (kin ? '<br><button type="button" class="back" data-sgo="other" style="padding-top:0">No es un tono de ese: cargarlo aparte</button>' : ''); }
+  if (S.step === 'lote') h = loteHTML();
   if (S.step === 'done') h = '<p class="q" style="font-size:21px">' + esc(S.done.title) + '</p>' + S.done.html + '<button class="btn grad full" type="button" data-sgo="again" style="margin-top:6px">Cargar otro</button><button class="btn soft full" type="button" data-sgo="end" style="margin-top:8px">Terminar</button>';
-  $('#scan-body').innerHTML = h; $('#scan').scrollTop = 0;
+  $('#scan-body').innerHTML = h; $('#scan').scrollTop = 0; paintRivals(); paintIa('scan'); if (S.step === 'lote') paintLote();
 }
 $('#scan-body').addEventListener('input', (e) => {
-  if (e.target.id === 'sc-price') { scan.price = e.target.value; $('#sc-page').innerHTML = scanPagePrice(); if (scan.err) { scan.err = ''; const w = $('#scan-body .wrong'); if (w) w.remove(); } }
+  if (e.target.dataset.lf) return loteInput(e.target);
+  if (e.target.id === 'sc-price') { scan.price = e.target.value; paintSales(); $('#sc-page').innerHTML = scanPagePrice(); if (scan.err) { scan.err = ''; const w = $('#scan-body .wrong'); if (w) w.remove(); } }
   if (e.target.id === 'sc-name') scan.name = e.target.value;
   if (e.target.id === 'sc-tone') scan.tone = e.target.value;
   if (e.target.id === 'sc-size') scan.size = e.target.value;
   if (e.target.id === 'sc-code') scan.code = e.target.value;
 });
 $('#scan-body').addEventListener('change', async (e) => {
+  if (e.target.matches('[data-cuotas]')) return setSale('cuotas', +e.target.value);
+  if (e.target.matches('[data-more]')) { const l = [...e.target.files]; e.target.value = ''; return addPhotos(l); }
   const f = e.target.matches('[data-photo]') && e.target.files[0]; if (!f) return;
+  if (e.target.files.length > 1) return addPhotos([...e.target.files]);
   scan.step = 'wait'; scan.msg = 'Leyendo el código…'; renderScan();
   let code = ''; try { code = await readCode(f); } catch (err) {}
   if (scan.step !== 'wait') return;
@@ -1168,10 +1261,12 @@ $('#scan-body').addEventListener('change', async (e) => {
 });
 $('#scan-body').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const b = { 'sc-code': 'code', 'sc-q': 'name', 'sc-price': 'publish' }[e.target.id]; if (b) $('#scan-body [data-sgo=' + b + ']').click(); });
 $('#scan-body').addEventListener('click', async (e) => {
+  if (e.target.closest('.ia')) return;
+  if (scan.step === 'lote' && !e.target.closest('[data-stype]')) return loteClick(e);
   const sn = e.target.closest('[data-sn]'), sp = e.target.closest('[data-sp]'), ty = e.target.closest('[data-stype]'), go = e.target.closest('[data-sgo]');
   if (sn) { scan.n = Math.max(1, scan.n + +sn.dataset.sn); $('#scan-body .stepper b').textContent = scan.n; const t = scanTarget(scan.target), b = $('#scan-body [data-sgo=add]'); if (b) b.textContent = 'Sumar ' + scan.n + ': quedan ' + ((+t.o.stock || 0) + scan.n); return; }
   if (sp) return choose(scan.list[+sp.dataset.sp]);
-  if (ty) { scan.type = ty.dataset.stype; try { localStorage.setItem('oi-mltype', scan.type); } catch (err) {} document.querySelectorAll('#scan-body [data-stype]').forEach((b) => b.classList.toggle('on', b === ty)); return; }
+  if (ty) return setSale('type', ty.dataset.stype);
   if (!go) return;
   const act = go.dataset.sgo;
   if (act === 'again') return openScan();
@@ -1181,9 +1276,10 @@ $('#scan-body').addEventListener('click', async (e) => {
   if (act === 'name') { const q = $('#sc-q').value.trim(); if (q.length < 3) return toast('Escribí el nombre del producto', true); return lookUp({ q, code: scan.code }); }
   if (act === 'hand') { const code = scan.code; closeScan(); goTab('products'); openEditor(null); if (code) editing.gtin = [code.replace(/^0+/, '')]; editStart = editNow(); return; }
   if (act === 'same') { scan.target = scan.cand.maybe; return toTarget(); }
-  if (act === 'other') { scan.alone = true; scan.step = 'form'; return renderScan(); }
+  if (act === 'other') { scan.alone = true; scan.step = 'form'; renderScan(); return loadRivals(); }
   if (act === 'add') return addStock();
   if (act === 'publish') return publishScan();
+  if (act === 'shop') return publishScan('shop');
 });
 const markCode = (o) => { const c = scan.code.replace(/^0+/, ''); if (c && !(o.gtin || []).includes(c)) o.gtin = [...(o.gtin || []), c]; };
 async function addStock() {
@@ -1193,27 +1289,288 @@ async function addStock() {
   if (!(await saveAll())) { scan.step = 'own'; t.o.stock -= n; if (t.v) t.p.stock = stockOf(t.p); renderList(); updateSaveState(); return renderScan(); }
   scan.done = { title: 'Listo, quedan ' + t.o.stock, html: thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), 'El stock cambia en la página y en Mercado Libre.') }; scan.step = 'done'; renderScan();
 }
-async function publishScan() {
+const pubReq = (S, t) => ({ catalog: S.cand.id, gtin: S.code, price: Math.round(+S.price || 0), type: S.type || scan.type, cuotas: scan.cuotas, size: S.size,
+  ...(t ? { pid: S.target.pid, tone: S.target.tone } : { qty: S.n, alone: S.alone, name: S.name && S.name !== S.cand.short ? S.name : '', toneName: S.alone ? '' : S.tone }) });
+const blockedHTML = (canShop) => '<div class="wrong"><b>Mercado Libre no te deja vender este producto.</b><br>La marca lo reclamó, o hay una regla de ellos que lo frena. No es un error del nombre: si insistís o se lo cambiás, te pueden suspender la cuenta. Si tenés la factura de compra, podés reclamar desde Mercado Libre.' + (canShop ? '<button class="btn grad full" type="button" data-sgo="shop" style="margin-top:12px">Subirlo solo a la página</button>' : '') + '</div>';
+const mlLine = (r) => (r.made || []).map((m) => (m.cuotas ? 'en ' + m.cuotas + ' cuotas ' : 'sin cuotas ') + '<b>' + money.format(m.price) + '</b>').join(' y ') + ((r.made || []).some((m) => m.status !== 'active') ? '. La están revisando, puede tardar en aparecer' : '');
+const failLine = (r) => (r.failed || []).map((f) => (f.cuotas ? 'La de ' + f.cuotas + ' cuotas' : 'La que va sin cuotas') + ' no se pudo publicar: ' + esc(f.why)).join(' ');
+async function publishScan(only) {
   const S = scan, t = scanTarget(S.target), price = Math.round(+S.price || 0);
   if (price < 1) { S.err = 'Falta el precio.'; renderScan(); $('#sc-price').focus(); return; }
   if (!t && !S.alone && S.cand.kin && !S.tone.trim()) { S.err = 'Falta el nombre del tono.'; renderScan(); $('#sc-tone').focus(); return; }
-  S.err = ''; S.step = 'send'; S.msg = 'Publicando… no cierres esta pantalla'; renderScan();
-  const fail = (m) => { S.step = 'form'; S.err = m; renderScan(); $('#scan').scrollTop = 1e6; };
-  const req = { catalog: S.cand.id, gtin: S.code, price, type: S.type, size: S.size };
+  S.err = ''; S.blocked = false; S.step = 'send'; S.msg = 'Publicando… no cierres esta pantalla'; renderScan();
+  const fail = (m, blocked) => { S.step = 'form'; S.err = blocked ? '' : m; S.blocked = !!blocked; renderScan(); $('#scan').scrollTop = 1e6; };
   if (t) { // only in the shop until now: save its stock first
     t.o.stock = S.n; if (t.v) t.p.stock = stockOf(t.p); markCode(t.o); renderList(); updateSaveState();
     if (isDirty() && !(await saveAll())) return fail('No se pudo guardar. Probá de nuevo.');
-    Object.assign(req, { pid: S.target.pid, tone: S.target.tone });
-  } else Object.assign(req, { qty: S.n, alone: S.alone, name: S.name && S.name !== S.cand.short ? S.name : '', toneName: S.alone ? '' : S.tone });
-  let r; try { r = await statsApi('/ml/publish', { method: 'POST', body: JSON.stringify(req) }); }
+  }
+  let r; try { r = await statsApi('/ml/publish', { method: 'POST', body: JSON.stringify({ ...pubReq(S, t), ...(only ? { type: only } : {}) }) }); }
   catch (e) { return fail('Se cortó la conexión. Antes de probar de nuevo, fijate en Mercado Libre si ya quedó publicado.'); }
-  if (!r.ok) return fail(r.error || r.errors.join(' '));
+  if (!r.ok) return fail(r.error || r.errors.join(' '), r.blocked);
   await refreshProducts();
   const pl = r.placed || {};
-  S.done = { title: 'Listo, ya está publicado', html: thumb(S.cand.img, (pl.name || S.cand.name) + (pl.tone ? ' · ' + pl.tone : ''), S.n + (S.n === 1 ? ' unidad' : ' unidades')) +
-    '<div class="know" style="background:var(--soft)"><ul><li><b>Mercado Libre:</b> ' + money.format(price) + (r.status === 'active' ? '' : '. Mercado Libre la está revisando, puede tardar en aparecer') + '. <a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:#6b3fc4;font-weight:600">Verla</a></li>' +
+  S.done = { title: only ? 'Listo, ya está en la página' : 'Listo, ya está publicado', html: thumb(S.cand.img, (pl.name || S.cand.name) + (pl.tone ? ' · ' + pl.tone : ''), S.n + (S.n === 1 ? ' unidad' : ' unidades')) +
+    '<div class="know" style="background:var(--soft)"><ul>' + (only ? '' : '<li><b>Mercado Libre:</b> ' + mlLine(r) + '. <a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:#6b3fc4;font-weight:600">Verla</a></li>') + (failLine(r) ? '<li>' + failLine(r) + '</li>' : '') +
     (r.linked ? '<li><b>Página:</b> ' + money.format(pl.price || 0) + '. Se ve en 1 o 2 minutos.</li>' : '<li><b>Página:</b> todavía no quedó. Se agrega sola en unos minutos.</li>') + '</ul></div>' };
   S.step = 'done'; renderScan();
+}
+
+// ---------- Several products at once: many photos → one list → one button ----------
+let lote = [], loteBusy = false, loteSeq = 0;
+document.addEventListener('change', (e) => { if (!e.target.matches('[data-many]') || !e.target.files.length) return; const l = [...e.target.files]; e.target.value = ''; openScan(); addPhotos(l); });
+async function addPhotos(files) {
+  if (scan.step !== 'lote') { lote = []; scan.step = 'lote'; renderScan(); await refreshProducts(); }
+  const room = 40 - lote.length; if (files.length > room) toast('Subí hasta 40 por vez. Las demás, después.', true);
+  const fresh = files.slice(0, room).map((f) => ({ id: ++loteSeq, file: f, pic: URL.createObjectURL(f), st: 'read', n: 1, price: '', name: '', tone: '', size: 'chico', alone: false, code: '', list: [], cand: null, target: null, err: '' }));
+  lote.push(...fresh); paintLote();
+  for (const it of fresh) { // one by one: a phone doesn't have much memory
+    if (!lote.includes(it)) continue;
+    const code = await readCode(it.file).catch(() => ''); it.file = null;
+    if (lote.includes(it)) await loteFind(it, code);
+  }
+}
+async function loteFind(it, code, q) {
+  if (code) it.code = code;
+  if (!it.code && !q) { it.st = 'bad'; it.err = 'No pude leer el código de esta foto.'; paintCard(it); return paintGo(); }
+  const twin = !q && lote.find((x) => x !== it && x.code === it.code && x.st !== 'ok'); // two photos of the same one
+  if (twin) { twin.n++; lote = lote.filter((x) => x !== it); return paintLote(); }
+  it.st = 'find'; it.err = ''; paintCard(it); paintGo();
+  const r = await statsApi('/ml/scan', { method: 'POST', body: JSON.stringify(q ? { q, code: it.code } : { code: it.code }) }).catch(() => ({ ok: false }));
+  if (!lote.includes(it)) return;
+  if (!r.ok) { it.st = 'bad'; it.err = r.error || 'No pude conectarme. Probá de nuevo.'; }
+  else {
+    it.list = r.list;
+    if (r.own && scanTarget(r.own)) loteOwn(it, r.own, r.list.find((x) => x.same) || r.list[0] || null);
+    else if (r.list.length === 1 && !q) loteTake(it, r.list[0]);
+    else it.st = r.list.length ? 'pick' : 'none';
+  }
+  paintCard(it); paintGo();
+}
+function loteOwn(it, target, cand) { // already in the shop: more stock, or publish it if it is only here
+  it.target = target; it.cand = cand; it.st = 'ready'; const t = scanTarget(target);
+  if (!onlyStock(it)) { it.n = Math.max(it.n, +t.o.stock || 0); it.price = priceGuess(t.p); it.size = cand.size || 'chico'; }
+}
+const onlyStock = (it) => { const t = scanTarget(it.target); return !!t && (!it.cand || !!t.o.ml || !!(t.o.mlIds || []).length); };
+function loteTake(it, x) {
+  if (x.same && scanTarget(x.same)) return loteOwn(it, x.same, x);
+  const kin = x.kin && byPid(x.kin.pid);
+  Object.assign(it, { cand: x, size: x.size || 'chico', name: x.short, tone: x.kin ? x.kin.tone : '', price: it.price || (kin ? priceGuess(kin) : '') });
+  it.st = !it.alone && x.maybe && scanTarget(x.maybe) ? 'maybe' : 'ready';
+}
+const loteKin = (it) => !it.target && !it.alone && it.cand && it.cand.kin && byPid(it.cand.kin.pid);
+function loteLine(it) {
+  const t = scanTarget(it.target), own = t ? t.p : loteKin(it), pg = own ? +own.offer || +own.price : +it.price > 0 ? mlOff(+it.price) : 0;
+  return saleLine(it.price, scan.type, scan.cuotas, it.cand && it.cand.cat) + (pg ? ' En la página, <b>' + money.format(pg) + '</b>.' : '');
+}
+const loteHTML = () => '<div id="lt-sale">' + saleSeg(scan.type) + '<details class="adv2" style="margin:-6px 0 12px;border:0"><summary style="padding:4px 0 10px">' + 'Cambiar la cantidad de cuotas</summary>' + cuotasSel(scan.cuotas) + '</details></div><div id="lt-list"></div>' +
+  '<div class="row" id="lt-more" style="margin-bottom:16px"><label class="btn soft upl" style="margin:0">Sacar otra foto<input type="file" accept="image/*" capture="environment" data-more hidden></label><label class="btn soft upl" style="margin:0">Elegir más fotos<input type="file" accept="image/*" multiple data-more hidden></label></div>' +
+  '<div class="ia" data-ia="scan"></div><div class="go-all" id="lt-go"></div>';
+function cardHTML(it) {
+  const t = scanTarget(it.target), x = it.cand, kin = loteKin(it), err = it.err ? '<p class="wrong">' + esc(it.err) + '</p>' : '';
+  const step = (n) => '<div class="stepper"><button type="button" data-ln="-1" aria-label="Restar uno">−</button><b>' + n + '</b><button type="button" data-ln="1" aria-label="Sumar uno">+</button></div>';
+  const head = t ? thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), onlyStock(it) ? 'Ya lo tenés. Ahora hay ' + (+t.o.stock || 0) : 'Está en la página, falta en Mercado Libre') : x ? thumb(x.img, x.name, kin ? 'Tono nuevo de ' + esc(kin.name) : 'Producto nuevo') : thumb(it.pic, it.st === 'read' ? 'Leyendo el código…' : it.st === 'find' ? 'Buscando en Mercado Libre…' : 'Código ' + (it.code || 'sin leer'), '');
+  const del = it.st === 'send' || it.st === 'ok' ? '' : '<button class="x" type="button" data-ldel aria-label="Sacar de la lista">×</button>';
+  if (it.st === 'ok') return head + '<p style="margin:0">✓ ' + it.done + '</p>';
+  if (it.st === 'send') return head + '<p style="margin:0;color:var(--muted)">Subiendo…</p>';
+  if (it.st === 'bad') return head + del + '<p>' + esc(it.err) + ' Escribí los números que están debajo de las rayitas.</p><div class="row" style="grid-template-columns:1fr auto"><input class="in" data-lf="code" inputmode="numeric" value="' + esc(it.code) + '" aria-label="Números del código"><button class="btn soft" type="button" data-lgo="code">Buscar</button></div>';
+  if (it.st === 'none') return head + del + '<p>Mercado Libre no tiene este código. Buscalo por el nombre, la marca y el tono.</p><div class="row" style="grid-template-columns:1fr auto"><input class="in" data-lf="q" placeholder="Ej: elf halo glow light pink" aria-label="Nombre del producto"><button class="btn soft" type="button" data-lgo="name">Buscar</button></div>';
+  if (it.st === 'pick') return head + del + '<p><b>¿Cuál es?</b> Fijate bien el tono y el tamaño.</p>' + it.list.map((c, i) => '<button type="button" class="opt pic" data-lp="' + i + '"><img src="' + esc(c.img) + '" alt="">' + esc(c.name) + '</button>').join('') + '<button type="button" class="back" data-lgo="none">Ninguno es igual</button>';
+  if (it.st === 'maybe') { const m = scanTarget(x.maybe); return head + del + '<p>¿Es <b>' + esc(m.p.name + (m.v ? ' · ' + m.v.name : '')) + '</b>, que ya tenés en la página?</p><div class="row"><button class="btn grad" type="button" data-lgo="same">Sí, es ese</button><button class="btn soft" type="button" data-lgo="other">No, es otro</button></div>'; }
+  if (it.st !== 'ready') return head + del;
+  if (onlyStock(it)) return head + del + '<p class="fl">¿Cuántos llegaron?</p>' + step(it.n) + err;
+  return head + del + (kin ? '<label class="f"><span>Nombre del tono</span><input class="in" data-lf="tone" maxlength="60" value="' + esc(it.tone) + '"></label>' : '') +
+    '<div class="duo"><div><p class="fl">¿Cuántos?</p>' + step(it.n) + '</div><label class="f" style="margin:0"><span>Precio sin cuotas ($)</span><input class="in" data-lf="price" type="number" inputmode="numeric" min="1" value="' + esc(it.price) + '" style="font-size:18px"></label></div><p class="sale">' + loteLine(it) + '</p>' +
+    '<p style="margin:8px 0 0;font-size:14px"><a href="https://www.mercadolibre.com.ar/p/' + esc(x.id) + '/s" target="_blank" rel="noopener" style="color:#6b3fc4;font-weight:600">Ver los precios de la competencia</a></p>' +
+    (it.blocked ? '<div style="margin-top:10px">' + blockedHTML(!t).replace('data-sgo="shop"', 'data-lgo="shop"') + '</div>' : err);
+}
+function paintCard(it) { const d = $('#lt-' + it.id); if (!d) return; d.className = 'lt' + (it.st === 'ok' ? ' ok' : it.err || it.blocked || ['bad', 'none'].includes(it.st) ? ' bad' : ''); d.innerHTML = cardHTML(it); }
+function paintLote() {
+  const l = $('#lt-list'); if (!l) return;
+  l.innerHTML = lote.map((it) => '<div class="lt" id="lt-' + it.id + '"></div>').join('') || '<p class="empty">No hay productos en la lista.</p>';
+  lote.forEach(paintCard); paintGo();
+}
+function paintGo() {
+  const g = $('#lt-go'); if (!g) return;
+  const by = (...s) => lote.filter((x) => s.includes(x.st)).length, stop = lote.filter((x) => x.blocked).length, ready = by('ready') - stop, look = by('bad', 'none', 'pick', 'maybe') + stop, wait = by('read', 'find'), ok = by('ok');
+  $('#lt-more').classList.toggle('hidden', loteBusy);
+  g.innerHTML = loteBusy ? '<p style="font-size:16px;color:var(--ink);text-align:center;margin:0">Subiendo ' + (ok + 1) + ' de ' + (ok + ready + by('send')) + '… no cierres esta pantalla</p>'
+    : (wait ? '<p>Leyendo las fotos: faltan ' + wait + '.</p>' : look ? '<p>' + (look === 1 ? 'Hay 1 que necesita que lo mires.' : 'Hay ' + look + ' que necesitan que los mires.') + ' Los demás se pueden subir igual.</p>' : '') +
+      (ready ? '<button class="btn grad full" type="button" data-lall style="padding:16px;font-size:17px"' + (wait ? ' disabled' : '') + '>' + (ready === 1 ? 'Subir 1 producto' : 'Subir todo: ' + ready + ' productos') + '</button>' : ok && !look && !wait ? '<p style="font-size:16px;color:var(--ink)"><b>Listo, se subieron todos.</b> En la página se ven en 1 o 2 minutos.</p><button class="btn grad full" type="button" data-lend>Terminar</button>' : '');
+}
+function loteInput(el) {
+  const it = loteOf(el), k = el.dataset.lf; if (!it) return;
+  if (k === 'price' || k === 'tone') { it[k] = el.value; it.err = ''; const w = $('#lt-' + it.id + ' > .wrong'); if (w) { w.remove(); $('#lt-' + it.id).classList.remove('bad'); } if (k === 'price') paintSales(); }
+}
+const loteOf = (el) => { const d = el.closest('.lt'); return d && lote.find((x) => 'lt-' + x.id === d.id); };
+function loteClick(e) {
+  if (loteBusy) return;
+  if (e.target.closest('[data-lall]')) return sendLote();
+  if (e.target.closest('[data-lend]')) return closeScan();
+  const it = loteOf(e.target); if (!it) return;
+  const ln = e.target.closest('[data-ln]'), lp = e.target.closest('[data-lp]'), go = e.target.closest('[data-lgo]'), val = (k) => $('#lt-' + it.id + ' [data-lf=' + k + ']').value.trim();
+  if (e.target.closest('[data-ldel]')) { lote = lote.filter((x) => x !== it); return paintLote(); }
+  if (ln) { it.n = Math.max(1, it.n + +ln.dataset.ln); $('#lt-' + it.id + ' .stepper b').textContent = it.n; return; }
+  if (lp) loteTake(it, it.list[+lp.dataset.lp]);
+  else if (!go) return;
+  else if (go.dataset.lgo === 'code') { const c = val('code').replace(/\D/g, ''); if (!okCode(c)) return toast('Algún número no coincide. Fijate que estén todos.', true); return loteFind(it, c); }
+  else if (go.dataset.lgo === 'name') { const q = val('q'); if (q.length < 3) return toast('Escribí el nombre del producto', true); return loteFind(it, '', q); }
+  else if (go.dataset.lgo === 'none') it.st = 'none';
+  else if (go.dataset.lgo === 'same') loteOwn(it, it.cand.maybe, it.cand);
+  else if (go.dataset.lgo === 'other') { it.alone = true; it.st = 'ready'; }
+  else if (go.dataset.lgo === 'shop') { it.type = 'shop'; it.blocked = false; return sendLote([it]); }
+  paintCard(it); paintGo();
+}
+async function sendLote(some) {
+  const go = some || lote.filter((x) => x.st === 'ready' && !x.blocked);
+  go.forEach((it) => { it.blocked = false; it.err = onlyStock(it) ? '' : !(+it.price > 0) ? 'Falta el precio.' : loteKin(it) && !it.tone.trim() ? 'Falta el nombre del tono.' : ''; paintCard(it); });
+  const miss = go.filter((x) => x.err);
+  if (miss.length) { const d = $('#lt-' + miss[0].id); d.scrollIntoView({ block: 'center' }); const i = d.querySelector('input'); if (i) i.focus(); return toast(miss.length === 1 ? miss[0].err : 'Faltan datos en ' + miss.length + ' productos', true); }
+  loteBusy = true; $('#lt-sale').classList.add('hidden'); go.forEach((it) => { it.st = 'send'; paintCard(it); }); paintGo();
+  // first the stock of everything that is already in the shop, in one save
+  const own = go.filter((it) => it.target), before = JSON.stringify(products);
+  if (own.length) {
+    own.forEach((it) => { const t = scanTarget(it.target), c = it.code.replace(/^0+/, ''); t.o.stock = onlyStock(it) ? (+t.o.stock || 0) + it.n : it.n; if (t.v) t.p.stock = stockOf(t.p); if (c && !(t.o.gtin || []).includes(c)) t.o.gtin = [...(t.o.gtin || []), c]; });
+    const saved1 = !isDirty() || await saveAll();
+    if (!saved1) { products = JSON.parse(before); own.forEach((it) => { it.st = 'ready'; it.err = 'No se pudo guardar. Probá de nuevo.'; }); }
+    else own.filter(onlyStock).forEach((it) => { it.st = 'ok'; it.done = 'Quedan ' + scanTarget(it.target).o.stock + ', en la página y en Mercado Libre.'; });
+    renderList(); updateSaveState(); own.forEach(paintCard); paintGo();
+  }
+  for (const it of go.filter((x) => x.st === 'send')) {
+    let r; try { r = await statsApi('/ml/publish', { method: 'POST', body: JSON.stringify(pubReq(it, scanTarget(it.target))) }); }
+    catch (e) { r = { ok: false, error: 'Se cortó la conexión. Antes de probar de nuevo, fijate en Mercado Libre si ya quedó publicado.' }; }
+    if (r.ok) { const pl = r.placed || {}; it.st = 'ok'; it.done = (it.type === 'shop' ? '' : 'Mercado Libre: ' + mlLine(r) + '. ') + (r.linked ? 'Página: <b>' + money.format(pl.price || 0) + '</b>.' : 'En la página se agrega en unos minutos.') + (failLine(r) ? ' ' + failLine(r) : ''); }
+    else { it.st = 'ready'; it.type = ''; it.blocked = !!r.blocked; it.err = r.blocked ? '' : r.error || r.errors.join(' '); }
+    paintCard(it); paintGo();
+  }
+  loteBusy = false; const s = $('#lt-sale'); if (s) s.classList.toggle('hidden', !lote.some((x) => x.st !== 'ok'));
+  await refreshProducts(); paintGo();
+  const bad = go.filter((x) => x.st !== 'ok').length; toast(bad ? (bad === 1 ? 'Hay 1 que no se pudo subir. Mirá por qué.' : 'Hay ' + bad + ' que no se pudieron subir. Mirá por qué.') : 'Listo, subido ✓', !!bad);
+}
+window.addEventListener('beforeunload', (e) => { if (loteBusy) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- IA: she writes what she wants, sees what is going to change and says yes ----------
+const ia = { home: { log: [], busy: false }, scan: { log: [], busy: false } };
+const IA_TXT = {
+  home: ['Pedile un cambio', 'Escribilo como te salga. Antes de cambiar nada te muestra qué va a hacer.', 'Ej: poné el labial Sheer For It a 20 mil, y sumale 2 al tono Maple Latte'],
+  scan: ['Pedile un cambio', 'Cambia los datos de acá arriba por vos.', 'Ej: bajale 5% al precio y poné 3 unidades'],
+};
+const IA_MANY = 'Ej: poné 2 unidades a todos, y el corrector a 21 mil';
+function paintIa(k) {
+  const S = ia[k];
+  document.querySelectorAll('[data-ia=' + k + ']').forEach((box) => {
+    const old = box.querySelector('textarea'), txt = old ? old.value : '';
+    box.innerHTML = '<h3><i>IA</i>' + IA_TXT[k][0] + '</h3><p class="hint">' + IA_TXT[k][1] + '</p><div class="log">' + S.log.slice(-8).map((m, i, a) => '<div class="msg ' + (m.me ? 'me' : 'it') + '">' + esc(m.t) +
+      (m.lines ? '<ul>' + m.lines.map((l) => '<li>' + l + '</li>').join('') + '</ul>' : '') + (i === a.length - 1 && m.go && !S.busy ? '<div class="row"><button class="btn grad" type="button" data-iago="yes">Sí, hacelo</button><button class="btn soft" type="button" data-iago="no">No</button></div>' : '') +
+      (i === a.length - 1 && m.undo && !S.busy ? '<button class="btn soft full" type="button" data-iago="undo">Deshacer</button>' : '') + '</div>').join('') + (S.busy ? '<div class="msg it">Un momento…</div>' : '') + '</div>' +
+      '<textarea class="in" rows="2" maxlength="700" placeholder="' + esc(k === 'scan' && scan.step === 'lote' ? IA_MANY : IA_TXT[k][2]) + '" aria-label="Qué querés cambiar"' + (S.busy ? ' disabled' : '') + '></textarea><button class="btn ' + (k === 'home' ? 'grad' : 'soft') + ' full" type="button" data-iago="ask"' + (S.busy ? ' disabled' : '') + '>Pedir</button>';
+    box.querySelector('textarea').value = txt;
+  });
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && e.target.matches('.ia textarea')) { e.preventDefault(); e.target.closest('.ia').querySelector('[data-iago=ask]').click(); } });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-iago]'); if (!b) return;
+  const box = b.closest('[data-ia]'), k = box.dataset.ia, S = ia[k], act = b.dataset.iago, last = S.log[S.log.length - 1];
+  if (S.busy) return;
+  if (act === 'ask') { const t = box.querySelector('textarea'), v = t.value.trim(); if (!v) return t.focus(); t.value = ''; return iaAsk(k, v); }
+  if (act === 'no') { last.go = null; S.log.push({ t: 'Listo, no cambié nada.' }); return paintIa(k); }
+  if (act === 'yes') { const todo = last.go; last.go = null; return iaDo(k, todo); }
+  if (act === 'undo') { const u = last.undo; last.undo = null; S.busy = true; paintIa(k); const ok = await u().catch(() => false); S.busy = false; S.log.push({ t: ok ? 'Listo, quedó como antes.' : 'No lo pude deshacer. Fijate cómo quedó y cambialo a mano.' }); paintIa(k); }
+});
+const TYPE_ES = { both: 'con y sin cuotas', gold_special: 'sin cuotas', gold_pro: 'con cuotas' };
+async function iaAsk(k, text) {
+  const S = ia[k], past = S.log.slice(-6).map((m) => ({ me: !!m.me, t: m.t }));
+  if (k === 'home' && isDirty()) { S.log.push({ me: true, t: text }, { t: 'Primero guardá o deshacé los cambios que tenés sin guardar, y pedímelo de nuevo.' }); return paintIa(k); }
+  S.log.push({ me: true, t: text }); S.busy = true; paintIa(k);
+  const many = scan.step === 'lote', rv = scan.rivals || {};
+  const form = k === 'home' ? null : many ? { type: scan.type, cuotas: scan.cuotas, items: lote.map((it, i) => ({ i: i + 1, producto: (it.cand && it.cand.name) || (scanTarget(it.target) || { p: {} }).p.name || 'sin leer', qty: it.n, price: +it.price || null })).slice(0, 40) }
+    : { producto: scan.cand && scan.cand.name, price: +scan.price || null, qty: scan.n, name: scan.name, tone: scan.tone, type: scan.type, cuotas: scan.cuotas, size: scan.size, competencia: rv.low ? { mas_bajo: rv.low, mas_alto: rv.high } : 'no se conoce' };
+  const { coupons, statsUrl, imageBase, ...pub } = settings;
+  let r; try { r = await statsApi('/ai', { method: 'POST', body: JSON.stringify({ ctx: k, text, past, ...(form ? { form } : { settings: pub }) }) }); } catch (e) { r = { ok: false, error: 'No pude conectarme. Probá de nuevo.' }; }
+  S.busy = false;
+  if (!r.ok) { S.log.push({ t: r.error }); return paintIa(k); }
+  const todo = r.do || [], mine = todo.filter((x) => x.a !== 'claude'), far = todo.filter((x) => x.a === 'claude');
+  if (k === 'scan') {
+    mine.forEach((x) => {
+      const on = many ? (x.i ? [lote[x.i - 1]] : lote).filter((it) => it && it.st !== 'ok') : [scan];
+      if (x.k === 'type' || x.k === 'cuotas') return setSale(x.k, x.v);
+      on.forEach((it) => { it[x.k === 'qty' ? 'n' : x.k] = x.v; it.err = ''; });
+    });
+    S.log.push({ t: r.say });
+    for (const x of far) { await sendAsk(x.v); S.log.push({ t: 'Eso no lo puedo cambiar desde acá. Quedó anotado para Claude: la respuesta aparece en Inicio.' }); }
+    if (many) { lote.forEach(paintCard); paintGo(); paintIa(k); } else { const y = $('#scan').scrollTop; renderScan(); $('#scan').scrollTop = y; }
+    return;
+  }
+  if (!todo.length) S.log.push({ t: r.say });
+  else S.log.push({ t: mine.length ? 'Voy a hacer esto. ¿Está bien?' : 'Eso no lo puedo hacer yo sola. ¿Se lo mando a Claude?', lines: todo.map(iaLine), go: todo });
+  paintIa(k);
+}
+const SET_ES = { tagline: 'Frase de la página', heroTitle: 'Título de la portada', heroHighlight: 'Parte en color del título', heroText: 'Texto de la portada', badges: 'Etiquetas de la portada', place: 'Zona', email: 'Mail', instagram: 'Instagram', tiktok: 'TikTok', transferDiscount: 'Descuento por transferencia', freeShippingFrom: 'Envío gratis desde', 'shipping.avellaneda': 'Envío a Avellaneda', 'shipping.lanus': 'Envío a Lanús', 'shipping.caba15': 'Envío a CABA hasta 15 km', 'shipping.caba20': 'Envío a CABA de 15 a 20 km', 'shipping.caba25': 'Envío a CABA de 20 a 25 km', 'colors.pink': 'Color rosa', 'colors.purple': 'Color violeta', 'colors.peach': 'Color durazno' };
+const setGet = (k) => k.split('.').reduce((o, x) => (o || {})[x], settings);
+const setPut = (k, v) => { const [a, b] = k.split('.'); if (b) settings[a] = { ...(settings[a] || {}), [b]: v }; else settings[a] = v; };
+function iaLine(x) {
+  if (x.a === 'claude') return 'Para Claude: ' + esc(x.v);
+  const ar = (a, b) => esc(String(a)) + ' → <b>' + esc(String(b)) + '</b>', $m = (n) => +n ? money.format(n) : 'sin precio';
+  if (x.a === 'set') { const v = setGet(x.k), f = (y) => Array.isArray(y) ? y.filter(Boolean).join(' / ') : /^(shipping|freeShip)/.test(x.k) ? money.format(+y || 0) : x.k === 'transferDiscount' ? (y || 0) + '%' : y || 'vacío'; return (SET_ES[x.k] || x.k) + ': ' + ar(f(v), f(x.v)); }
+  const p = byPid(x.id); if (!p) return 'Ese producto ya no está'; const o = x.tone ? p.variants.find((v) => v.name === x.tone) || p : p, n = '<b>' + esc(p.name + (x.tone ? ' · ' + x.tone : '')) + '</b><br>';
+  return n + ({ price: () => 'Precio en la página: ' + ar($m(p.price), $m(x.v)), offer: () => x.v ? 'Oferta en la página: ' + ar(p.offer ? $m(p.offer) : 'sin oferta', $m(x.v)) : 'Sacar la oferta: vuelve a ' + $m(p.price),
+    stock: () => 'Stock: ' + ar(+o.stock || 0, x.v), add: () => 'Stock: ' + ar(+o.stock || 0, Math.max(0, (+o.stock || 0) + x.v)), name: () => 'Nombre: ' + ar(p.name, x.v), desc: () => 'Descripción nueva: ' + esc(x.v), soon: () => x.v ? 'Ponerlo en preventa' : 'Sacarle la preventa',
+    mlprice: () => { const l = iaListings(x); return l.length ? 'Precio en Mercado Libre: ' + ar(l.map((y) => $m(y.price)).join(' y '), $m(x.v) + (l.some((y) => y.listing_type_id === 'gold_pro') ? ' sin cuotas (con cuotas, un poco más)' : '')) : 'No está publicado en Mercado Libre: no cambia nada'; },
+    mlpause: () => 'Pausarlo en Mercado Libre. En la página queda sin stock', mlon: () => 'Volver a activarlo en Mercado Libre' }[x.a] || (() => ''))();
+}
+const iaListings = (x) => { const p = byPid(x.id); return p ? mlsTargets(p).filter((t) => !x.tone || t.tone === x.tone).flatMap((t) => listingsOf(t.o)).filter((y, i, a) => a.indexOf(y) === i && ['active', 'paused'].includes(y.status)) : []; };
+// The number of installments of a listing (and so, how much more it has to cost)
+async function cuotasOf(id) { const r = await mlApi('GET', '/items/' + id), t = ((r.data || {}).tags || []).join(' '), m = t.match(/\b(3|9|12)x_campaign/); return { n: m ? +m[1] : 6, cat: (r.data || {}).category_id || '' }; }
+async function kNow(cat, n) { const key = cat + '|' + n; if (feeK[key]) return feeK[key]; const r = await statsApi('/ml/quote', { method: 'POST', body: JSON.stringify({ price: 30000, category: cat, cuotas: n }) }); if (!r.ok) throw new Error('fee'); return feeK[key] = r.k; }
+async function mlPriceAll(list, price) { // same product: the one with installments keeps its difference
+  const back = [];
+  for (const y of list) {
+    let v = price; if (y.listing_type_id === 'gold_pro') { const c = await cuotasOf(y.id); v = inCuotas(price, await kNow(c.cat, c.n)); }
+    const r = await mlApi('PUT', '/items/' + y.id, { price: v }); if (!r.ok) throw Object.assign(new Error(mlErr(r)), { back });
+    back.push([y.id, { price: y.price }]); y.price = v;
+  }
+  return back;
+}
+const sendAsk = (text) => statsApi('/asks', { method: 'POST', body: JSON.stringify({ text }) }).then(loadAsks).catch(() => toast('No se pudo anotar. Probá de nuevo.', true));
+async function iaDo(k, todo) {
+  const S = ia[k], P0 = products.map((p) => JSON.stringify(p)), S0 = JSON.stringify(settings), bad = [], back = [];
+  S.busy = true; paintIa(k);
+  for (const x of todo) {
+    if (x.a === 'claude') { await sendAsk(x.v); continue; }
+    if (x.a === 'set') { setPut(x.k, x.v); continue; }
+    const p = byPid(x.id); if (!p) { bad.push('Ese producto ya no está.'); continue; }
+    const o = x.tone ? p.variants.find((v) => v.name === x.tone) || p : p;
+    if (['price', 'offer', 'name', 'desc'].includes(x.a)) { p[x.a] = x.v; if (x.a === 'price' && +p.offer >= x.v) p.offer = 0; }
+    else if (x.a === 'soon') p.soon = x.v;
+    else if (x.a === 'stock' || x.a === 'add') { o.stock = Math.max(0, x.a === 'add' ? (+o.stock || 0) + x.v : x.v); if (p.variants.length) p.stock = stockOf(p); }
+    else try {
+      const l = iaListings(x); if (!l.length) { bad.push(p.name + ' no está en Mercado Libre.'); continue; }
+      if (x.a === 'mlprice') back.push(...await mlPriceAll(l, x.v));
+      else for (const y of l.filter((z) => z.status === (x.a === 'mlpause' ? 'active' : 'paused'))) { const st = x.a === 'mlpause' ? 'paused' : 'active', r = await mlApi('PUT', '/items/' + y.id, { status: st }); if (!r.ok) throw new Error(mlErr(r)); back.push([y.id, { status: y.status }]); y.status = st; }
+    } catch (err) { back.push(...(err.back || [])); bad.push('Mercado Libre no lo aceptó: ' + err.message); }
+  }
+  const touched = products.filter((p, i) => JSON.stringify(p) !== P0[i]).map((p) => p.id), sets = JSON.stringify(settings) !== S0;
+  renderList(); if (sets) fillDesign(); updateSaveState();
+  let ok = true;
+  if (isDirty()) { ok = await saveAll(); if (!ok) { products = P0.map((s) => JSON.parse(s)); settings = JSON.parse(S0); renderList(); fillDesign(); updateSaveState(); } }
+  if (back.length) runSync().then((r) => { if (r.applied) refreshProducts(); }).catch(() => {});
+  S.busy = false;
+  const did = ok && (touched.length || sets || back.length), only = todo.every((x) => x.a === 'claude');
+  S.log.push({ t: !ok ? 'No se pudo guardar. Probá de nuevo.' : (did ? 'Listo.' + (touched.length || sets ? ' En la página se ve en 1 o 2 minutos.' : '') : only ? 'Anotado. Cuando esté, te aparece acá abajo.' : 'No cambié nada.') + (bad.length ? ' ' + bad.join(' ') : ''),
+    undo: did ? async () => {
+      const was = new Map(P0.map((s) => { const p = JSON.parse(s); return [p.id, p]; })), before = JSON.parse(S0);
+      products = products.map((p) => touched.includes(p.id) ? was.get(p.id) : p); if (sets) for (const x of todo) if (x.a === 'set') { const key = x.k.split('.')[0]; settings[key] = before[key]; }
+      renderList(); fillDesign(); updateSaveState(); const r = !isDirty() || await saveAll();
+      for (const [id, v] of back) { const q = await mlApi('PUT', '/items/' + id, v); if (!q.ok) return false; const y = mlItems.find((z) => z.id === id); if (y) Object.assign(y, v); }
+      if (back.length) runSync().catch(() => {});
+      return r;
+    } : null });
+  paintIa(k);
+}
+// What the assistant can't do stays written here for Claude
+async function loadAsks() {
+  const l = await statsApi('/asks').catch(() => []), box = $('#home-asks'); if (!Array.isArray(l)) return;
+  const see = l.filter((a) => a.status === 'pendiente' || Date.now() - (a.done || 0) < 7 * 864e5).slice(0, 6);
+  box.innerHTML = see.length ? '<div class="know"><h3>Pedidos para Claude</h3><ul class="last">' + see.map((a) => '<li>' + esc(a.text) + ' <span>' + (a.status === 'pendiente' ? 'Anotado, ' + ago(a.ts) : a.status === 'hecho' ? '<b style="color:var(--ok)">Hecho.</b> ' + esc(a.answer) : esc(a.answer || 'No se puede.')) + '</span></li>').join('') + '</ul></div>' : '';
 }
 
 // ---------- Product editor ----------
@@ -1655,7 +2012,7 @@ $('#ml-body').addEventListener('click', async (e) => {
 
 // ---------- One product in Mercado Libre: price, pause and publish ----------
 let mlsPid = null, mlItems = null, mlFound = {};
-const LTYPE = { gold_special: 'Clásica', gold_pro: 'Premium' };
+const LTYPE = { gold_special: 'Sin cuotas', gold_pro: 'Con cuotas' };
 const mlApi = (method, path, body) => statsApi('/ml/api', { method: 'POST', body: JSON.stringify({ method, path, body }) });
 const mlErr = (r) => { const d = (r && r.data) || {}, c = (d.cause || []).find((x) => x.type !== 'warning'); return String((c && c.message) || d.message || 'error ' + (r && r.status)).slice(0, 160); };
 const mlKeys = (o) => (String(o.ml || '').replace(/-/g, '').match(/MLAU?\d+/g) || []).concat(o.mlIds || []);
@@ -1695,15 +2052,16 @@ function renderMls() {
 }
 function mlsForm(p, t, i) {
   if (!(+t.o.stock > 0)) return '<p style="font-size:13px;margin:8px 0 0">No está en Mercado Libre. Cargale stock para poder publicarlo.</p>';
-  const f = mlFound[i], web = +p.offer || +p.price || 0;
+  const f = mlFound[i];
   return '<div style="margin-top:12px"><p style="font-size:15px;line-height:1.45;margin:0 0 12px"><b>No está en Mercado Libre.</b> Para publicarlo:</p><label class="f"><span>1. Escribí el código de barras (los números debajo de las rayitas, en la caja)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || (t.o.gtin || [])[0] || '') + '"></label>' +
     '<div class="row"><label class="btn soft upl" style="text-align:center">Sacarle una foto<input type="file" accept="image/*" capture="environment" data-mlphoto></label><button class="btn soft" type="button" data-mlfind>Buscar</button></div>' +
     (f ? '<div style="margin:12px 0"><p style="font-size:13px;font-weight:600;margin:0 0 6px">' + (f.list.length ? '2. Tocá el que es igual al tuyo. Fijate bien el tono y el tamaño' : '2. Mercado Libre no lo tiene cargado: se publica con tus fotos') + '</p>' +
       f.list.map((x) => '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px">' + esc(x.name) + '</label>').join('') +
       '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value=""' + (f.list.length ? '' : ' checked') + '>' + (f.list.length ? 'Ninguno es igual: publicar con mis fotos' : 'Publicar con mis fotos') + '</label></div>' +
-      '<label class="f"><span>3. Precio en Mercado Libre ($)</span><input class="in" data-f="price" type="number" inputmode="numeric" min="1" value="' + Math.round(web / 0.8 / 100) * 100 + '"></label>' +
-      '<label class="f"><span>4. Tamaño del paquete (para calcular el envío)</span><select class="in" data-f="size"><option value="chico">Chico (labial, máscara, delineador)</option><option value="mediano">Mediano (base, sérum, paleta)</option><option value="grande">Grande (crema corporal, perfume, set)</option></select></label>' +
-      '<label class="f"><span>5. Tipo de publicación</span><select class="in" data-f="type"><option value="gold_special">Clásica: te cobran menos comisión</option><option value="gold_pro">Premium: más cuotas, más comisión</option></select></label>' +
+      '<label class="f"><span>3. Precio en Mercado Libre, sin cuotas ($)</span><input class="in" data-f="price" type="number" inputmode="numeric" min="1" value="' + priceGuess(p) + '"></label>' +
+      '<label class="f"><span>4. Tamaño del paquete (para calcular el envío)</span><select class="in" data-f="size">' + sizeOpts('chico') + '</select></label>' +
+      '<label class="f"><span>5. Cómo lo vendés</span><select class="in" data-f="type"><option value="both">Con y sin cuotas</option><option value="gold_special">Solo sin cuotas</option><option value="gold_pro">Solo con cuotas</option></select></label>' +
+      '<label class="f"><span>6. Cuántas cuotas. Al precio con cuotas se le suma lo que Mercado Libre cobra de más</span><select class="in" data-f="cuotas">' + [3, 6, 9, 12].map((n) => '<option value="' + n + '">' + n + ' cuotas</option>').join('') + '</select></label>' +
       '<p data-out style="font-size:13px;color:var(--bad);margin:0 0 8px"></p>' +
       '<button class="btn full" type="button" data-mlpub style="background:#ffe600;color:#2d3277">Publicar en Mercado Libre</button>' : '') + '</div>';
 }
@@ -1727,6 +2085,10 @@ $('#mls-body').addEventListener('click', async (e) => {
       const r = await mlApi('PUT', '/items/' + x.id, change);
       if (!r.ok) { toast('Mercado Libre no lo aceptó: ' + mlErr(r), true); return back(); }
       toast('Cambiado en Mercado Libre ✓');
+      if ('price' in change && x.listing_type_id === 'gold_special') { // the same product with installments has to keep its difference
+        const sib = listingsOf(t.o).filter((y) => y.id !== x.id && y.listing_type_id === 'gold_pro' && ['active', 'paused'].includes(y.status));
+        for (const y of sib) { const c = await cuotasOf(y.id), v = inCuotas(change.price, await kNow(c.cat, c.n)); if (v !== +y.price && await askBox('¿Cambio también el que tiene cuotas?', 'Ahora está a ' + money.format(y.price) + '. Para que te quede lo mismo, tendría que estar a <b>' + money.format(v) + '</b> en ' + c.n + ' cuotas.', [['Sí, ponelo a ' + money.format(v), 1, 'grad'], ['No, dejalo así', 0, 'soft']])) { const q = await mlApi('PUT', '/items/' + y.id, { price: v }); toast(q.ok ? 'Cambiados los dos ✓' : 'Mercado Libre no lo aceptó: ' + mlErr(q), !q.ok); } }
+      }
       const s = await runSync(); if (s.applied) await refreshProducts();
       return reloadMls();
     }
@@ -1740,19 +2102,53 @@ $('#mls-body').addEventListener('click', async (e) => {
     if ('mlpub' in b.dataset) {
       const pick = box.querySelector('input[type=radio]:checked'), out = box.querySelector('[data-out]'); out.textContent = '';
       if (!pick) { out.textContent = 'Falta el paso 2: tocá cuál es, o "Ninguno es igual".'; return back(); }
-      const req = { pid: p.id, tone: t.tone, catalog: pick.value, gtin: val('gtin'), price: +val('price'), size: val('size'), type: val('type') };
+      const req = { pid: p.id, tone: t.tone, catalog: pick.value, gtin: val('gtin'), price: +val('price'), size: val('size'), type: val('type'), cuotas: +val('cuotas') };
       const send = (check) => statsApi('/ml/publish', { method: 'POST', body: JSON.stringify({ ...req, check }) });
       const c = await send(true);
+      if (c.blocked) { out.innerHTML = blockedHTML(false); return back(); }
       if (!c.ok) { out.textContent = c.error || c.errors.join(' '); return back(); }
-if (!(await askBox('¿Lo publicamos así?', '<b>' + esc(c.sum.name) + '</b><br>' + money.format(c.sum.price) + ' · ' + c.sum.qty + (c.sum.qty === 1 ? ' unidad' : ' unidades') + ' · ' + LTYPE[c.sum.type], [['Sí, publicar', 1, 'grad'], ['No, revisar', 0, 'soft']]))) return back();
+if (!(await askBox('¿Lo publicamos así?', '<b>' + esc(c.sum.name) + '</b><br>' + c.sum.qty + (c.sum.qty === 1 ? ' unidad' : ' unidades') + '<br>' + c.sum.plans.map((x) => (x.cuotas ? 'En ' + x.cuotas + ' cuotas: ' : 'Sin cuotas: ') + '<b>' + money.format(x.price) + '</b>').join('<br>'), [['Sí, publicar', 1, 'grad'], ['No, revisar', 0, 'soft']]))) return back();
       const r = await send(false);
       if (!r.ok) { out.textContent = r.error || r.errors.join(' '); return back(); }
-      toast('Publicado en Mercado Libre ✓'); await refreshProducts();
+      if (r.failed && r.failed.length) await askBox('Se publicó una de las dos', failLine(r), [['Entendido', 1, 'grad']]); else toast('Publicado en Mercado Libre ✓');
+      await refreshProducts();
       return reloadMls();
     }
   } catch (err) { toast('No se pudo hacer. Probá de nuevo.', true); }
   back();
 });
+
+// My prices against the others' (Mercado Libre's own price references)
+$('#ml-comp-go').addEventListener('click', async (e) => {
+  const b = e.target, box = $('#ml-comp'); b.disabled = true; b.textContent = 'Comparando… tarda un minuto';
+  try {
+    if (!mlItems.length) mlItems = (await statsApi('/ml/metrics?part=items')).items;
+    const live = mlItems.filter((x) => x.status === 'active'), rows = [];
+    for (let i = 0; i < live.length; i += 4) {
+      await Promise.all(live.slice(i, i + 4).map(async (x) => {
+        const r = await mlApi('GET', '/suggestions/items/' + x.id + '/details').catch(() => null), g = r && r.ok && r.data;
+        const all = ((g && g.metadata && g.metadata.graph) || []).map((y) => +(y.price || {}).amount).filter((n) => n > 0).sort((a, c) => a - c), me = all.indexOf(+x.price); if (me >= 0) all.splice(me, 1);
+        if (all.length) rows.push({ x, low: all[0], high: all[all.length - 1], n: all.length });
+      }));
+      b.textContent = 'Comparando… ' + Math.min(100, Math.round((i + 4) / live.length * 100)) + '%';
+    }
+    // one line per product, the ones far above the cheapest first
+    const seen = new Map(); rows.sort((a, c) => a.x.price - c.x.price).forEach((r) => { const k = r.x.catalog_product_id || r.x.id; if (!seen.has(k)) seen.set(k, r); });
+    const l = [...seen.values()].sort((a, c) => c.x.price / c.low - a.x.price / a.low), up = l.filter((r) => r.x.price > r.low);
+    const pid = (x) => (products.find((p) => mlsTargets(p).some((t) => listingsOf(t.o).includes(x))) || {}).id || '';
+    box.innerHTML = l.length ? '<p style="font-size:15px;line-height:1.5;margin:0 0 10px">' + (up.length ? 'En <b>' + up.length + ' de ' + l.length + '</b> hay alguien más barato que vos.' : 'En ninguno hay alguien más barato que vos.') + ' De los demás productos, Mercado Libre no da precios para comparar.</p>' + l.map((r) => '<div style="border-top:1px solid var(--line);padding:12px 0"><b style="font-size:15px;line-height:1.35;display:block">' + esc(r.x.title) + '</b><p style="font-size:14px;line-height:1.5;margin:4px 0 8px">Vos <b>' + money.format(r.x.price) + '</b>. Más bajo <b' + (r.low < r.x.price ? ' style="color:var(--bad)"' : '') + '>' + money.format(r.low) + '</b>, más alto <b>' + money.format(r.high) + '</b>.</p><div class="row">' + (pid(r.x) ? '<button class="btn soft" type="button" data-comp="' + pid(r.x) + '">Cambiar precio</button>' : '') + (r.x.catalog_product_id ? '<a class="btn soft" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.mercadolibre.com.ar/p/' + esc(r.x.catalog_product_id) + '/s">Ver a los demás</a>' : '') + '</div></div>').join('') : '<p class="empty">Mercado Libre no dio precios para comparar.</p>';
+  } catch (err) { toast('No se pudo comparar. Probá de nuevo.', true); }
+  b.disabled = false; b.textContent = 'Comparar de nuevo';
+});
+$('#ml-comp').addEventListener('click', (e) => { const b = e.target.closest('[data-comp]'); if (b) openMls(b.dataset.comp); });
+// Listings that Mercado Libre stopped, with its own reason
+async function loadWarnings() {
+  const me = await mlApi('GET', '/users/me').catch(() => null); if (!me || !me.ok) return;
+  const r = await mlApi('GET', '/moderations/infractions/' + me.data.id).catch(() => null); if (!r || !r.ok) return;
+  const seen = {}, l = (r.data.infractions || []).filter((x) => Date.now() - Date.parse(x.date_created) < 60 * 864e5 && !seen[(x.element_id || x.related_item_id) + x.reason] && (seen[(x.element_id || x.related_item_id) + x.reason] = 1)).slice(0, 6), box = $('#ml-warn');
+  box.classList.toggle('hidden', !l.length);
+  box.innerHTML = '<h2>Avisos de Mercado Libre</h2><p class="hint-top" style="margin-top:-4px">De los últimos 60 días. Se resuelven desde Mercado Libre, en Publicaciones.</p>' + l.map((x) => { const it = mlItems.find((y) => y.id === (x.element_id || x.related_item_id)); return '<div style="border-top:1px solid var(--line);padding:10px 0;font-size:15px;line-height:1.45"><b>' + esc(x.reason) + '</b><br><span style="color:var(--muted);font-size:14px">' + (it ? esc(it.title) + ' · ' : '') + new Date(x.date_created).toLocaleDateString('es-AR') + '</span></div>'; }).join('');
+}
 
 // ---------- Cálculo: what sells, what people look at, what they want but don't buy ----------
 let calcDays = 30;

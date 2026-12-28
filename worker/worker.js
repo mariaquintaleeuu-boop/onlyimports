@@ -525,7 +525,8 @@ async function feePct(H, price, category, type, n) {
 async function cuotasPrice(H, base, category, n) {
   const [a, b] = await Promise.all([feePct(H, base, category, 'gold_special'), feePct(H, base, category, 'gold_pro', n)]);
   if (a === null || b === null || b >= 90 || b < a) return null;
-  return { price: Math.ceil(base * (100 - a) / (100 - b) / 10) * 10, more: Math.round((b - a) * 10) / 10 };
+  const k = (100 - a) / (100 - b);
+  return { price: Math.ceil(base * k / 10 - 1e-6) * 10, more: Math.round((b - a) * 10) / 10, k };
 }
 async function mlQuote(req, db) {
   const b = await req.json(), tok = await mlToken(db), price = Math.round(+b.price || 0), n = CUOTAS[b.cuotas] === undefined ? 3 : +b.cuotas;
@@ -538,16 +539,23 @@ async function mlQuote(req, db) {
 async function mlRivals(req, db) {
   const b = await req.json(), tok = await mlToken(db);
   if (!tok || !/^MLA\d+$/.test(b.catalog || '')) return json(req, { ok: false });
-  const H = { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' }, out = { ok: true, open: false, list: [], page: 'https://www.mercadolibre.com.ar/p/' + b.catalog };
+  const H = { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' }, out = { ok: true, open: false, list: [], page: 'https://www.mercadolibre.com.ar/p/' + b.catalog + '/s' };
   const r = await mlFetch(ML + '/products/' + b.catalog + '/items?limit=50', { headers: H });
   if (r.ok) {
     out.open = true;
     out.list = ((await r.json()).results || []).filter((x) => +x.price > 0).map((x) => ({ price: +x.price, cuotas: x.listing_type_id === 'gold_pro' || (x.tags || []).includes('pcj-co-funded'), free: !!(x.shipping && x.shipping.free_shipping), own: x.seller_id === tok.user })).sort((x, y) => x.price - y.price);
     const o = out.list.filter((x) => !x.own); if (o.length) { out.low = o[0].price; out.high = o[o.length - 1].price; }
   }
-  if (/^MLA\d{9,}$/.test(b.item || '')) {
-    const w = await mlFetch(ML + '/items/' + b.item + '/price_to_win?version=v2&siteId=MLA', { headers: H }), d = w.ok ? await w.json() : null;
+  const mine = (Array.isArray(b.items) ? b.items : []).filter((x) => /^MLA\d{9,}$/.test(x)).slice(0, 3); // our own listings of this product
+  for (const id of mine) {
+    const w = out.win ? null : await mlFetch(ML + '/items/' + id + '/price_to_win?version=v2&siteId=MLA', { headers: H }), d = w && w.ok ? await w.json() : null;
     if (d && d.winner) out.win = { mine: d.current_price, price: d.winner.price, status: d.status, toWin: d.price_to_win, cuotas: (d.winner.boosts || []).some((x) => x.id === 'free_installments' && x.status === 'boosted') };
+    if (out.open) continue;
+    // price references: what the others charge for the same product (it doesn't say who offers installments)
+    const s = await mlFetch(ML + '/suggestions/items/' + id + '/details', { headers: H }), g = s.ok ? await s.json() : null;
+    const all = ((g && g.metadata && g.metadata.graph) || []).map((x) => ({ price: +(x.price || {}).amount, cuotas: null, own: false })).filter((x) => x.price > 0).sort((x, y) => x.price - y.price);
+    const own = all.find((x) => x.price === +((g && g.current_price) || {}).amount); if (own) own.own = true;
+    const o = all.filter((x) => !x.own); if (o.length > (out.list.filter((x) => !x.own)).length) { out.list = all; out.low = o[0].price; out.high = o[o.length - 1].price; }
   }
   return json(req, out);
 }
@@ -834,13 +842,14 @@ Acciones posibles (usá el id exacto de la lista; "tone" solo si el producto tie
 Reglas: hacé solo lo que pide, nada más. Si no sabés a qué producto o tono se refiere, o falta un número, no hagas nada: "do" vacío y preguntá en "say". "Precio" sin aclarar es el de la página. Con porcentajes, calculá y redondeá a 10. Nunca inventes productos ni precios. Si solo pregunta algo, contestá con los datos de la lista y "do" vacío.`;
 const AI_SCAN = `Sos la ayudante del panel de Only Imports, una tienda argentina de maquillaje importado. La dueña está por publicar un producto y te pide cambios en el formulario. Devolvé SOLO un JSON: {"say":"respuesta corta en español rioplatense","do":[acciones]}
 Acciones: {"a":"form","k":"campo","v":valor}. Campos: price (precio sin cuotas en Mercado Libre, número), qty (cantidad), name (nombre en la página), tone (nombre del tono), type ("both" con y sin cuotas, "gold_special" solo sin cuotas, "gold_pro" solo con cuotas), cuotas (3, 6, 9 o 12), size ("chico", "mediano" o "grande").
+Si el formulario tiene "items" (varios productos), agregá "i" con el número del producto en price, qty, name, tone y size; sin "i" vale para todos. type y cuotas son siempre para todos.
 {"a":"claude","v":"pedido completo"} para lo que no se puede hacer con esos campos.
 El precio de la página siempre es 20% menos que el de Mercado Libre. Hacé solo lo que pide; si falta un dato, preguntá en "say" y dejá "do" vacío. No inventes precios de la competencia.`;
 async function aiRoute(req, db) {
   const b = await req.json(), text = str(b.text, 800).trim();
   if (!text) return json(req, { ok: false, error: 'Escribí qué querés cambiar.' });
   const scan = b.ctx === 'scan'; let products = [], context;
-  if (scan) context = 'Formulario actual: ' + str(JSON.stringify(b.form || {}), 1200);
+  if (scan) context = 'Formulario actual: ' + str(JSON.stringify(b.form || {}), 6000);
   else {
     const gh = await kvGet(db, 'gh_token'), fr = gh && await readProducts(gh);
     if (!fr || !fr.ok) return json(req, { ok: false, error: 'No pude leer los productos. Probá de nuevo.' });
@@ -855,12 +864,12 @@ async function aiRoute(req, db) {
     return json(req, { ok: false, busy: true, error: full ? 'La IA ya usó todo lo gratis de hoy. Vuelve a andar a la noche.' : 'La IA no contestó. Probá de nuevo.' });
   }
   const num = (v, max) => Number.isFinite(+v) && Math.abs(+v) <= max ? Math.round(+v) : null;
-  const todo = (Array.isArray(r.do) ? r.do : []).slice(0, 15).map((x) => {
+  const todo = (Array.isArray(r.do) ? r.do : []).slice(0, 60).map((x) => {
     if (!x || typeof x !== 'object') return null;
     if (x.a === 'claude') return { a: 'claude', v: str(x.v, 1000) || text };
     if (scan) {
       const ok = { price: () => num(x.v, 1e8) > 0 && num(x.v, 1e8), qty: () => num(x.v, 999) > 0 && num(x.v, 999), name: () => str(x.v, 90), tone: () => str(x.v, 60), type: () => ['both', 'gold_special', 'gold_pro'].includes(x.v) && x.v, cuotas: () => [3, 6, 9, 12].includes(+x.v) && +x.v, size: () => PACKS[x.v] && x.v }[x.k];
-      const v = x.a === 'form' && ok && ok(); return v ? { a: 'form', k: x.k, v } : null;
+      const v = x.a === 'form' && ok && ok(); return v ? { a: 'form', k: x.k, v, ...(+x.i > 0 ? { i: Math.round(+x.i) } : {}) } : null;
     }
     if (x.a === 'set') {
       const nums = /^(transferDiscount|freeShippingFrom|shipping\.(avellaneda|lanus|caba15|caba20|caba25))$/, txt = /^(tagline|heroTitle|heroHighlight|heroText|place|email|instagram|tiktok)$/;
