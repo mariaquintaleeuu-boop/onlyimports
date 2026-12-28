@@ -81,7 +81,7 @@
   "type": "Delineadores de ojos",
   "price": 12800,
   "offer": 0,
-  "stock": 2,
+  "stock": 1,
   "img": "https://http2.mlstatic.com/D_NQ_NP_2X_892484-MLA79983589270_102024-F.webp",
   "mp": "",
   "ml": "https://www.mercadolibre.com.ar/p/MLA26532109?pdp_filters=seller_id%3A2986264091",
@@ -291,7 +291,7 @@
   "type": "Máscaras de pestañas",
   "price": 25000,
   "offer": 21000,
-  "stock": 1,
+  "stock": 0,
   "img": "img/p/3f61cbd1c7bed968.jpg",
   "mp": "",
   "variants": [],
@@ -537,7 +537,7 @@
   "type": "Correctores",
   "price": 35000,
   "offer": 0,
-  "stock": 2,
+  "stock": 1,
   "img": "img/p/f0d75d1d0e4f7aef.jpg",
   "images": [
    "img/p/5360e3a555abd1b7.jpg",
@@ -559,7 +559,7 @@
    },
    {
     "name": "Medium Olive",
-    "stock": 1,
+    "stock": 0,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA23860052?pdp_filters=seller_id%3A2986264091"
    }
@@ -710,7 +710,7 @@
   "type": "Máscaras de pestañas",
   "price": 25000,
   "offer": 21000,
-  "stock": 8,
+  "stock": 6,
   "img": "img/p/cc80262f69bcc60d.jpg",
   "images": [
    "img/p/fd7836135448e2a4.jpg",
@@ -772,7 +772,7 @@
    },
    {
     "name": "With Out limits waterpro",
-    "stock": 1,
+    "stock": 0,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA63076004?pdp_filters=seller_id%3A2986264091",
     "desc": "Máscara Lash Without Limits Waterproof de Essence: alargamiento y volumen extremos, a prueba de agua. Su cepillo flexible llega hasta las pestañas más cortas. Color negro."
@@ -786,7 +786,7 @@
    },
    {
     "name": "I love extreme waterproo",
-    "stock": 1,
+    "stock": 0,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA22225748?pdp_filters=seller_id%3A2986264091",
     "desc": "Máscara I Love Extreme Volume Waterproof de Essence: el mismo volumen extremo de la clásica pero a prueba de agua, ideal para días largos, calor o pileta. Color negro."
@@ -811,7 +811,7 @@
   "type": "Delineadores de labios",
   "price": 12500,
   "offer": 0,
-  "stock": 7,
+  "stock": 6,
   "img": "img/p/eb81039d6a721405.jpg",
   "mp": "",
   "variants": [
@@ -838,7 +838,7 @@
    },
    {
     "name": "Mauve Aside",
-    "stock": 1,
+    "stock": 0,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA47226246?pdp_filters=seller_id%3A2986264091"
    }
