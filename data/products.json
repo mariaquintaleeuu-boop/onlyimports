@@ -884,9 +884,16 @@
   "type": "Delineadores de labios",
   "price": 12500,
   "offer": 0,
-  "stock": 8,
+  "stock": 7,
   "img": "img/p/eb81039d6a721405.jpg",
+  "images": [
+   "img/p/8e3d5e957423fd52.jpg",
+   "img/p/12d251dc2d4415e5.jpg",
+   "img/p/64716c2095482d01.jpg"
+  ],
+  "desc": "",
   "mp": "",
+  "ml": "https://www.mercadolibre.com.ar/p/MLA47226246?pdp_filters=seller_id%3A2986264091",
   "variants": [
    {
     "name": "Pinky swear",
@@ -900,7 +907,7 @@
    },
    {
     "name": "Dark cocoa",
-    "stock": 4,
+    "stock": 3,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA52903161?pdp_filters=seller_id%3A2986264091",
     "mlIds": [
@@ -926,12 +933,6 @@
     "ml": "https://www.mercadolibre.com.ar/p/MLA47226246?pdp_filters=seller_id%3A2986264091"
    }
   ],
-  "images": [
-   "img/p/8e3d5e957423fd52.jpg",
-   "img/p/12d251dc2d4415e5.jpg",
-   "img/p/64716c2095482d01.jpg"
-  ],
-  "ml": "https://www.mercadolibre.com.ar/p/MLA47226246?pdp_filters=seller_id%3A2986264091",
   "pop": 17
  },
  {
