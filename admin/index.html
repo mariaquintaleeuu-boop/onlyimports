@@ -175,6 +175,7 @@ textarea.in{resize:vertical;min-height:70px}
 .adv .bad{color:#d32f2f;font-weight:600}.adv .bad::before{background:#d32f2f}
 .adv .warn{color:#a8610a}.adv .warn::before{background:#f0a020}
 .adv .ok{color:#1a9a55}.adv .ok::before{background:#1a9a55}
+#ml-card.kbad{box-shadow:inset 0 0 0 2px #f3b4b4}
 .toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .3s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{transform:translate(-50%,0)}
 .toast.bad{background:var(--bad)}
@@ -241,6 +242,7 @@ textarea.in{resize:vertical;min-height:70px}
     <div id="list"></div>
   </main>
 
+  <div class="wrap hidden" id="ml-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4;color:var(--bad);font-size:14px"><b>⚠️ El stock no se está copiando de Mercado Libre.</b> Entrá a la pestaña Pedidos y tocá "Volver a conectar".</div></div>
   <div class="wrap hidden" id="perm-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4">
     <h2 style="color:var(--bad)">⚠️ Tu clave no puede guardar cambios</h2>
     <p style="font-size:14px;line-height:1.5">La clave de GitHub con la que entraste solo tiene permiso para <b>leer</b>. Para arreglarlo (la clave sigue siendo la misma, no hay que cambiarla acá):</p>
@@ -509,6 +511,7 @@ async function login(t) {
   $('#app').classList.remove('hidden');
   fillDesign(); renderList(); updateSaveState();
   checkWrite();
+  statsApi('/ml/status').then((st) => { if (st.connected && (st.error || !st.synced || Date.now() - st.synced > 3600e3)) $('#ml-warn').classList.remove('hidden'); }).catch(() => {});
   if (/[?&]ml=/.test(location.search)) {
     const ok = /ml=ok/.test(location.search);
     history.replaceState(null, '', location.pathname);
@@ -755,13 +758,14 @@ $('#e-ok').addEventListener('click', () => {
   const offer = Math.max(0, Math.round(+$('#e-offer').value || 0));
   if (offer && offer >= price) return toast('La oferta tiene que ser menor al precio', true);
   const hasVar = $('#e-hasvar').checked;
-  const variants = hasVar ? editing.variants.map((v) => Object.assign({ name: v.name.trim(), stock: +v.stock || 0, img: v.img || '' }, v.ml ? { ml: v.ml } : {}, (v.desc || '').trim() ? { desc: v.desc.trim() } : {})).filter((v) => v.name) : [];
+  const variants = hasVar ? editing.variants.map((v) => Object.assign({ name: v.name.trim(), stock: +v.stock || 0, img: v.img || '' }, v.ml ? { ml: v.ml } : {}, v.mlIds ? { mlIds: v.mlIds } : {}, (v.desc || '').trim() ? { desc: v.desc.trim() } : {})).filter((v) => v.name) : [];
   if (hasVar && !variants.length) return toast('Escribí el nombre de al menos una variante', true);
   const p = {
     id: editing.id, name, brand: $('#e-brand').value.trim(), cat: catsOf(editing), type: $('#e-type').value.trim(),
     price, offer, stock: hasVar ? variants.reduce((a, v) => a + v.stock, 0) : +editing.stock || 0,
     img: editing.img || '', images: editing.images || [], desc: $('#e-desc').value.trim(), mp: $('#e-mp').value.trim(), ml: $('#e-ml').value.trim(), variants, ...(editing.mlPrice ? { mlPrice: editing.mlPrice } : {}),
-    ...(!hasVar && $('#e-tone').value.trim() ? { tone: $('#e-tone').value.trim() } : {}), ...(soon ? { soon: true } : {})
+    ...(!hasVar && $('#e-tone').value.trim() ? { tone: $('#e-tone').value.trim() } : {}), ...(soon ? { soon: true } : {}),
+    ...(editing.pop ? { pop: editing.pop } : {}), ...(editing.mlIds && $('#e-ml').value.trim() === (editing.ml || '') ? { mlIds: editing.mlIds } : {})
   };
   const i = products.findIndex((x) => x.id === p.id);
   if (i >= 0) products[i] = p; else products.unshift(p);
@@ -998,13 +1002,17 @@ async function checkWrite() {
 }
 
 // ---------- Mercado Libre: sales lower the shop's stock ----------
-const ago = (ts) => { if (!ts) return 'todavía no'; const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; };
+const ago = (ts) => { if (!ts) return 'todavía no'; const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + (m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' días'); };
 async function loadMl() {
   let st;
   try { st = await statsApi('/ml/status'); } catch (e) { $('#ml-body').innerHTML = apiError(e); return; }
   const log = st.log.length ? '<ul style="font-size:13px;line-height:1.5;padding-left:18px;margin:8px 0 0">' + st.log.slice(0, 10).map((l) => '<li>' + esc(l.text) + ' <span class="when">' + new Date(l.ts).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + '</span></li>').join('') + '</ul>' : '';
   if (st.connected) {
-    $('#ml-body').innerHTML = '<p style="font-size:14px">✅ Conectado' + (st.nick ? ' como <b>' + esc(st.nick) + '</b>' : '') + '. Cada 15 minutos reviso el stock de tus publicaciones: si baja en Mercado Libre (por una venta o porque lo sacaste a mano) baja en la web, y si cargás más, sube. Última revisión: ' + ago(st.synced) + '.</p>' +
+    const stale = !st.synced || Date.now() - st.synced > 3600e3, bad = st.error || stale;
+    $('#ml-card').classList.toggle('kbad', !!bad);
+    $('#ml-body').innerHTML = (bad
+      ? '<p style="font-size:14px;color:var(--bad)"><b>⚠️ El stock no se está actualizando.</b> ' + esc(st.error ? st.error.msg : 'Hace más de una hora que no se revisa Mercado Libre.') + '<br>Última revisión: ' + ago(st.synced) + '.</p>'
+      : '<p style="font-size:14px">✅ Conectado' + (st.nick ? ' como <b>' + esc(st.nick) + '</b>' : '') + '. Cada 15 minutos reviso Mercado Libre: si cambia el stock, cambia en la web, y si publicás algo nuevo, se agrega solo con 20% menos. Última revisión: ' + ago(st.synced) + '.</p>') +
       '<div class="order-btns" style="grid-template-columns:1fr 1fr"><button class="btn soft" id="ml-sync">Revisar ahora</button><button class="btn soft" id="ml-reconnect">Volver a conectar</button></div>' + log;
   } else if (st.configured) {
     $('#ml-body').innerHTML = '<p style="font-size:14px">Último paso: tocá el botón e iniciá sesión con la cuenta de Mercado Libre de la tienda.</p>' +

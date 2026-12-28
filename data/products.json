@@ -737,8 +737,12 @@
     "name": "I love Extreme Crazy",
     "stock": 3,
     "img": "img/p/fd7836135448e2a4.jpg",
-    "ml": "https://www.mercadolibre.com.ar/p/MLA26012847?pdp_filters=seller_id%3A2986264091",
-    "desc": "Máscara I Love Extreme Crazy Volume de Essence: volumen extremo con su cepillo grande de fibras, para pestañas súper cargadas desde la primera pasada. Color negro intenso."
+    "ml": "https://www.mercadolibre.com.ar/p/MLA24068808?pdp_filters=seller_id%3A2986264091",
+    "desc": "Máscara I Love Extreme Crazy Volume de Essence: volumen extremo con su cepillo grande de fibras, para pestañas súper cargadas desde la primera pasada. Color negro intenso.",
+    "mlIds": [
+     "MLA26012847",
+     "MLA69890696"
+    ]
    },
    {
     "name": "Lash Princes Black Brown",
@@ -1212,13 +1216,14 @@
   "type": "Cremas",
   "price": 14000,
   "offer": 0,
-  "stock": 0,
+  "stock": 1,
   "img": "img/p/cecc79598dbe1cf7.jpg",
   "mp": "",
   "variants": [],
   "images": [],
   "desc": "Momento de aplicación: Día o noche si es night creamTipo de piel: Todo tipo de piel.Unidades por pack: 1.Formato de venta: Unidad.Volumen de la unidad: 59 mL.La fórmula libre de aceite evita la obstrucción de los poros y permite una absorción inmediata en el rostro.La composición con propiedades hidratantes mantiene el nivel de agua en la dermis durante toda la jornada.El producto cuenta con certificación de haber sido dermatológicamente testeado para su uso directo sobre el rostro.",
-  "pop": 0
+  "pop": 0,
+  "ml": "https://www.mercadolibre.com.ar/p/MLA67005769?pdp_filters=seller_id%3A2986264091"
  },
  {
   "id": "p35",

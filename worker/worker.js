@@ -107,14 +107,29 @@ async function mlLog(db, text) {
   log.unshift({ ts: Date.now(), text });
   await kvSet(db, 'ml_log', log.slice(0, 40));
 }
+// Keeps the current problem visible in the panel; logs it once, not every 15 minutes
+async function mlFail(db, msg, reconnect) {
+  const prev = await kvGet(db, 'ml_err');
+  if (!prev || prev.msg !== msg) await mlLog(db, msg);
+  await kvSet(db, 'ml_err', { ts: prev && prev.msg === msg ? prev.ts : Date.now(), msg, reconnect: !!reconnect });
+  return { ok: false, msg };
+}
 async function mlToken(db) {
   const cfg = await kvGet(db, 'ml_cfg'), tok = await kvGet(db, 'ml_tok');
   if (!cfg || !tok) return null;
   if (tok.exp > Date.now() + 5 * 60e3) return tok;
   const r = await fetch(ML + '/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     body: new URLSearchParams({ grant_type: 'refresh_token', client_id: cfg.id, client_secret: cfg.secret, refresh_token: tok.refresh }) });
-  const j = await r.json();
-  if (!r.ok) { await mlLog(db, 'No se pudo renovar la conexión con Mercado Libre (' + (j.message || r.status) + '). Volvé a conectar.'); return null; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    // the refresh code works once: if another run renewed it at the same moment, use that one
+    await new Promise((ok) => setTimeout(ok, 1500));
+    const again = await kvGet(db, 'ml_tok');
+    if (again && again.refresh !== tok.refresh && again.exp > Date.now()) return again;
+    const expired = r.status >= 400 && r.status < 500 && r.status !== 429;
+    await mlFail(db, expired ? 'Mercado Libre venció el permiso (' + (j.message || j.error || r.status) + '). Tocá "Volver a conectar".' : 'Mercado Libre no respondió (' + r.status + '). Se reintenta solo.', expired);
+    return null;
+  }
   const t = { access: j.access_token, refresh: j.refresh_token || tok.refresh, exp: Date.now() + j.expires_in * 1000, user: j.user_id || tok.user, nick: tok.nick };
   await kvSet(db, 'ml_tok', t);
   return t;
@@ -126,72 +141,152 @@ const ghHeaders = (gh) => ({ Authorization: 'Bearer ' + gh, Accept: 'application
 // Matches a Mercado Libre listing to the shop product/tone whose link points to it.
 function findTarget(products, keys) {
   const hit = (url) => !!url && (url.replace(/-/g, '').match(/MLAU?\d+/g) || []).some((x) => keys.includes(x));
+  const has = (x) => hit(x.ml) || (x.mlIds || []).some((k) => keys.includes(k));
   for (const p of products) {
     const vs = p.variants || [];
-    const v = vs.find((x) => hit(x.ml));
+    const v = vs.find(has);
     if (v) return { p, v };
-    if (hit(p.ml)) return { p, v: null, needsTone: vs.length > 0 };
+    if (has(p)) return { p, v: null, needsTone: vs.length > 0 };
   }
   return null;
 }
 const keysOf = (it) => [it.catalog_product_id, it.user_product_id, it.id].filter(Boolean).map((k) => String(k).replace('-', ''));
 
+// Builds a shop product from a Mercado Libre listing (20% cheaper, same photos)
+const CLASSIFY = [
+  [/perfum|parfum|colonia|body (splash|mist)/, 'Perfumes', 'Perfumes'],
+  [/brocha|pincel|esponja|brush/, 'Brochas y accesorios', 'Brochas y esponjas'],
+  [/ceja|brow/, 'Cejas', 'Productos para cejas'],
+  [/(delinea|liner|lapiz|perfilador).*(labi|lip)|(labi|lip).*(delinea|liner|lapiz|perfilador)/, 'Labios', 'Delineadores de labios'],
+  [/pestan|rimel/, 'Ojos', 'Máscaras de pestañas'],
+  [/delinea|eyeliner|perfilador/, 'Ojos', 'Delineadores de ojos'],
+  [/sombra|eyeshadow/, 'Ojos', 'Sombras y paletas'],
+  [/balsamo|tinta|lip (oil|balm|tint)/, 'Labios', 'Bálsamos y tintes'],
+  [/labial|lipstick|gloss|brillo de labios/, 'Labios', 'Labiales y gloss'],
+  [/rubor|blush/, 'Rostro', 'Rubores'], [/iluminador|highlight/, 'Rostro', 'Iluminadores'],
+  [/corrector|concealer/, 'Rostro', 'Correctores'], [/bronce|bronz/, 'Rostro', 'Bronceadores'], [/contorno|contour/, 'Rostro', 'Contorno'],
+  [/primer|prebase/, 'Rostro', 'Primers'], [/polvo|powder/, 'Rostro', 'Polvos'], [/base de maquillaje|foundation/, 'Rostro', 'Bases'],
+  [/paleta/, 'Ojos', 'Sombras y paletas'],
+  [/protector solar|spf/, 'Skincare', 'Protector solar'], [/serum/, 'Skincare', 'Sérums'],
+  [/exfoliante|scrub/, 'Cuerpo y bienestar', 'Exfoliantes'], [/vitamina|biotina|gomitas/, 'Cuerpo y bienestar', 'Vitaminas'],
+  [/crema|cream|lotion|locion/, 'Skincare', 'Cremas'],
+];
+const plain = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const words = (t) => [...new Set(plain(t).replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length > 2 && !['para', 'con', 'the', 'and', 'del', 'los', 'las', 'color', 'tono', 'cosmetics'].includes(w)))];
+const mlOff = (price) => Math.round(price * 0.8 / 10) * 10;
+const attr = (it, id) => ((it.attributes || []).find((x) => x.id === id) || {}).value_name || '';
+function lookAlike(products, title) {
+  const w = words(title);
+  return products.find((p) => { const n = words(p.name), min = Math.min(n.length, w.length); return min >= 3 && !p.ml && n.filter((x) => w.includes(x)).length / min >= 0.7; });
+}
+function productFrom(it, desc, products) {
+  const t = plain(it.title), c = CLASSIFY.find((x) => x[0].test(t)) || [null, 'Cuerpo y bienestar', 'Cuidado personal'];
+  const key = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/cosmetics$/, ''), raw = attr(it, 'BRAND');
+  const brand = raw ? (products.find((p) => key(p.brand) === key(raw)) || { brand: raw }).brand : 'Otras marcas';
+  const img = (x) => /^\d+-ML[A-Z]\d+_\d+$/.test(x.id) ? 'https://http2.mlstatic.com/D_NQ_NP_2X_' + x.id + '-F.webp' : x.secure_url;
+  const pics = (it.pictures || []).slice(0, 5).map(img).filter(Boolean);
+  let d = String(desc || '').replace(/\s*Sin garantía\s*$/i, '').trim();
+  if (d.length > 600) { d = d.slice(0, 600); d = d.slice(0, Math.max(d.lastIndexOf('. ') + 1, 300)); }
+  const n = Math.max(0, ...products.map((p) => +(String(p.id).match(/^p(\d+)$/) || [])[1] || 0)) + 1;
+  const tone = attr(it, 'COLOR');
+  return Object.assign({ id: 'p' + n, name: it.title, brand, cat: [c[1]], type: c[2], price: mlOff(it.price), offer: 0, stock: Math.max(0, +it.available_quantity || 0),
+    img: pics[0] || '', mp: '', ml: it.permalink, mlIds: keysOf(it), variants: [], images: pics.slice(1), desc: d, mlPrice: it.price, pop: 0 }, tone ? { tone } : {});
+}
+
 async function mlSync(db) {
-  const tok = await mlToken(db), gh = await kvGet(db, 'gh_token');
-  if (!tok) return { ok: false, msg: 'Mercado Libre no está conectado.' };
-  if (!gh) return { ok: false, msg: 'Falta la clave de GitHub (entrá al panel para que se guarde).' };
+  const gh = await kvGet(db, 'gh_token'), tok = await mlToken(db);
+  if (!tok) { const e = await kvGet(db, 'ml_err'); return { ok: false, msg: (e && e.msg) || 'Mercado Libre no está conectado.' }; }
+  if (!gh) return mlFail(db, 'Falta la clave de GitHub: entrá al panel para que se guarde.');
   const H = { Authorization: 'Bearer ' + tok.access };
 
   // 1) current stock of every listing (active ones + the ones we already know, so a listing that ran out is not lost)
-  const known = (await kvGet(db, 'ml_items')) || {};
+  const known = (await kvGet(db, 'ml_items')) || {}, firstRun = !Object.keys(known).length, v2 = !(await kvGet(db, 'ml_v2'));
   const ids = new Set(Object.keys(known));
   for (let off = 0; off < 500; off += 100) {
     const r = await fetch(ML + '/users/' + tok.user + '/items/search?limit=100&offset=' + off, { headers: H });
-    if (!r.ok) { await mlLog(db, 'Error leyendo tus publicaciones (' + r.status + ').'); return { ok: false, msg: 'Error ' + r.status }; }
+    if (!r.ok) return mlFail(db, 'Error leyendo tus publicaciones (' + r.status + ').', r.status === 401);
     const j = await r.json();
     (j.results || []).forEach((x) => ids.add(x));
     if (!j.paging || off + 100 >= j.paging.total) break;
   }
-  const items = [];
-  const list = [...ids];
+  const items = [], list = [...ids];
   for (let i = 0; i < list.length; i += 20) {
-    const r = await fetch(ML + '/items?ids=' + list.slice(i, i + 20).join(',') + '&attributes=id,title,available_quantity,status,catalog_product_id,user_product_id', { headers: H });
-    if (!r.ok) { await mlLog(db, 'Error leyendo stock de Mercado Libre (' + r.status + ').'); return { ok: false, msg: 'Error ' + r.status }; }
+    const r = await fetch(ML + '/items?ids=' + list.slice(i, i + 20).join(',') + '&attributes=id,title,price,available_quantity,status,permalink,catalog_product_id,user_product_id', { headers: H });
+    if (!r.ok) return mlFail(db, 'Error leyendo stock de Mercado Libre (' + r.status + ').', r.status === 401);
     for (const x of await r.json()) if (x.code === 200 && x.body) items.push(x.body);
   }
 
   // 2) shop products
   const fr = await fetch('https://api.github.com/repos/' + REPO + '/contents/data/products.json?ref=main', { headers: ghHeaders(gh) });
-  if (!fr.ok) { await mlLog(db, 'No se pudo leer los productos de la web (GitHub ' + fr.status + ').'); return { ok: false, msg: 'GitHub ' + fr.status }; }
+  if (!fr.ok) return mlFail(db, 'No se pudo leer los productos de la web (GitHub ' + fr.status + ').' + (fr.status === 401 ? ' La clave venció: entrá al panel con una nueva.' : ''));
   const file = await fr.json(), products = JSON.parse(b64ToText(file.content));
 
   // 3) every change of stock in Mercado Libre (sale, manual change, restock) is applied to the web
-  const next = {}, lines = [];
-  let changed = false, firstRun = !Object.keys(known).length;
+  const next = {}, lines = [], tot = (p) => { p.stock = p.variants.reduce((a, x) => a + (+x.stock || 0), 0); };
+  const setQ = (t, q) => { if (t.v) { t.v.stock = q; tot(t.p); } else t.p.stock = q; };
+  const getQ = (t) => +(t.v || t.p).stock || 0, nameOf = (t) => t.p.name + (t.v ? ' (' + t.v.name + ')' : '');
+  let changed = false;
+  const level = v2 && !firstRun, groups = new Map(); // listings grouped by shop product: two listings of one product count once
   for (const it of items) {
-    const q = it.status === 'closed' ? 0 : Math.max(0, +it.available_quantity || 0);
-    next[it.id] = { q };
-    const prev = known[it.id];
-    if (!prev || prev.q === q) continue;
-    const delta = q - prev.q, t = findTarget(products, keysOf(it));
-    const what = (delta < 0 ? '−' : '+') + Math.abs(delta);
-    if (!t) { lines.push('Mercado Libre ' + what + ' en "' + it.title + '", que no está en la web.'); continue; }
-    if (t.needsTone) { lines.push('Mercado Libre ' + what + ' en "' + t.p.name + '": no sé de qué tono, cambialo a mano.'); continue; }
-    if (t.v) { t.v.stock = Math.max(0, (+t.v.stock || 0) + delta); t.p.stock = t.p.variants.reduce((a, x) => a + (+x.stock || 0), 0); }
-    else t.p.stock = Math.max(0, (+t.p.stock || 0) + delta);
-    changed = true;
-    lines.push(what + ' ' + t.p.name + (t.v ? ' (' + t.v.name + ')' : '') + ' → en la web quedan ' + (t.v ? t.v.stock : t.p.stock));
+    it.q = it.status === 'closed' ? 0 : Math.max(0, +it.available_quantity || 0);
+    next[it.id] = { q: it.q };
+    const prev = known[it.id], delta = prev ? it.q - prev.q : 0, t = findTarget(products, keysOf(it));
+    if (!t || t.needsTone) {
+      const what = (delta < 0 ? '−' : '+') + Math.abs(delta);
+      if (delta && !level) lines.push('Mercado Libre ' + what + (t ? ' en "' + t.p.name + '": no sé de qué tono, cambialo a mano.' : ' en "' + it.title + '", que no está en la web.'));
+      continue;
+    }
+    const k = t.v || t.p, g = groups.get(k) || { t, q: 0, deltas: [] };
+    g.q = Math.max(g.q, it.q); if (delta) g.deltas.push(delta);
+    groups.set(k, g);
   }
-  for (const id of Object.keys(known)) if (!next[id]) next[id] = known[id]; // keep listings we could not read this time
+  for (const { t, q, deltas } of groups.values()) {
+    const have = getQ(t);
+    if (level) { // first run of this version: catch up with everything missed
+      if (have > q) { setQ(t, q); changed = true; lines.push(nameOf(t) + ': en Mercado Libre hay ' + q + ', la web pasó de ' + have + ' a ' + q + '.'); }
+      else if (have < q) lines.push('Revisar: "' + nameOf(t) + '" tiene ' + have + ' en la web y ' + q + ' en Mercado Libre.');
+      continue;
+    }
+    if (!deltas.length) continue;
+    const delta = Math.min(...deltas) < 0 ? Math.min(...deltas) : Math.max(...deltas);
+    const now = q === 0 ? 0 : Math.max(0, have + delta); // sold out there = sold out here
+    if (now === have) continue;
+    setQ(t, now); changed = true;
+    lines.push((delta < 0 ? '−' : '+') + Math.abs(delta) + ' ' + nameOf(t) + ' → en la web quedan ' + now);
+  }
+  // 3b) new listings go to the shop by themselves; the 20% discount follows Mercado Libre's price
+  let added = 0;
+  for (const it of items) {
+    const t = findTarget(products, keysOf(it));
+    if (t) {
+      if (t.p.mlPrice && !t.v && it.status === 'active' && it.price && it.price !== t.p.mlPrice && t.p.price === mlOff(t.p.mlPrice)) {
+        t.p.mlPrice = it.price; t.p.price = mlOff(it.price); changed = true;
+        lines.push('Precio: ' + t.p.name + ' → $' + t.p.price + ' en la web (20% menos que Mercado Libre).');
+      }
+      continue;
+    }
+    if (it.status !== 'active' || !it.q) continue;
+    if (firstRun || known[it.id]) { if (level) lines.push('Está en Mercado Libre y no en la web: "' + it.title + '".'); continue; }
+    if (added >= 5) { delete next[it.id]; continue; } // the rest go in the next run
+    const like = lookAlike(products, it.title);
+    if (like) { lines.push('"' + it.title + '" parece ser "' + like.name + '", que ya está en la web: no lo agregué para no repetirlo.'); continue; }
+    const [full, desc] = await Promise.all([fetch(ML + '/items/' + it.id, { headers: H }), fetch(ML + '/items/' + it.id + '/description', { headers: H })]);
+    if (!full.ok) { delete next[it.id]; continue; }
+    const p = productFrom(await full.json(), desc.ok ? (await desc.json()).plain_text : '', products);
+    products.unshift(p); added++; changed = true;
+    lines.push('Nuevo en la web: ' + p.name + ' a $' + p.price + ' (20% menos que Mercado Libre).');
+  }
+  for (const id of Object.keys(known)) if (!next[id] && !items.some((x) => x.id === id)) next[id] = known[id]; // keep listings we could not read this time
 
   if (changed) {
     const put = await fetch('https://api.github.com/repos/' + REPO + '/contents/data/products.json', { method: 'PUT', headers: ghHeaders(gh),
-      body: JSON.stringify({ message: 'Stock igualado con Mercado Libre', content: textToB64(JSON.stringify(products, null, 1)), sha: file.sha, branch: 'main' }) });
-    if (!put.ok) { await mlLog(db, 'No se pudo guardar el stock en la web (GitHub ' + put.status + '). Se reintenta en 15 minutos.'); return { ok: false, msg: 'GitHub ' + put.status }; }
+      body: JSON.stringify({ message: 'Actualizado desde Mercado Libre', content: textToB64(JSON.stringify(products, null, 1)), sha: file.sha, branch: 'main' }) });
+    if (!put.ok) return mlFail(db, 'No se pudo guardar en la web (GitHub ' + put.status + '). ' + (put.status === 409 ? 'Se reintenta solo.' : 'Revisá la clave del panel.'));
   }
   await kvSet(db, 'ml_items', next); // only after saving, so nothing is lost if saving failed
+  if (v2) await kvSet(db, 'ml_v2', Date.now());
   for (const l of lines.reverse()) await mlLog(db, l);
-  if (firstRun) await mlLog(db, 'Listo: ' + items.length + ' publicaciones vigiladas. Desde ahora cualquier cambio de stock en Mercado Libre pasa a la web.');
+  if (firstRun) await mlLog(db, 'Listo: ' + items.length + ' publicaciones vigiladas. Desde ahora cualquier cambio en Mercado Libre pasa a la web.');
 
   // 4) count Mercado Libre sales (for "Cálculo"); stock is already handled above
   try {
@@ -213,7 +308,34 @@ async function mlSync(db) {
     }
   } catch (e) {}
   await kvSet(db, 'ml_synced', Date.now());
+  await db.prepare("DELETE FROM kv WHERE k = 'ml_err'").run();
   return { ok: true, applied: lines.length, lines };
+}
+
+// Create and change listings (panel key required). Only what is needed to sell: it can't close or delete
+// listings, and it can't read buyers, messages or money.
+const ML_READ = /^\/(products\/(search\?|MLA)|items\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/)/;
+const ML_WRITE = { POST: /^\/items(\/validate|\/catalog_listings|\/MLA\d+\/description)?$/, PUT: /^\/items\/MLA\d+(\/description\?api_version=2)?$/ };
+const ML_FIELDS = ['price', 'available_quantity', 'status', 'pictures', 'attributes', 'title', 'family_name', 'sale_terms', 'plain_text'];
+async function mlApi(req, db) {
+  const b = await req.json(), method = String(b.method || 'GET').toUpperCase(), path = String(b.path || '');
+  const ok = method === 'GET' ? ML_READ.test(path) : ML_WRITE[method] && ML_WRITE[method].test(path);
+  if (!ok || path.includes('..')) return json(req, { error: 'Operación no permitida.' }, 400);
+  if (method === 'PUT') {
+    const extra = Object.keys(b.body || {}).filter((k) => !ML_FIELDS.includes(k));
+    if (extra.length) return json(req, { error: 'Campo no permitido: ' + extra.join(', ') }, 400);
+    if (b.body.status && !['active', 'paused'].includes(b.body.status)) return json(req, { error: 'Solo se puede activar o pausar.' }, 400);
+  }
+  const tok = await mlToken(db);
+  if (!tok) return json(req, { error: 'Mercado Libre no está conectado.' }, 400);
+  const r = await fetch(ML + path, { method, headers: { Authorization: 'Bearer ' + tok.access, 'Content-Type': 'application/json', Accept: 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(b.body || {}) });
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text.slice(0, 500); }
+  if (method !== 'GET' && !path.endsWith('/validate')) {
+    const what = path === '/items' ? 'Publicado: "' + (((data || {}).title) || (b.body || {}).family_name || '') + '"' : 'Cambio en ' + path.split('/')[2].split('?')[0] + ': ' + Object.keys(b.body || {}).join(', ');
+    await mlLog(db, r.ok ? what + ' (Mercado Libre).' : 'Mercado Libre rechazó un cambio (' + r.status + '): ' + str((data || {}).message || (data || {}).error, 160));
+  }
+  return json(req, { status: r.status, ok: r.ok, data });
 }
 
 async function mlRoutes(req, url, db, admin) {
@@ -229,7 +351,7 @@ async function mlRoutes(req, url, db, admin) {
     const me = await fetch(ML + '/users/me', { headers: { Authorization: 'Bearer ' + j.access_token } }).then((x) => x.json()).catch(() => ({}));
     await kvSet(db, 'ml_tok', { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000, user: j.user_id, nick: me.nickname || '' });
     if (!(await kvGet(db, 'ml_since'))) await kvSet(db, 'ml_since', new Date().toISOString());
-    await db.prepare("DELETE FROM kv WHERE k = 'ml_state'").run();
+    await db.prepare("DELETE FROM kv WHERE k IN ('ml_state', 'ml_err')").run();
     await mlLog(db, 'Mercado Libre conectado' + (me.nickname ? ' (' + me.nickname + ')' : '') + '. Desde ahora el stock de Mercado Libre pasa a la web.');
     return back('ok');
   }
@@ -249,9 +371,10 @@ async function mlRoutes(req, url, db, admin) {
   }
   if (req.method === 'GET' && url.pathname === '/ml/status') {
     const cfg = await kvGet(db, 'ml_cfg'), tok = await kvGet(db, 'ml_tok');
-    return json(req, { configured: !!cfg, clientId: cfg ? cfg.id : '', connected: !!tok, nick: tok ? tok.nick : '', synced: await kvGet(db, 'ml_synced'), log: (await kvGet(db, 'ml_log')) || [] });
+    return json(req, { configured: !!cfg, clientId: cfg ? cfg.id : '', connected: !!tok, nick: tok ? tok.nick : '', synced: await kvGet(db, 'ml_synced'), error: await kvGet(db, 'ml_err'), log: (await kvGet(db, 'ml_log')) || [] });
   }
   if (req.method === 'POST' && url.pathname === '/ml/sync') return json(req, await mlSync(db));
+  if (req.method === 'POST' && url.pathname === '/ml/api') return await mlApi(req, db);
   // Mercado Libre metrics, in small parts (the free plan allows ~50 requests per call)
   if (req.method === 'GET' && url.pathname === '/ml/metrics') {
     const tok = await mlToken(db);
@@ -363,6 +486,11 @@ export default {
         for (const r of ms.results) out[r.pid] = (out[r.pid] || 0) + 10 * r.q;
         return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', ...cors(req) } });
       }
+      // ---- public: is the Mercado Libre sync alive? (no private data) ----
+      if (req.method === 'GET' && url.pathname === '/health') {
+        const synced = await kvGet(db, 'ml_synced'), err = await kvGet(db, 'ml_err');
+        return json(req, { ok: !err && !!synced && Date.now() - synced < 3600e3, synced: synced ? new Date(synced).toISOString() : null, reconnect: !!(err && err.reconnect) });
+      }
       // ---- public: product suggestion ("traigan este producto") ----
       if (req.method === 'POST' && url.pathname === '/suggest') {
         const b = JSON.parse(await req.text());
@@ -416,6 +544,6 @@ export default {
   async scheduled(event, env, ctx) {
     env_db = env.DB;
     await setup(env.DB);
-    ctx.waitUntil(mlSync(env.DB).catch((e) => mlLog(env.DB, 'Error: ' + (e && e.message || e))));
+    ctx.waitUntil(mlSync(env.DB).catch((e) => mlFail(env.DB, 'Error: ' + (e && e.message || e))));
   },
 };
