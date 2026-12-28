@@ -318,7 +318,7 @@ async function mlSync(db) {
 
 // Create and change listings (panel key required). Only what is needed to sell: it can't close or delete
 // listings, and it can't read buyers, messages or money.
-const ML_READ = /^\/(products\/(search\?|MLA)|items\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/)/;
+const ML_READ = /^\/(products\/(search\?|MLA)|items\/bulk\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/)/;
 const ML_WRITE = { POST: /^\/items(\/validate|\/catalog_listings|\/MLA\d+\/description)?$/, PUT: /^\/items\/MLA\d+(\/description\?api_version=2)?$/ };
 const ML_FIELDS = ['price', 'available_quantity', 'status', 'pictures', 'attributes', 'title', 'family_name', 'sale_terms', 'plain_text'];
 async function mlApi(req, db) {
