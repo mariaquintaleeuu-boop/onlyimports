@@ -314,14 +314,11 @@ async function mlSyncRun(db, sha) {
     lines.push((delta < 0 ? '−' : '+') + Math.abs(delta) + ' ' + nameOf(t) + ' → en la web quedan ' + now);
   }
   // 3b) new listings go to the shop by themselves; the 20% discount follows Mercado Libre's price
-  let added = 0;
+  let added = 0; const prices = new Map(), fresh = new Set();
   for (const it of items) {
     const t = findTarget(products, keysOf(it));
     if (t) {
-      if (t.p.mlPrice && !t.v && it.status === 'active' && it.price && it.price !== t.p.mlPrice && t.p.price === mlOff(t.p.mlPrice)) {
-        t.p.mlPrice = it.price; t.p.price = mlOff(it.price); changed = true;
-        lines.push('Precio: ' + t.p.name + ' → $' + t.p.price + ' en la web (20% menos que Mercado Libre).');
-      }
+      if (t.p.mlPrice && !t.v && it.status === 'active' && it.price) prices.set(t.p, [...(prices.get(t.p) || []), it.price]);
       continue;
     }
     if (it.status !== 'active' || !it.q) continue;
@@ -345,8 +342,15 @@ async function mlSyncRun(db, sha) {
       lines.push('Vinculado: "' + it.title + '" → ' + nameOf({ p: rel.p, v }) + ', stock ' + getQ({ p: rel.p, v }) + '.');
       continue;
     }
-    products.unshift(p); added++; changed = true;
+    products.unshift(p); added++; changed = true; fresh.add(p); prices.set(p, [it.price]);
     lines.push('Nuevo en la web: ' + p.name + ' a $' + p.price + ' (20% menos que Mercado Libre).');
+  }
+  // a product with two listings (Clásica and Premium) keeps following the one it has; if that price is gone, the cheapest
+  for (const [p, l] of prices) {
+    const low = Math.min(...l);
+    if (p.price !== mlOff(p.mlPrice) || (fresh.has(p) ? p.mlPrice === low : l.includes(p.mlPrice))) continue;
+    p.mlPrice = low; p.price = mlOff(low); changed = true;
+    lines.push('Precio: ' + p.name + ' → $' + p.price + ' en la web (20% menos que Mercado Libre).');
   }
   for (const id of Object.keys(known)) if (!next[id] && !items.some((x) => x.id === id)) next[id] = known[id]; // keep listings we could not read this time
 

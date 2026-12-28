@@ -1,7 +1,7 @@
 [
  {
   "id": "p63",
-  "name": "Essence Cosmetics Mascara De Pestañas Lash With Out Limits Color Negro",
+  "name": "Máscara de pestañas Essence Lash Without Limits",
   "brand": "Essence",
   "cat": [
    "Ojos"
@@ -29,13 +29,13 @@
  },
  {
   "id": "p62",
-  "name": "Brocha E.l.f. Cosmetics Negro",
+  "name": "Brocha dual para crema y polvo e.l.f.",
   "brand": "e.l.f.",
   "cat": [
    "Brochas y accesorios"
   ],
   "type": "Brochas y esponjas",
-  "price": 46400,
+  "price": 36000,
   "offer": 0,
   "stock": 2,
   "img": "https://http2.mlstatic.com/D_NQ_NP_2X_691376-MLU77201276259_062024-F.webp",
@@ -53,7 +53,7 @@
    "https://http2.mlstatic.com/D_NQ_NP_2X_631405-MLA92816328831_092025-F.webp"
   ],
   "desc": "",
-  "mlPrice": 58000,
+  "mlPrice": 45000,
   "pop": 0,
   "tone": "Negro"
  },
