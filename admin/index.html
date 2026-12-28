@@ -480,6 +480,7 @@ const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 
 async function gh(path, opts) {
   const r = await fetch(API + path + (opts && opts.method ? '' : '?ref=' + BRANCH), Object.assign({
+    cache: 'no-store', // always the latest: Mercado Libre may have changed it a second ago
     headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
   }, opts || {}));
   if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
