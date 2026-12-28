@@ -457,7 +457,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
 
 // Create and change listings (panel key required). Only what is needed to sell: it can't close or delete
 // listings, and it can't read buyers, messages or money.
-const ML_READ = /^\/(products\/(search\?|MLA)|items\/bulk\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/|suggestions\/items\/MLA\d+\/details|moderations\/)/;
+const ML_READ = /^\/(products\/(search\?|MLA)|items\/bulk\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/|suggestions\/items\/MLA\d+\/details|users\/\d+\/shipping_options\/free\?|moderations\/)/;
 const ML_WRITE = { POST: /^\/items(\/validate|\/catalog_listings|\/MLA\d+\/description)?$/, PUT: /^\/items\/MLA\d+(\/description\?api_version=2)?$/ };
 const ML_FIELDS = ['price', 'available_quantity', 'status', 'pictures', 'attributes', 'title', 'family_name', 'sale_terms', 'plain_text'];
 async function mlApi(req, db) {
@@ -514,24 +514,41 @@ const DOMAINS = Object.fromEntries('CONCEALERS:29875 FOUNDATIONS:29871 MAKEUP:40
 const TYPES_DOM = { Bases: 'FOUNDATIONS', 'Brochas y esponjas': 'MAKEUP_BRUSHES', Bronceadores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Bálsamos y tintes': 'LIP_BALMS', Contorno: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', Correctores: 'CONCEALERS', Cremas: 'FACIAL_SKIN_CARE_PRODUCTS', 'Cuidado personal': 'BODY_SKIN_CARE_PRODUCTS', 'Delineadores de labios': 'LIP_LINERS', 'Delineadores de ojos': 'EYELINERS', Exfoliantes: 'BODY_SKIN_CARE_PRODUCTS', Iluminadores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Labiales y gloss': 'LIPSTICKS', 'Máscaras de pestañas': 'MASCARAS', Perfumes: 'PERFUMES', Polvos: 'FOUNDATIONS', Primers: 'MAKEUP_PRIMERS', 'Productos para cejas': 'EYEBROW_EYELINERS', 'Protector solar': 'SUNSCREENS', Rubores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Sombras y paletas': 'EYESHADOWS', 'Sérums': 'FACIAL_SKIN_CARE_PRODUCTS', Vitaminas: 'SUPPLEMENTS' };
 const PACKS = { chico: [4, 6, 18, 100], mediano: [8, 10, 18, 300], grande: [12, 15, 25, 700] }; // cm, cm, cm, g
 
-// Installments: Mercado Libre charges the seller more for offering them, so that listing costs more and leaves the same money
-const CUOTAS = { 3: '3x_campaign', 6: '', 9: '9x_campaign', 12: '12x_campaign' };
-async function feePct(H, price, category, type, n) {
+// Installments: Mercado Libre charges the seller more for offering them, so that listing costs more and leaves the same money.
+// Below a limit ($33.000 in Dec 2026) there is a fixed fee; from there on there is none, but the seller has to pay the shipping
+const CUOTAS = { 3: '3x_campaign', 6: '', 9: '9x_campaign', 12: '12x_campaign' }, LIMIT = 33000;
+async function feeOf(H, price, category, type, n) {
   const r = await mlFetch(ML + '/sites/MLA/listing_prices?price=' + price + '&listing_type_id=' + type + '&category_id=' + category + (n && CUOTAS[n] ? '&tags=' + CUOTAS[n] : ''), { headers: H });
   if (!r.ok) return null;
-  const l = [].concat(await r.json()), x = l.find((y) => y.listing_type_id === type), d = x && x.sale_fee_details;
-  return d && d.percentage_fee >= 0 ? +d.percentage_fee : null;
+  const x = [].concat(await r.json()).find((y) => y.listing_type_id === type), d = x && x.sale_fee_details;
+  return d && d.percentage_fee >= 0 && d.percentage_fee < 90 ? { pct: d.percentage_fee / 100, fix: +d.fixed_fee || 0 } : null;
 }
-async function cuotasPrice(H, base, category, n) {
-  const [a, b] = await Promise.all([feePct(H, base, category, 'gold_special'), feePct(H, base, category, 'gold_pro', n)]);
-  if (a === null || b === null || b >= 90 || b < a) return null;
-  const k = (100 - a) / (100 - b);
-  return { price: Math.ceil(base * k / 10 - 1e-6) * 10, more: Math.round((b - a) * 10) / 10, k };
+async function shipCost(H, user, price, size) { // what the seller pays when the shipping is free for the buyer
+  const s = PACKS[size] || PACKS.chico;
+  const r = await mlFetch(ML + '/users/' + user + '/shipping_options/free?dimensions=' + s.slice(0, 3).join('x') + ',' + s[3] + '&item_price=' + price + '&listing_type_id=gold_special&mode=me2&condition=new&logistic_type=xd_drop_off&verbose=true', { headers: H });
+  const j = r.ok ? await r.json().catch(() => null) : null, c = j && j.coverage && j.coverage.all_country && +j.coverage.all_country.list_cost;
+  return c > 0 ? c : 6200;
+}
+const up10 = (x) => Math.ceil(x / 10 - 1e-6) * 10;
+// → { price: with installments, less: money lost per unit to stay under the limit, ship: shipping included in the price, tip: selling under the limit leaves more }
+async function cuotasPrice(H, user, base, category, n, size) {
+  const [a, b] = await Promise.all([feeOf(H, base, category, 'gold_special'), feeOf(H, base, category, 'gold_pro', n)]);
+  if (!a || !b || b.pct < a.pct) return null;
+  const under = base < LIMIT, first = up10(base * (1 - a.pct) / (1 - b.pct)), near = under ? first >= LIMIT : base < LIMIT * 1.35, S = near ? await shipCost(H, user, LIMIT, size) : 0;
+  if (!under) {
+    const low = near && await feeOf(H, LIMIT - 10, category, 'gold_special'), win = low ? Math.round((LIMIT - 10) * (1 - low.pct) - low.fix - (base * (1 - a.pct) - S)) : 0;
+    return { price: first, ...(win > 200 ? { tip: win } : {}) };
+  }
+  const net = base * (1 - a.pct) - a.fix;
+  if (!near) { const f = await feeOf(H, first, category, 'gold_pro', n); return { price: f && f.fix !== a.fix ? Math.min(up10((net + f.fix) / (1 - f.pct)), LIMIT - 10) : first }; }
+  const c = await feeOf(H, LIMIT - 10, category, 'gold_pro', n), short = c ? Math.round(net - ((LIMIT - 10) * (1 - c.pct) - c.fix)) : 1e9;
+  if (short <= net * 0.03) return { price: LIMIT - 10, ...(short > 20 ? { less: short } : {}) };
+  return { price: Math.max(LIMIT, up10((net + S) / (1 - b.pct))), ship: S };
 }
 async function mlQuote(req, db) {
   const b = await req.json(), tok = await mlToken(db), price = Math.round(+b.price || 0), n = CUOTAS[b.cuotas] === undefined ? 3 : +b.cuotas;
   if (!tok || price < 1) return json(req, { ok: false });
-  const q = await cuotasPrice({ Authorization: 'Bearer ' + tok.access }, price, /^MLA\d+$/.test(b.category || '') ? b.category : DOMAINS['MLA-MAKEUP'], n);
+  const q = await cuotasPrice({ Authorization: 'Bearer ' + tok.access }, tok.user, price, /^MLA\d+$/.test(b.category || '') ? b.category : DOMAINS['MLA-MAKEUP'], n, b.size);
   return json(req, q ? { ok: true, cuotas: n, ...q } : { ok: false });
 }
 
@@ -625,7 +642,7 @@ async function mlPublish(req, db) {
   const n = CUOTAS[b.cuotas] === undefined ? 3 : +b.cuotas, plans = [];
   if (b.type !== 'gold_pro') plans.push({ type: 'gold_special', price });
   if (b.type === 'gold_pro' || b.type === 'both') {
-    const q = await cuotasPrice(H, price, category, n); if (!q) return no('No pude calcular cuánto cobra Mercado Libre por las cuotas. Probá de nuevo en un rato.');
+    const q = await cuotasPrice(H, tok.user, price, category, n, b.size); if (!q) return no('No pude calcular cuánto cobra Mercado Libre por las cuotas. Probá de nuevo en un rato.');
     plans.push({ type: 'gold_pro', price: q.price, cuotas: n });
   }
   const size = PACKS[b.size] || PACKS.chico;

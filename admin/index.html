@@ -1053,7 +1053,8 @@ const GUIDES = {
     ['Me sale un cartel rojo de Mercado Libre', 'En Inicio, tocá <b>Volver a conectar</b>, entrá con la cuenta de la tienda y tocá <b>Autorizar</b>.'],
     ['No me lee el código de barras', 'Acercate hasta que las rayitas ocupen casi toda la foto, sin sombras ni brillo. Si no hay caso, escribí los números que están debajo.'],
     ['Mercado Libre no me deja publicar', 'Casi siempre es el código de barras. Fijate que estén todos los números y que sea de la misma caja. Si dice que la marca lo reclamó, no insistas ni le cambies el nombre, porque te pueden suspender la cuenta: subilo solo a la página.'],
-    ['¿Por qué con cuotas sale más caro?', 'Mercado Libre te cobra más comisión por dar cuotas. Al precio con cuotas se le suma justo esa diferencia, así te queda lo mismo que sin cuotas.'],
+    ['¿Por qué con cuotas sale más caro?', 'Mercado Libre te cobra más comisión por dar cuotas. Al precio con cuotas se le suma esa diferencia, así te queda lo mismo que sin cuotas.'],
+    ['¿Qué pasa cuando un precio llega a $ 33.000?', 'Desde ese precio, Mercado Libre le da envío gratis a la clienta y te lo cobra a vos. Por eso a veces te conviene quedarte en $ 32.990: el panel te avisa cuando pasa.'],
     ['¿Qué le puedo pedir a la IA?', 'Precios, ofertas, stock, nombres, descripciones, los envíos y los textos de la página. Siempre te muestra el cambio antes de hacerlo. Si es algo que no puede, lo anota para Claude.'],
     ['¿Puedo usar el panel en el celular y en la compu?', 'Sí, en los dos a la vez. Los cambios se juntan.'],
     ['¿Puedo romper algo?', 'Es difícil. De la página queda una copia cada vez que guardás: si algo sale mal, pedí ayuda y se recupera.'],
@@ -1152,20 +1153,28 @@ function choose(x) {
 }
 const priceGuess = (p) => +p.mlPrice || Math.round((+p.offer || +p.price || 0) / 0.8 / 100) * 100 || '';
 
-// Installments: that listing costs more, exactly what Mercado Libre charges on top, so the seller gets the same
-const feeK = {};
-function kOf(cat, n) {
-  const key = (cat || '') + '|' + n; if (key in feeK) return feeK[key];
-  feeK[key] = 0;
-  statsApi('/ml/quote', { method: 'POST', body: JSON.stringify({ price: 30000, category: cat || '', cuotas: n }) }).then((r) => { if (r.ok) { feeK[key] = r.k; paintSales(); } else delete feeK[key]; }).catch(() => { delete feeK[key]; });
-  return 0;
+// Installments: that listing costs more, so that after what Mercado Libre charges the seller gets the same.
+// The server does the sum (fees change with the price); what was already asked is remembered
+const quotes = {}, wanted = new Map(); let quoteT = null;
+const quoteKey = (a) => [a[0], a[1] || '', a[2], a[3] || 'chico'].join('|');
+async function quoteNow(price, cat, n, size) {
+  const key = quoteKey([price, cat, n, size]); if (quotes[key] && !quotes[key].fail) return quotes[key];
+  const r = await statsApi('/ml/quote', { method: 'POST', body: JSON.stringify({ price, category: cat || '', cuotas: n, size: size || 'chico' }) }); if (!r.ok) throw new Error('No pude calcular el precio con cuotas');
+  return quotes[key] = r;
 }
-const inCuotas = (price, k) => Math.ceil(price * k / 10 - 1e-6) * 10;
-function saleLine(price, type, n, cat) {
-  const p = Math.round(+price || 0), k = type === 'gold_special' ? 1 : kOf(cat, n);
-  if (p < 1) return type === 'gold_special' ? '' : 'Poné el precio sin cuotas. El de ' + n + ' cuotas se calcula solo.';
-  const c = k ? '<b>' + money.format(inCuotas(p, k)) + '</b>' : 'calculando…';
-  return type === 'gold_special' ? 'Sale a <b>' + money.format(p) + '</b>, sin cuotas.' : (type === 'both' ? 'Sin cuotas <b>' + money.format(p) + '</b>. En ' : 'En ') + n + ' cuotas ' + c + (type === 'both' ? '. A vos te queda lo mismo.' : '.');
+function quoteOf(who, ...a) { // who: only the last price typed in each field is asked
+  const q = quotes[quoteKey(a)]; if (q) return q;
+  wanted.set(who, a); clearTimeout(quoteT);
+  quoteT = setTimeout(async () => { const l = [...wanted.values()]; wanted.clear(); for (const x of l) await quoteNow(...x).catch(() => { quotes[quoteKey(x)] = { fail: true }; setTimeout(() => { delete quotes[quoteKey(x)]; }, 15e3); }); paintSales(); }, 450);
+  return null;
+}
+function saleLine(price, type, n, cat, size, who) {
+  const p = Math.round(+price || 0), alone = type === 'gold_special';
+  if (p < 1) return alone ? '' : 'Poné el precio sin cuotas. El de ' + n + ' cuotas se calcula solo.';
+  const q = quoteOf(who, p, cat, n, size), c = !q ? 'calculando…' : q.fail ? 'se calcula al publicar' : '<b>' + money.format(q.price) + '</b>';
+  return (type === 'gold_pro' ? '' : 'Sin cuotas <b>' + money.format(p) + '</b>.') + (alone ? '' : ' En ' + n + ' cuotas ' + c + '.') +
+    (!q || q.fail ? '' : (alone ? '' : q.less ? ' Te quedan ' + money.format(q.less) + ' menos que sin cuotas, pero así no pagás el envío.' : q.ship ? ' Ya tiene sumado el envío: desde $ 33.000 lo pagás vos.' : ' A vos te queda lo mismo.') +
+      (q.tip ? ' <b>Ojo:</b> a $ 32.990 te quedan ' + money.format(q.tip) + ' más por venta, porque desde $ 33.000 el envío lo pagás vos.' : ''));
 }
 const saleSeg = (type) => '<p class="fl">¿Cómo lo vendés en Mercado Libre?</p><div class="seg three">' + [['both', 'Las dos', 'Con y sin cuotas'], ['gold_special', 'Sin cuotas', ''], ['gold_pro', 'Con cuotas', '']].map((o) => '<button type="button" data-stype="' + o[0] + '" class="' + (type === o[0] ? 'on' : '') + '">' + o[1] + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>').join('') + '</div>';
 const cuotasSel = (n) => '<label class="f"><span>Cuántas cuotas</span><select class="in" data-cuotas>' + [3, 6, 9, 12].map((x) => '<option' + (x === +n ? ' selected' : '') + ' value="' + x + '">' + x + ' cuotas</option>').join('') + '</select></label>';
@@ -1173,7 +1182,7 @@ const SIZES = [['chico', 'Chico (labial, máscara, delineador)'], ['mediano', 'M
 const sizeOpts = (s) => SIZES.map((o) => '<option value="' + o[0] + '"' + (s === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
 function setSale(k, v) { scan[k] = v; try { localStorage.setItem(k === 'type' ? 'oi-mlsale' : 'oi-mlcuotas', v); } catch (e) {} paintSales(); }
 function paintSales() {
-  const l = $('#sc-sale'); if (l && scan.cand) l.innerHTML = saleLine(scan.price, scan.type, scan.cuotas, scan.cand.cat);
+  const l = $('#sc-sale'); if (l && scan.cand) l.innerHTML = saleLine(scan.price, scan.type, scan.cuotas, scan.cand.cat, scan.size, 'scan');
   document.querySelectorAll('#scan-body [data-stype]').forEach((b) => b.classList.toggle('on', b.dataset.stype === scan.type));
   lote.forEach((it) => { const x = $('#lt-' + it.id + ' .sale'); if (x && it.cand) x.innerHTML = loteLine(it); });
 }
@@ -1231,7 +1240,7 @@ function renderScan() {
     '<div class="big"><p class="fl">¿Cuántos tenés?</p>' + stepHTML() + '</div>' +
     '<div class="rival hidden" id="sc-rival"></div>' +
     '<label class="f" style="font-size:15px;margin-bottom:6px"><span>Precio en Mercado Libre, sin cuotas ($)</span><input class="in" id="sc-price" type="number" inputmode="numeric" min="1" value="' + esc(S.price) + '" style="font-size:20px"></label><p class="sub" id="sc-page" style="margin:0 0 16px;font-size:14px">' + scanPagePrice() + '</p>' +
-    saleSeg(S.type) + '<p class="sale" id="sc-sale">' + saleLine(S.price, S.type, S.cuotas, x.cat) + '</p>' +
+    saleSeg(S.type) + '<p class="sale" id="sc-sale">' + saleLine(S.price, S.type, S.cuotas, x.cat, S.size, 'scan') + '</p>' +
     '<details class="adv2" style="margin:0 0 14px"><summary>Más opciones</summary>' + cuotasSel(S.cuotas) + (t || kin ? '' : '<label class="f"><span>Nombre en la página</span><input class="in" id="sc-name" maxlength="90" value="' + esc(S.name) + '"></label>') +
       '<label class="f"><span>Tamaño del paquete (para el envío)</span><select class="in" id="sc-size">' + sizeOpts(S.size) + '</select></label></details>' +
     '<div class="ia" data-ia="scan"></div>' + (S.blocked ? blockedHTML(!t) : '') +
@@ -1245,7 +1254,7 @@ $('#scan-body').addEventListener('input', (e) => {
   if (e.target.id === 'sc-price') { scan.price = e.target.value; paintSales(); $('#sc-page').innerHTML = scanPagePrice(); if (scan.err) { scan.err = ''; const w = $('#scan-body .wrong'); if (w) w.remove(); } }
   if (e.target.id === 'sc-name') scan.name = e.target.value;
   if (e.target.id === 'sc-tone') scan.tone = e.target.value;
-  if (e.target.id === 'sc-size') scan.size = e.target.value;
+  if (e.target.id === 'sc-size') { scan.size = e.target.value; paintSales(); }
   if (e.target.id === 'sc-code') scan.code = e.target.value;
 });
 $('#scan-body').addEventListener('change', async (e) => {
@@ -1360,7 +1369,7 @@ function loteTake(it, x) {
 const loteKin = (it) => !it.target && !it.alone && it.cand && it.cand.kin && byPid(it.cand.kin.pid);
 function loteLine(it) {
   const t = scanTarget(it.target), own = t ? t.p : loteKin(it), pg = own ? +own.offer || +own.price : +it.price > 0 ? mlOff(+it.price) : 0;
-  return saleLine(it.price, scan.type, scan.cuotas, it.cand && it.cand.cat) + (pg ? ' En la página, <b>' + money.format(pg) + '</b>.' : '');
+  return saleLine(it.price, scan.type, scan.cuotas, it.cand && it.cand.cat, it.size, it.id) + (pg ? ' En la página, <b>' + money.format(pg) + '</b>.' : '');
 }
 const loteHTML = () => '<div id="lt-sale">' + saleSeg(scan.type) + '<details class="adv2" style="margin:-6px 0 12px;border:0"><summary style="padding:4px 0 10px">' + 'Cambiar la cantidad de cuotas</summary>' + cuotasSel(scan.cuotas) + '</details></div><div id="lt-list"></div>' +
   '<div class="row" id="lt-more" style="margin-bottom:16px"><label class="btn soft upl" style="margin:0">Sacar otra foto<input type="file" accept="image/*" capture="environment" data-more hidden></label><label class="btn soft upl" style="margin:0">Elegir más fotos<input type="file" accept="image/*" multiple data-more hidden></label></div>' +
@@ -1520,11 +1529,10 @@ function iaLine(x) {
 const iaListings = (x) => { const p = byPid(x.id); return p ? mlsTargets(p).filter((t) => !x.tone || t.tone === x.tone).flatMap((t) => listingsOf(t.o)).filter((y, i, a) => a.indexOf(y) === i && ['active', 'paused'].includes(y.status)) : []; };
 // The number of installments of a listing (and so, how much more it has to cost)
 async function cuotasOf(id) { const r = await mlApi('GET', '/items/' + id), t = ((r.data || {}).tags || []).join(' '), m = t.match(/\b(3|9|12)x_campaign/); return { n: m ? +m[1] : 6, cat: (r.data || {}).category_id || '' }; }
-async function kNow(cat, n) { const key = cat + '|' + n; if (feeK[key]) return feeK[key]; const r = await statsApi('/ml/quote', { method: 'POST', body: JSON.stringify({ price: 30000, category: cat, cuotas: n }) }); if (!r.ok) throw new Error('fee'); return feeK[key] = r.k; }
 async function mlPriceAll(list, price) { // same product: the one with installments keeps its difference
   const back = [];
   for (const y of list) {
-    let v = price; if (y.listing_type_id === 'gold_pro') { const c = await cuotasOf(y.id); v = inCuotas(price, await kNow(c.cat, c.n)); }
+    let v = price; if (y.listing_type_id === 'gold_pro') { const c = await cuotasOf(y.id); v = (await quoteNow(price, c.cat, c.n)).price; }
     const r = await mlApi('PUT', '/items/' + y.id, { price: v }); if (!r.ok) throw Object.assign(new Error(mlErr(r)), { back });
     back.push([y.id, { price: y.price }]); y.price = v;
   }
@@ -2087,7 +2095,7 @@ $('#mls-body').addEventListener('click', async (e) => {
       toast('Cambiado en Mercado Libre ✓');
       if ('price' in change && x.listing_type_id === 'gold_special') { // the same product with installments has to keep its difference
         const sib = listingsOf(t.o).filter((y) => y.id !== x.id && y.listing_type_id === 'gold_pro' && ['active', 'paused'].includes(y.status));
-        for (const y of sib) { const c = await cuotasOf(y.id), v = inCuotas(change.price, await kNow(c.cat, c.n)); if (v !== +y.price && await askBox('¿Cambio también el que tiene cuotas?', 'Ahora está a ' + money.format(y.price) + '. Para que te quede lo mismo, tendría que estar a <b>' + money.format(v) + '</b> en ' + c.n + ' cuotas.', [['Sí, ponelo a ' + money.format(v), 1, 'grad'], ['No, dejalo así', 0, 'soft']])) { const q = await mlApi('PUT', '/items/' + y.id, { price: v }); toast(q.ok ? 'Cambiados los dos ✓' : 'Mercado Libre no lo aceptó: ' + mlErr(q), !q.ok); } }
+        for (const y of sib) { const c = await cuotasOf(y.id), v = (await quoteNow(change.price, c.cat, c.n)).price; if (v !== +y.price && await askBox('¿Cambio también el que tiene cuotas?', 'Ahora está a ' + money.format(y.price) + '. Para que te quede lo mismo, tendría que estar a <b>' + money.format(v) + '</b> en ' + c.n + ' cuotas.', [['Sí, ponelo a ' + money.format(v), 1, 'grad'], ['No, dejalo así', 0, 'soft']])) { const q = await mlApi('PUT', '/items/' + y.id, { price: v }); toast(q.ok ? 'Cambiados los dos ✓' : 'Mercado Libre no lo aceptó: ' + mlErr(q), !q.ok); } }
       }
       const s = await runSync(); if (s.applied) await refreshProducts();
       return reloadMls();
