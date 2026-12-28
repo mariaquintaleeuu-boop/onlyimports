@@ -12,6 +12,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS suggestions (id INTEGER PRIMARY KEY, ts INTEGER, brand TEXT, product TEXT, details TEXT, name TEXT, contact TEXT, status TEXT DEFAULT \'nueva\')',
   'CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)',
   'CREATE TABLE IF NOT EXISTS ml_orders (id TEXT PRIMARY KEY, ts INTEGER)',
+  "CREATE TABLE IF NOT EXISTS asks (id INTEGER PRIMARY KEY, ts INTEGER, text TEXT, status TEXT DEFAULT 'pendiente', answer TEXT DEFAULT '', done INTEGER)",
   'CREATE TABLE IF NOT EXISTS ml_sales (id INTEGER PRIMARY KEY, ts INTEGER, pid TEXT, variant TEXT, qty INTEGER, title TEXT)',
   'CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, ts INTEGER, name TEXT, items TEXT, total INTEGER, delivery TEXT, source TEXT, status TEXT DEFAULT \'pendiente\')',
 ];
@@ -456,7 +457,7 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
 
 // Create and change listings (panel key required). Only what is needed to sell: it can't close or delete
 // listings, and it can't read buyers, messages or money.
-const ML_READ = /^\/(products\/(search\?|MLA)|items\/bulk\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/)/;
+const ML_READ = /^\/(products\/(search\?|MLA)|items\/bulk\?|items\/MLA\d+|categories\/MLA|sites\/MLA\/|domains\/|users\/me$|user-products\/|suggestions\/items\/MLA\d+\/details|moderations\/)/;
 const ML_WRITE = { POST: /^\/items(\/validate|\/catalog_listings|\/MLA\d+\/description)?$/, PUT: /^\/items\/MLA\d+(\/description\?api_version=2)?$/ };
 const ML_FIELDS = ['price', 'available_quantity', 'status', 'pictures', 'attributes', 'title', 'family_name', 'sale_terms', 'plain_text'];
 async function mlApi(req, db) {
@@ -486,25 +487,90 @@ async function mlScan(req, db) {
   if (!tok || !gh) return json(req, { ok: false, error: 'Mercado Libre no está conectado.' });
   if (!raw && q.length < 3) return json(req, { ok: false, error: 'Falta el código.' });
   const search = (s) => mlFetch(ML + '/products/search?status=active&site_id=MLA&limit=10&' + s, { headers: { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' } });
-  const [r, fr] = await Promise.all([search(q ? 'q=' + encodeURIComponent(q) : 'product_identifier=' + raw), readProducts(gh)]);
+  let used = q;
+  let [r, fr] = await Promise.all([search(q ? 'q=' + encodeURIComponent(q) : 'product_identifier=' + raw), readProducts(gh)]);
+  let hits = r.ok ? (await r.json()).results || [] : [];
+  if (q && r.ok && !hits.length) { // the name is not recognized: spelling fixed, then with fewer words
+    const w = q.split(/\s+/), tries = [await fixName(q), w.slice(0, 4).join(' '), w.slice(0, 3).join(' ')].filter((x, i, a) => x && x !== q && a.indexOf(x) === i);
+    for (const t of tries) { r = await search('q=' + encodeURIComponent(t)); hits = r.ok ? (await r.json()).results || [] : []; if (hits.length) { used = t; break; } }
+  }
   if (!r.ok && r.status !== 404) return json(req, { ok: false, error: 'Mercado Libre no contestó (' + r.status + '). Probá de nuevo.' });
   if (!fr.ok) return json(req, { ok: false, error: 'No se pudieron leer los productos de la página.' });
   const products = JSON.parse(b64ToText((await fr.json()).content)), ref = (t) => t && { pid: t.p.id, tone: t.v ? t.v.name : '' };
   const own = raw ? findCode(products, [digits(raw)]) : null;
-  const list = (r.ok ? (await r.json()).results || [] : []).filter((x) => !(x.children_ids || []).length).slice(0, 8).map((x) => {
+  const list = hits.filter((x) => !(x.children_ids || []).length).slice(0, 8).map((x) => {
     const it = { title: x.name, attributes: x.attributes || [] }, t = findTarget(products, [x.id]), same = t && !t.needsTone ? t : null;
     const rel = same ? null : relative(products, it), like = same || rel ? null : lookAlike(products, x.name);
     return { id: x.id, name: x.name, short: tidyName(x.name), brand: attr(it, 'BRAND'), tone: toneOf(it), img: String((((x.pictures || [])[0] || {}).url) || '').replace('http://', 'https://'),
       size: /perfum|parfum|colonia|body|corporal|shampoo|locion|exfoliante|splash|crema (facial|hidratante|de manos|de dia|de noche)/.test(plain(x.name)) ? 'mediano' : 'chico',
-      same: ref(same), maybe: ref(rel && (rel.v || rel.twin) ? rel : like ? { p: like, v: null } : null), kin: rel && !rel.v && !rel.twin ? { pid: rel.p.id, tone: rel.tone || guessTone(x.name, rel.p) } : null };
+      cat: DOMAINS[x.domain_id] || '', same: ref(same), maybe: ref(rel && (rel.v || rel.twin) ? rel : like ? { p: like, v: null } : null), kin: rel && !rel.v && !rel.twin ? { pid: rel.p.id, tone: rel.tone || guessTone(x.name, rel.p) } : null };
   });
-  return json(req, { ok: true, own: ref(own) || (raw && (list.find((x) => x.same) || {}).same) || null, list });
+  return json(req, { ok: true, own: ref(own) || (raw && (list.find((x) => x.same) || {}).same) || null, list, used: used !== q ? used : '' });
 }
 
 // Publishes in Mercado Libre: a shop product (or one of its tones), or something new from the catalog, which also enters the shop. With check:true it only validates.
 const DOMAINS = Object.fromEntries('CONCEALERS:29875 FOUNDATIONS:29871 MAKEUP:409554 MAKEUP_PRIMERS:413227 PERFUMES:1271 BODY_SKIN_CARE_PRODUCTS:392701 FACIAL_SKIN_CARE_PRODUCTS:392452 EYESHADOWS:29907 MAKEUP_KITS:43686 EYELINERS:29902 EYEBROW_EYELINERS:412010 EYEBROW_AND_EYELASH_TREATMENTS:454715 EYEBROW_MASCARAS:456936 SKIN_CARE_KITS:432665 SUNSCREENS:392400 MAKEUP_SPONGES:389307 MAKEUP_BRUSHES:389306 LIP_BALMS:412637 LIPSTICKS:29883 LIP_GLOSSES:43676 LIP_LINERS:389205 MASCARAS:29901 BLUSHES_HIGHLIGHTERS_AND_COUNTOURS:389621 SUPPLEMENTS:8830 HAIR_TREATMENTS:29893 FACE_MASKS:392503 MAKEUP_REMOVERS:392393 BAR_SOAPS:411152 SKIN_CARE_SUPPLIES:392392 HAIR_SHAMPOOS_AND_CONDITIONERS:414007 NAIL_POLISH:29890 EYELASH_EXTENSIONS:389327'
   .split(' ').map((x) => x.split(':')).map(([d, c]) => ['MLA-' + d, 'MLA' + c]));
+const TYPES_DOM = { Bases: 'FOUNDATIONS', 'Brochas y esponjas': 'MAKEUP_BRUSHES', Bronceadores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Bálsamos y tintes': 'LIP_BALMS', Contorno: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', Correctores: 'CONCEALERS', Cremas: 'FACIAL_SKIN_CARE_PRODUCTS', 'Cuidado personal': 'BODY_SKIN_CARE_PRODUCTS', 'Delineadores de labios': 'LIP_LINERS', 'Delineadores de ojos': 'EYELINERS', Exfoliantes: 'BODY_SKIN_CARE_PRODUCTS', Iluminadores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Labiales y gloss': 'LIPSTICKS', 'Máscaras de pestañas': 'MASCARAS', Perfumes: 'PERFUMES', Polvos: 'FOUNDATIONS', Primers: 'MAKEUP_PRIMERS', 'Productos para cejas': 'EYEBROW_EYELINERS', 'Protector solar': 'SUNSCREENS', Rubores: 'BLUSHES_HIGHLIGHTERS_AND_COUNTOURS', 'Sombras y paletas': 'EYESHADOWS', 'Sérums': 'FACIAL_SKIN_CARE_PRODUCTS', Vitaminas: 'SUPPLEMENTS' };
 const PACKS = { chico: [4, 6, 18, 100], mediano: [8, 10, 18, 300], grande: [12, 15, 25, 700] }; // cm, cm, cm, g
+
+// Installments: Mercado Libre charges the seller more for offering them, so that listing costs more and leaves the same money
+const CUOTAS = { 3: '3x_campaign', 6: '', 9: '9x_campaign', 12: '12x_campaign' };
+async function feePct(H, price, category, type, n) {
+  const r = await mlFetch(ML + '/sites/MLA/listing_prices?price=' + price + '&listing_type_id=' + type + '&category_id=' + category + (n && CUOTAS[n] ? '&tags=' + CUOTAS[n] : ''), { headers: H });
+  if (!r.ok) return null;
+  const l = [].concat(await r.json()), x = l.find((y) => y.listing_type_id === type), d = x && x.sale_fee_details;
+  return d && d.percentage_fee >= 0 ? +d.percentage_fee : null;
+}
+async function cuotasPrice(H, base, category, n) {
+  const [a, b] = await Promise.all([feePct(H, base, category, 'gold_special'), feePct(H, base, category, 'gold_pro', n)]);
+  if (a === null || b === null || b >= 90 || b < a) return null;
+  return { price: Math.ceil(base * (100 - a) / (100 - b) / 10) * 10, more: Math.round((b - a) * 10) / 10 };
+}
+async function mlQuote(req, db) {
+  const b = await req.json(), tok = await mlToken(db), price = Math.round(+b.price || 0), n = CUOTAS[b.cuotas] === undefined ? 3 : +b.cuotas;
+  if (!tok || price < 1) return json(req, { ok: false });
+  const q = await cuotasPrice({ Authorization: 'Bearer ' + tok.access }, price, /^MLA\d+$/.test(b.category || '') ? b.category : DOMAINS['MLA-MAKEUP'], n);
+  return json(req, q ? { ok: true, cuotas: n, ...q } : { ok: false });
+}
+
+// Prices of the other sellers of a catalog product. Mercado Libre may keep them closed for this app: then only who is winning (for something already listed)
+async function mlRivals(req, db) {
+  const b = await req.json(), tok = await mlToken(db);
+  if (!tok || !/^MLA\d+$/.test(b.catalog || '')) return json(req, { ok: false });
+  const H = { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' }, out = { ok: true, open: false, list: [], page: 'https://www.mercadolibre.com.ar/p/' + b.catalog };
+  const r = await mlFetch(ML + '/products/' + b.catalog + '/items?limit=50', { headers: H });
+  if (r.ok) {
+    out.open = true;
+    out.list = ((await r.json()).results || []).filter((x) => +x.price > 0).map((x) => ({ price: +x.price, cuotas: x.listing_type_id === 'gold_pro' || (x.tags || []).includes('pcj-co-funded'), free: !!(x.shipping && x.shipping.free_shipping), own: x.seller_id === tok.user })).sort((x, y) => x.price - y.price);
+    const o = out.list.filter((x) => !x.own); if (o.length) { out.low = o[0].price; out.high = o[o.length - 1].price; }
+  }
+  if (/^MLA\d{9,}$/.test(b.item || '')) {
+    const w = await mlFetch(ML + '/items/' + b.item + '/price_to_win?version=v2&siteId=MLA', { headers: H }), d = w.ok ? await w.json() : null;
+    if (d && d.winner) out.win = { mine: d.current_price, price: d.winner.price, status: d.status, toWin: d.price_to_win, cuotas: (d.winner.boosts || []).some((x) => x.id === 'free_installments' && x.status === 'boosted') };
+  }
+  return json(req, out);
+}
+
+// A block by the brand (intellectual property) or by a rule is not a mistake to fix: insisting puts the account at risk
+const BLOCK = /intelect|intellect|infring|infracc|denunci|brand.?protect|\bbpp\b|\bpppi?\b|counterfeit|falsific|prohibi|not[ _]allowed[ _]to[ _](sell|list)|unable[ _]to[ _](sell|list)/i;
+const causeText = (c) => String(c.code || '') + ' ' + String(c.message || '');
+function sayError(c) {
+  if (BLOCK.test(causeText(c))) return 'Mercado Libre no deja que esta cuenta venda este producto, por un reclamo de la marca o una regla de ellos.';
+  if (/GTIN/.test(c.message)) return 'Falta el código de barras (o no es de este producto).';
+  if (/already|duplicat/i.test(c.message)) return 'Ya tenés una publicación igual en Mercado Libre.';
+  return str(c.message, 200);
+}
+async function categoryFor(get, name, type, cat) {
+  if (cat && DOMAINS[cat.domain_id]) return DOMAINS[cat.domain_id];
+  for (const q of [cat ? cat.name : (type || '') + ' ' + name, name, type].filter(Boolean)) {
+    const dd = (await get('/sites/MLA/domain_discovery/search?limit=8&q=' + encodeURIComponent(q))) || [];
+    const x = cat ? dd.find((y) => y.domain_id === cat.domain_id) : dd.find((y) => DOMAINS[y.domain_id]);
+    if (x) return x.category_id;
+  }
+  return cat ? '' : DOMAINS['MLA-' + (TYPES_DOM[type] || 'MAKEUP')];
+}
+
 async function mlPublish(req, db) {
   const b = await req.json(), gh = await kvGet(db, 'gh_token'), tok = await mlToken(db);
   const no = (error) => json(req, { ok: false, error });
@@ -516,58 +582,91 @@ async function mlPublish(req, db) {
   const get = async (path) => { const r = await mlFetch(ML + path, { headers: H }); return r.ok ? r.json() : null; };
   const cat = /^MLA\d+$/.test(b.catalog || '') ? await get('/products/' + b.catalog) : null;
   if (b.catalog && !cat) return no('No encontré ese producto en el catálogo de Mercado Libre.');
-  const isNew = !b.pid && !!cat;
+  const isNew = !b.pid && !!cat, codes = [...new Set([digits(b.gtin), ...(cat ? gtinsOf(cat) : [])].filter((x) => x.length > 6))];
   const t = isNew ? { p: { name: cat.name, brand: '', stock: Math.min(999, Math.floor(+b.qty || 0)), variants: [] }, v: null } : find(products); if (!t) return no('Guardá el producto antes de publicarlo.');
   const { p, v } = t, qty = +(v || p).stock || 0, price = Math.round(+b.price || 0), gtin = String(b.gtin || '').replace(/\D/g, ''), tone = v ? v.name : p.tone || '';
   if (qty < 1) return no(isNew ? 'Poné cuántos tenés.' : 'El producto no tiene stock en la página.');
-  if (price < 1) return no('Poné el precio para Mercado Libre.');
+  if (price < 1) return no('Poné el precio.');
+
+  // puts it in the shop (new) or links it (already there); tries again if someone saved at the same time
+  const toShop = async (link, keys, listed) => {
+    for (let i = 0; i < 4; i++) {
+      if (i) await new Promise((ok) => setTimeout(ok, 800 * i));
+      const fr2 = await readProducts(gh); if (!fr2.ok) continue;
+      const f = await fr2.json(), l = JSON.parse(b64ToText(f.content));
+      const x = isNew ? place(l, { title: cat.name, attributes: cat.attributes, pictures: cat.pictures, price, available_quantity: qty, permalink: link }, (cat.short_description || {}).content, b) : find(l); if (!x) return null;
+      const k = x.v || x.p; if (keys.length) k.mlIds = [...new Set([...(k.mlIds || []), ...keys])];
+      if (link) { k.ml = link; if (!x.p.ml) x.p.ml = link; }
+      if (isNew && !x.v) { if (listed) x.p.mlPrice = listed; else { delete x.p.mlPrice; x.p.ml = ''; } }
+      addCodes(k, codes);
+      if ((await saveProducts(gh, l, f.sha, isNew ? 'Producto nuevo desde el código de barras' : 'Publicado en Mercado Libre desde el panel')).ok) return { pid: x.p.id, tone: x.v ? x.v.name : '', name: x.p.name, price: +x.p.offer || x.p.price };
+    }
+    return null;
+  };
+  if (b.type === 'shop') { // only in the shop (for example, when Mercado Libre does not accept it)
+    if (!isNew) return no('Ese producto ya está en la página.');
+    if (b.check) return json(req, { ok: true, errors: [], sum: { name: cat.name, price, qty, catalog: true, type: 'shop' } });
+    const placed = await toShop('', [], 0);
+    if (placed) await mlLog(db, 'Producto nuevo, solo en la página: ' + placed.name + ', a ' + pesos(placed.price) + '.');
+    return json(req, placed ? { ok: true, linked: true, placed, made: [] } : { ok: false, error: 'No se pudo guardar. Probá de nuevo.' });
+  }
+
   const name = (brandKey(p.name).includes(brandKey(p.brand)) || p.brand === 'Otras marcas' ? '' : p.brand + ' ') + p.name;
   const full = tone && !plain(name).includes(plain(tone)) ? name + ' ' + tone : name;
-  const dd = (await get('/sites/MLA/domain_discovery/search?limit=8&q=' + encodeURIComponent(cat ? cat.name : (p.type || '') + ' ' + full))) || [];
-  const dom = cat ? cat.domain_id : ((dd.find((x) => DOMAINS[x.domain_id]) || dd[0] || {}).domain_id); // the listing must go in the catalog product's own category
-  const category = (dd.find((x) => x.domain_id === dom) || {}).category_id || DOMAINS[dom]; if (!category) return no('Mercado Libre no reconoce de qué categoría es. Probá con un nombre más completo.');
+  const category = await categoryFor(get, full, p.type, cat); if (!category) return no('Mercado Libre no reconoce de qué categoría es. Buscalo por nombre.');
+  const n = CUOTAS[b.cuotas] === undefined ? 3 : +b.cuotas, plans = [];
+  if (b.type !== 'gold_pro') plans.push({ type: 'gold_special', price });
+  if (b.type === 'gold_pro' || b.type === 'both') {
+    const q = await cuotasPrice(H, price, category, n); if (!q) return no('No pude calcular cuánto cobra Mercado Libre por las cuotas. Probá de nuevo en un rato.');
+    plans.push({ type: 'gold_pro', price: q.price, cuotas: n });
+  }
   const size = PACKS[b.size] || PACKS.chico;
   const attributes = ['HEIGHT', 'WIDTH', 'LENGTH', 'WEIGHT'].map((k, i) => ({ id: 'SELLER_PACKAGE_' + k, value_name: size[i] + (i === 3 ? ' g' : ' cm') }));
-  const body = { site_id: 'MLA', category_id: category, price, currency_id: 'ARS', available_quantity: qty, buying_mode: 'buy_it_now', condition: 'new',
-    listing_type_id: b.type === 'gold_pro' ? 'gold_pro' : 'gold_special', sale_terms: [{ id: 'WARRANTY_TYPE', value_name: 'Sin garantía' }] };
-  if (cat) Object.assign(body, { catalog_product_id: cat.id, catalog_listing: true });
+  const base = { site_id: 'MLA', category_id: category, currency_id: 'ARS', available_quantity: qty, buying_mode: 'buy_it_now', condition: 'new', sale_terms: [{ id: 'WARRANTY_TYPE', value_name: 'Sin garantía' }], attributes };
+  if (cat) Object.assign(base, { catalog_product_id: cat.id, catalog_listing: true });
   else {
     const src = (x) => /^https?:/.test(x) ? x : /^img\//.test(x) ? 'https://raw.githubusercontent.com/' + REPO + '/main/' + x : '';
-    body.family_name = full.slice(0, 60).trim();
-    body.pictures = [v && v.img, p.img, ...(p.images || [])].filter(Boolean).map(src).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 8).map((source) => ({ source }));
-    if (!body.pictures.length) return no('El producto no tiene fotos.');
+    base.family_name = full.slice(0, 60).trim();
+    base.pictures = [v && v.img, p.img, ...(p.images || [])].filter(Boolean).map(src).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 8).map((source) => ({ source }));
+    if (!base.pictures.length) return no('El producto no tiene fotos.');
     if (!p.brand || p.brand === 'Otras marcas') return no('Completá la marca del producto antes de publicarlo.');
     attributes.push({ id: 'BRAND', value_name: p.brand }, { id: 'MODEL', value_name: p.name.slice(0, 60) }, { id: 'UNITS_PER_PACK', value_name: '1' });
     if (tone) attributes.push({ id: 'COLOR', value_name: tone });
     if (gtin) attributes.push({ id: 'GTIN', value_name: gtin });
   }
-  body.attributes = attributes;
-  const val = await mlFetch(ML + '/items/validate', { method: 'POST', headers: H, body: JSON.stringify(body) });
-  const vj = val.status === 204 ? {} : await val.json().catch(() => ({}));
-  const errs = val.ok ? [] : (vj.cause || []).filter((c) => c.type !== 'warning').map((c) => /GTIN/.test(c.message) ? 'Falta el código de barras (o no es de este producto).' : /already|duplicat/i.test(c.message) ? 'Ya tenés una publicación igual en Mercado Libre.' : str(c.message, 200));
-  if (!val.ok && !errs.length && !(vj.cause || []).length) errs.push(str(vj.message || val.status, 200));
-  const sum = { name: cat ? cat.name : body.family_name, price, qty, catalog: !!cat, type: body.listing_type_id };
-  if (errs.length || b.check) return json(req, { ok: !errs.length, errors: [...new Set(errs)], sum });
-  const r = await mlFetch(ML + '/items', { method: 'POST', headers: H, body: JSON.stringify(body) }), it = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = str(((it.cause || []).find((c) => c.type !== 'warning') || {}).message || it.message || r.status, 200); await mlLog(db, 'Mercado Libre rechazó publicar "' + full + '": ' + e); return json(req, { ok: false, errors: [e], sum }); }
-  // known from the start, so the sync doesn't add it to the shop as a new product
-  const known = (await kvGet(db, 'ml_items')) || {}; known[it.id] = { q: qty }; await kvSet(db, 'ml_items', known);
-  if (!cat && (v && v.desc || p.desc)) await mlFetch(ML + '/items/' + it.id + '/description', { method: 'POST', headers: H, body: JSON.stringify({ plain_text: [p.desc, v && v.desc].filter(Boolean).join('\n\n') }) }).catch(() => {});
-  const link = it.catalog_product_id ? 'https://www.mercadolibre.com.ar/p/' + it.catalog_product_id + '?pdp_filters=seller_id%3A' + tok.user : it.permalink;
-  let linked = false, placed = null;
-  const codes = [...new Set([digits(gtin), ...(cat ? gtinsOf(cat) : [])].filter((x) => x.length > 6))];
-  for (let i = 0; i < 3 && !linked; i++) {
-    const fr2 = await readProducts(gh); if (!fr2.ok) continue;
-    const f = await fr2.json(), l = JSON.parse(b64ToText(f.content));
-    const x = isNew ? place(l, { ...it, title: cat.name, attributes: cat.attributes, pictures: cat.pictures, price, available_quantity: qty, permalink: link }, (cat.short_description || {}).content, b) : find(l); if (!x) break;
-    const k = x.v || x.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; k.ml = link; if (!x.p.ml) x.p.ml = link; addCodes(k, codes);
-    linked = (await saveProducts(gh, l, f.sha, isNew ? 'Producto nuevo desde el código de barras' : 'Publicado en Mercado Libre desde el panel')).ok;
-    placed = { pid: x.p.id, tone: x.v ? x.v.name : '', name: x.p.name, price: +x.p.offer || x.p.price };
+  const bodyOf = (pl) => ({ ...base, price: pl.price, listing_type_id: pl.type, ...(pl.cuotas && CUOTAS[pl.cuotas] ? { tags: [CUOTAS[pl.cuotas]] } : {}) });
+  const send = async (path, pl) => { const r = await mlFetch(ML + path, { method: 'POST', headers: H, body: JSON.stringify(bodyOf(pl)) }); return { ok: r.ok, status: r.status, j: r.status === 204 ? {} : await r.json().catch(() => ({})) }; };
+  const wrong = (r) => { if (r.ok) return []; const c = (r.j.cause || []).filter((x) => x.type !== 'warning'); return c.length ? c : (r.j.cause || []).length && r.status === 400 ? [] : [{ code: r.j.error || r.j.code, message: r.j.message || 'error ' + r.status }]; };
+  let bad = [], renamed = '';
+  for (let turn = 0; turn < 2; turn++) {
+    bad = [];
+    for (const pl of plans) bad.push(...wrong(await send('/items/validate', pl)));
+    // only the wording is fixed (never a block): the name is corrected once and tried again
+    if (turn || cat || !bad.length || bad.some((c) => BLOCK.test(causeText(c))) || !bad.some((c) => /family_name|title|nombre|t[ií]tulo/i.test(causeText(c)))) break;
+    const fixed = await fixName(base.family_name); if (!fixed || fixed === base.family_name) break;
+    renamed = base.family_name = fixed.slice(0, 60);
   }
-  if (isNew && !linked) { delete known[it.id]; await kvSet(db, 'ml_items', known); } // the sync adds it to the shop later
-  await mlLog(db, 'Publicado en Mercado Libre: ' + sum.name + ', a ' + pesos(price) + (linked ? '.' : isNew ? '. En la página se agrega en unos minutos.' : '. No pude unirlo con el de la página: pedí ayuda.'));
-  return json(req, { ok: true, id: it.id, link, status: it.status, linked, placed, sum });
+  const blocked = bad.some((c) => BLOCK.test(causeText(c)));
+  const sum = { name: cat ? cat.name : base.family_name, price, qty, catalog: !!cat, type: b.type === 'both' ? 'both' : plans[0].type, plans, renamed };
+  if (bad.length || b.check) return json(req, { ok: !bad.length, blocked, errors: [...new Set(bad.map(sayError))], sum });
+
+  const made = [], failed = [];
+  for (const pl of plans) {
+    const r = await send('/items', pl);
+    if (r.ok) made.push({ ...pl, id: r.j.id, status: r.j.status, it: r.j }); else failed.push({ ...pl, bad: wrong(r) });
+  }
+  const why = failed.flatMap((f) => f.bad);
+  if (!made.length) { await mlLog(db, 'Mercado Libre no aceptó "' + full + '": ' + str(why.map(sayError).join(' '), 200)); return json(req, { ok: false, blocked: why.some((c) => BLOCK.test(causeText(c))), errors: [...new Set(why.map(sayError))], sum }); }
+  // known from the start, so the sync doesn't add it to the shop as a new product
+  const known = (await kvGet(db, 'ml_items')) || {}; for (const m of made) known[m.id] = { q: qty }; await kvSet(db, 'ml_items', known);
+  if (!cat && (v && v.desc || p.desc)) for (const m of made) await mlFetch(ML + '/items/' + m.id + '/description', { method: 'POST', headers: H, body: JSON.stringify({ plain_text: [p.desc, v && v.desc].filter(Boolean).join('\n\n') }) }).catch(() => {});
+  const first = made[0].it, link = first.catalog_product_id ? 'https://www.mercadolibre.com.ar/p/' + first.catalog_product_id + '?pdp_filters=seller_id%3A' + tok.user : first.permalink;
+  const placed = await toShop(link, [...new Set(made.flatMap((m) => keysOf(m.it)))], made[0].price);
+  if (isNew && !placed) { for (const m of made) delete known[m.id]; await kvSet(db, 'ml_items', known); } // the sync adds it to the shop later
+  await mlLog(db, 'Publicado en Mercado Libre: ' + sum.name + ', ' + made.map((m) => (m.cuotas ? 'en ' + m.cuotas + ' cuotas a ' : 'a ') + pesos(m.price)).join(' y ') + (placed ? '.' : isNew ? '. En la página se agrega en unos minutos.' : '. No pude unirlo con el de la página: pedí ayuda.'));
+  return json(req, { ok: true, id: made[0].id, link, status: made[0].status, linked: !!placed, placed, sum, made: made.map(({ it, ...m }) => m), failed: failed.map((f) => ({ cuotas: f.cuotas || 0, price: f.price, why: [...new Set(f.bad.map(sayError))].join(' ') })) });
 }
+
 // A catalog product enters the shop: as a tone of one that is already there, or as a new product
 function place(products, item, desc, b) {
   const rel = b.alone ? null : relative(products, item), fresh = productFrom(item, desc, products);
@@ -623,6 +722,8 @@ async function mlRoutes(req, url, db, admin) {
   }
   if (req.method === 'POST' && url.pathname === '/ml/publish') return await mlPublish(req, db);
   if (req.method === 'POST' && url.pathname === '/ml/scan') return await mlScan(req, db);
+  if (req.method === 'POST' && url.pathname === '/ml/quote') return await mlQuote(req, db);
+  if (req.method === 'POST' && url.pathname === '/ml/rivals') return await mlRivals(req, db);
   if (req.method === 'POST' && url.pathname === '/ml/api') return await mlApi(req, db);
   // Mercado Libre metrics, in small parts (the free plan allows ~50 requests per call)
   if (req.method === 'GET' && url.pathname === '/ml/metrics') {
@@ -695,11 +796,100 @@ async function mlRoutes(req, url, db, admin) {
   return null;
 }
 
+// ---------- Assistant (Cloudflare Workers AI, free daily allowance: past it, it just stops until tomorrow) ----------
+let AI = null;
+const MODELS = ['@cf/openai/gpt-oss-120b', '@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it'];
+async function aiText(messages, max) {
+  if (!AI) throw new Error('sin IA');
+  let last;
+  for (const m of MODELS) {
+    try {
+      const r = await AI.run(m, { messages, max_tokens: max || 1200, temperature: 0.1 });
+      const t = r && (typeof r.response === 'string' ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
+      if (t) return t;
+      last = new Error('respuesta vacía');
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+const aiJSON = (t) => { const i = t.indexOf('{'), j = t.lastIndexOf('}'); return JSON.parse(t.slice(i, j + 1)); };
+// Spelling of a product name ("santin concealer elf" → "e.l.f. Satin Concealer"). Never throws
+async function fixName(name) {
+  try {
+    const t = aiJSON(await aiText([{ role: 'system', content: 'Corregís la ortografía de nombres de cosméticos importados para buscarlos en una tienda. Respondé solo JSON: {"name":"..."}. Mismo producto, misma marca, mismo tono: no agregues datos ni cambies de producto. Máximo 60 caracteres.' }, { role: 'user', content: str(name, 120) }], 500)).name;
+    return str(t, 60).trim();
+  } catch (e) { return ''; }
+}
+const AI_RULES = `Sos la ayudante del panel de Only Imports, una tienda argentina de maquillaje importado. Te escribe la dueña, que no sabe de computación. Entendé lo que pide y devolvé SOLO un JSON, sin texto alrededor:
+{"say":"respuesta corta en español rioplatense","do":[acciones]}
+Acciones posibles (usá el id exacto de la lista; "tone" solo si el producto tiene tonos, copiado igual):
+{"a":"price","id":"p1","v":12000} precio en la página
+{"a":"offer","id":"p1","v":10000} precio de oferta en la página (0 saca la oferta)
+{"a":"stock","id":"p1","tone":"Taupe","v":3} deja el stock en ese número
+{"a":"add","id":"p1","tone":"Taupe","v":2} suma (o resta, con número negativo) al stock
+{"a":"name","id":"p1","v":"texto"} nombre; {"a":"desc","id":"p1","v":"texto"} descripción; {"a":"soon","id":"p1","v":true} preventa sí o no
+{"a":"mlprice","id":"p1","tone":"","v":20000} precio en Mercado Libre; {"a":"mlpause","id":"p1","tone":""} pausar allá; {"a":"mlon","id":"p1","tone":""} volver a activar allá
+{"a":"set","k":"clave","v":valor} datos de la página. Claves: tagline, heroTitle, heroHighlight, heroText, badges (lista completa de textos), place, email, instagram, tiktok, transferDiscount (%), freeShippingFrom ($), shipping.avellaneda, shipping.lanus, shipping.caba15, shipping.caba20, shipping.caba25, colors.pink, colors.purple, colors.peach (#rrggbb)
+{"a":"claude","v":"pedido completo y claro"} para todo lo que no está en esta lista: cambiar el diseño, agregar secciones o funciones, arreglar un error, borrar un producto, cambiar la clave
+Reglas: hacé solo lo que pide, nada más. Si no sabés a qué producto o tono se refiere, o falta un número, no hagas nada: "do" vacío y preguntá en "say". "Precio" sin aclarar es el de la página. Con porcentajes, calculá y redondeá a 10. Nunca inventes productos ni precios. Si solo pregunta algo, contestá con los datos de la lista y "do" vacío.`;
+const AI_SCAN = `Sos la ayudante del panel de Only Imports, una tienda argentina de maquillaje importado. La dueña está por publicar un producto y te pide cambios en el formulario. Devolvé SOLO un JSON: {"say":"respuesta corta en español rioplatense","do":[acciones]}
+Acciones: {"a":"form","k":"campo","v":valor}. Campos: price (precio sin cuotas en Mercado Libre, número), qty (cantidad), name (nombre en la página), tone (nombre del tono), type ("both" con y sin cuotas, "gold_special" solo sin cuotas, "gold_pro" solo con cuotas), cuotas (3, 6, 9 o 12), size ("chico", "mediano" o "grande").
+{"a":"claude","v":"pedido completo"} para lo que no se puede hacer con esos campos.
+El precio de la página siempre es 20% menos que el de Mercado Libre. Hacé solo lo que pide; si falta un dato, preguntá en "say" y dejá "do" vacío. No inventes precios de la competencia.`;
+async function aiRoute(req, db) {
+  const b = await req.json(), text = str(b.text, 800).trim();
+  if (!text) return json(req, { ok: false, error: 'Escribí qué querés cambiar.' });
+  const scan = b.ctx === 'scan'; let products = [], context;
+  if (scan) context = 'Formulario actual: ' + str(JSON.stringify(b.form || {}), 1200);
+  else {
+    const gh = await kvGet(db, 'gh_token'), fr = gh && await readProducts(gh);
+    if (!fr || !fr.ok) return json(req, { ok: false, error: 'No pude leer los productos. Probá de nuevo.' });
+    products = JSON.parse(b64ToText((await fr.json()).content));
+    context = 'Productos (id | nombre | marca | precio página | oferta | stock | precio ML):\n' + products.map((p) => [p.id, str(p.name, 70), p.brand, p.price, p.offer || 0, (p.variants || []).length ? p.variants.map((v) => v.name + '=' + (+v.stock || 0)).join(', ') : (+p.stock || 0) + (p.tone ? ' (tono ' + p.tone + ')' : ''), p.mlPrice || ''].join(' | ')).join('\n') + '\n\nDatos de la página: ' + str(JSON.stringify(b.settings || {}), 1800);
+  }
+  const past = (Array.isArray(b.past) ? b.past : []).slice(-6).map((m) => ({ role: m.me ? 'user' : 'assistant', content: str(m.t, 400) }));
+  let r;
+  try { r = aiJSON(await aiText([{ role: 'system', content: (scan ? AI_SCAN : AI_RULES) + '\n\n' + context }, ...past, { role: 'user', content: text }])); }
+  catch (e) {
+    const full = /neuron|allocation|limit|429|4006/i.test(String(e && e.message));
+    return json(req, { ok: false, busy: true, error: full ? 'La IA ya usó todo lo gratis de hoy. Vuelve a andar a la noche.' : 'La IA no contestó. Probá de nuevo.' });
+  }
+  const num = (v, max) => Number.isFinite(+v) && Math.abs(+v) <= max ? Math.round(+v) : null;
+  const todo = (Array.isArray(r.do) ? r.do : []).slice(0, 15).map((x) => {
+    if (!x || typeof x !== 'object') return null;
+    if (x.a === 'claude') return { a: 'claude', v: str(x.v, 1000) || text };
+    if (scan) {
+      const ok = { price: () => num(x.v, 1e8) > 0 && num(x.v, 1e8), qty: () => num(x.v, 999) > 0 && num(x.v, 999), name: () => str(x.v, 90), tone: () => str(x.v, 60), type: () => ['both', 'gold_special', 'gold_pro'].includes(x.v) && x.v, cuotas: () => [3, 6, 9, 12].includes(+x.v) && +x.v, size: () => PACKS[x.v] && x.v }[x.k];
+      const v = x.a === 'form' && ok && ok(); return v ? { a: 'form', k: x.k, v } : null;
+    }
+    if (x.a === 'set') {
+      const nums = /^(transferDiscount|freeShippingFrom|shipping\.(avellaneda|lanus|caba15|caba20|caba25))$/, txt = /^(tagline|heroTitle|heroHighlight|heroText|place|email|instagram|tiktok)$/;
+      if (nums.test(x.k)) { const v = num(x.v, x.k === 'transferDiscount' ? 90 : 1e8); return v === null || v < 0 ? null : { a: 'set', k: x.k, v }; }
+      if (/^colors\.(pink|purple|peach)$/.test(x.k)) return /^#[0-9a-f]{6}$/i.test(x.v) ? { a: 'set', k: x.k, v: x.v } : null;
+      if (x.k === 'badges') return Array.isArray(x.v) && x.v.length ? { a: 'set', k: 'badges', v: x.v.slice(0, 4).map((y) => str(y, 80)) } : null;
+      return txt.test(x.k) && typeof x.v === 'string' ? { a: 'set', k: x.k, v: str(x.v, 300) } : null;
+    }
+    const p = products.find((y) => y.id === x.id); if (!p) return null;
+    const vs = p.variants || [], tone = x.tone ? (vs.find((v) => plain(v.name) === plain(x.tone)) || {}).name : '';
+    const o = { a: x.a, id: p.id, ...(tone ? { tone } : {}) };
+    if (x.tone && vs.length && !tone) return null;
+    if (['stock', 'add'].includes(x.a)) { if (vs.length && !tone) return null; const v = num(x.v, 9999); return v === null || (x.a === 'stock' && v < 0) || (x.a === 'add' && !v) ? null : { ...o, v }; }
+    if (['price', 'mlprice'].includes(x.a)) { const v = num(x.v, 1e8); return v > 0 ? { ...o, v } : null; }
+    if (x.a === 'offer') { const v = num(x.v, 1e8); return v === null || v < 0 || v >= p.price ? null : { ...o, v }; }
+    if (['name', 'desc'].includes(x.a)) return typeof x.v === 'string' && x.v.trim() ? { ...o, v: str(x.v, x.a === 'name' ? 90 : 1500).trim() } : null;
+    if (x.a === 'soon') return { ...o, v: !!x.v };
+    if (['mlpause', 'mlon'].includes(x.a)) return o;
+    return null;
+  });
+  const good = todo.filter(Boolean), lost = todo.length - good.length;
+  return json(req, { ok: true, say: str(r.say, 700) || (good.length ? 'Esto es lo que voy a cambiar:' : 'No entendí bien. ¿Me lo decís de otra forma?'), do: good, lost });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     const url = new URL(req.url);
-    const db = env.DB; env_db = db;
+    const db = env.DB; env_db = db; AI = env.AI;
     await setup(db);
     try {
       // ---- public: visit events (sent with sendBeacon as text) ----
@@ -765,6 +955,20 @@ export default {
       if (req.method === 'GET' && url.pathname === '/orders') {
         const r = await db.prepare('SELECT * FROM orders ORDER BY ts DESC LIMIT 200').all();
         return json(req, r.results.map((o) => ({ ...o, items: JSON.parse(o.items || '[]') })));
+      }
+      if (req.method === 'POST' && url.pathname === '/ai') return await aiRoute(req, db);
+      // things the assistant can't do by itself wait here for Claude
+      if (req.method === 'GET' && url.pathname === '/asks') return json(req, (await db.prepare('SELECT * FROM asks ORDER BY id DESC LIMIT 40').all()).results);
+      if (req.method === 'POST' && url.pathname === '/asks') {
+        const text = str((await req.json()).text, 1500).trim(); if (!text) return json(req, { error: 'vacío' }, 400);
+        await db.prepare('INSERT INTO asks (ts, text) VALUES (?, ?)').bind(Date.now(), text).run();
+        return json(req, { ok: true });
+      }
+      const ak = url.pathname.match(/^\/asks\/(\d+)$/);
+      if (req.method === 'POST' && ak) {
+        const b = await req.json(); if (!['pendiente', 'hecho', 'no'].includes(b.status)) return json(req, { error: 'bad status' }, 400);
+        await db.prepare('UPDATE asks SET status = ?, answer = ?, done = ? WHERE id = ?').bind(b.status, str(b.answer, 600), Date.now(), +ak[1]).run();
+        return json(req, { ok: true });
       }
       if (req.method === 'GET' && url.pathname === '/suggestions') {
         const r = await db.prepare('SELECT * FROM suggestions ORDER BY ts DESC LIMIT 300').all();
