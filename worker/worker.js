@@ -201,6 +201,10 @@ const words = (t) => [...new Set(plain(t).replace(/[^a-z0-9]+/g, ' ').split(' ')
 const pesos = (n) => '$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
 const mlOff = (price) => Math.round(price * 0.8 / 10) * 10;
 const attr = (it, id) => ((it.attributes || []).find((x) => x.id === id) || {}).value_name || '';
+// The tone is in a different field for each kind of product (CONCEALER_TONE, FOUNDATION_TONE… or COLOR)
+const toneOf = (it) => { const x = (it.attributes || []).find((a) => /(^|_)(TONE|SHADE)$/.test(a.id) && !/SKIN|HAIR/.test(a.id) && a.value_name), t = x ? x.value_name : attr(it, 'COLOR'); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+// When Mercado Libre doesn't say it: what is left of the title without the product's own words
+const guessTone = (title, p) => { const no = [...words(p.name), ...COMMON, ...words(p.brand), 'elf', 'nyx', 'maquillaje', 'corrector', 'tono', 'color', 'cosmetics', 'professional'].map((x) => x.slice(0, 5)); return String(title).split(/[\s,|-]+/).filter((x) => x && !/^[\d.,]+(ml|g|gr|grs|oz)$/i.test(x) && !no.some((n) => plain(x).startsWith(n))).slice(-3).join(' '); };
 function lookAlike(products, title) {
   const w = words(title);
   return products.find((p) => { const n = words(p.name), min = Math.min(n.length, w.length); return min >= 3 && !p.ml && n.filter((x) => w.includes(x)).length / min >= 0.7; });
@@ -218,7 +222,7 @@ function sameTone(a, b) {
   return Math.min(x.length, y.length) >= 6 && d[y.length] <= 2;
 }
 function relative(products, it) {
-  const brand = attr(it, 'BRAND'), tone = attr(it, 'COLOR'), w = words(it.title);
+  const brand = attr(it, 'BRAND'), tone = toneOf(it), w = words(it.title);
   for (const p of products) {
     if (brandKey(p.brand) !== brandKey(brand)) continue;
     const c = coreWords(p.name, p.brand, p.tone), mine = coreWords(it.title, brand, tone), hit = c.filter((x) => w.includes(x)).length;
@@ -242,7 +246,7 @@ function productFrom(it, desc, products) {
   let d = String(desc || '').replace(/\s*Sin garantía\s*$/i, '').trim();
   if (d.length > 600) { d = d.slice(0, 600); d = d.slice(0, Math.max(d.lastIndexOf('. ') + 1, 300)); }
   const n = Math.max(0, ...products.map((p) => +(String(p.id).match(/^p(\d+)$/) || [])[1] || 0)) + 1;
-  const tone = attr(it, 'COLOR');
+  const tone = toneOf(it);
   return Object.assign({ id: 'p' + n, name: tidyName(it.title), brand, cat: [c[1]], type: c[2], price: mlOff(it.price), offer: 0, stock: Math.max(0, +it.available_quantity || 0),
     img: pics[0] || '', mp: '', ml: it.permalink, mlIds: keysOf(it), variants: [], images: pics.slice(1), desc: d, mlPrice: it.price, pop: 0 }, tone ? { tone } : {}, gtinsOf(it).length ? { gtin: gtinsOf(it) } : {});
 }
@@ -490,9 +494,9 @@ async function mlScan(req, db) {
   const list = (r.ok ? (await r.json()).results || [] : []).filter((x) => !(x.children_ids || []).length).slice(0, 8).map((x) => {
     const it = { title: x.name, attributes: x.attributes || [] }, t = findTarget(products, [x.id]), same = t && !t.needsTone ? t : null;
     const rel = same ? null : relative(products, it), like = same || rel ? null : lookAlike(products, x.name);
-    return { id: x.id, name: x.name, short: tidyName(x.name), brand: attr(it, 'BRAND'), tone: attr(it, 'COLOR'), img: String((((x.pictures || [])[0] || {}).url) || '').replace('http://', 'https://'),
+    return { id: x.id, name: x.name, short: tidyName(x.name), brand: attr(it, 'BRAND'), tone: toneOf(it), img: String((((x.pictures || [])[0] || {}).url) || '').replace('http://', 'https://'),
       size: /perfum|parfum|colonia|body|corporal|shampoo|locion|exfoliante|splash|crema (facial|hidratante|de manos|de dia|de noche)/.test(plain(x.name)) ? 'mediano' : 'chico',
-      same: ref(same), maybe: ref(rel && (rel.v || rel.twin) ? rel : like ? { p: like, v: null } : null), kin: rel && !rel.v && !rel.twin && rel.tone ? { pid: rel.p.id, tone: rel.tone } : null };
+      same: ref(same), maybe: ref(rel && (rel.v || rel.twin) ? rel : like ? { p: like, v: null } : null), kin: rel && !rel.v && !rel.twin ? { pid: rel.p.id, tone: rel.tone || guessTone(x.name, rel.p) } : null };
   });
   return json(req, { ok: true, own: ref(own) || (raw && (list.find((x) => x.same) || {}).same) || null, list });
 }
@@ -567,8 +571,9 @@ async function mlPublish(req, db) {
 // A catalog product enters the shop: as a tone of one that is already there, or as a new product
 function place(products, item, desc, b) {
   const rel = b.alone ? null : relative(products, item), fresh = productFrom(item, desc, products);
-  if (rel && !rel.twin && !rel.v && rel.tone) {
-    const v = { name: rel.tone, stock: 0, img: fresh.img, ml: item.permalink, mlIds: [] };
+  const tone = str(b.toneName, 60).trim() || (rel && rel.tone);
+  if (rel && !rel.twin && !rel.v && tone) {
+    const v = { name: tone, stock: 0, img: fresh.img, ml: item.permalink, mlIds: [] };
     v.stock = fresh.stock; rel.p.variants.unshift(v); rel.p.stock = rel.p.variants.reduce((a, x) => a + (+x.stock || 0), 0);
     return { p: rel.p, v };
   }

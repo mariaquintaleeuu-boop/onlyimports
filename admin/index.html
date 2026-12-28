@@ -1058,7 +1058,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-scan]'))
 $('#scan-close').addEventListener('click', () => closeScan());
 function openScan() {
   let type = ''; try { type = localStorage.getItem('oi-mltype') || ''; } catch (e) {}
-  Object.assign(scan, { step: 'start', msg: '', err: '', code: '', list: [], cand: null, target: null, alone: false, n: 1, price: '', name: '', size: 'chico', type: type || 'gold_special', done: null });
+  Object.assign(scan, { step: 'start', msg: '', err: '', code: '', list: [], cand: null, target: null, alone: false, n: 1, price: '', name: '', tone: '', size: 'chico', type: type || 'gold_special', done: null });
   $('#scan').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden');
   renderScan(); loadReader().catch(() => {});
 }
@@ -1113,7 +1113,7 @@ function toTarget() { // it is already in the shop: add stock, or publish it if 
   renderScan();
 }
 function choose(x) {
-  scan.cand = x; scan.size = x.size || 'chico'; scan.name = x.short;
+  scan.cand = x; scan.size = x.size || 'chico'; scan.name = x.short; scan.tone = x.kin ? x.kin.tone : '';
   if (x.same && scanTarget(x.same)) { scan.target = x.same; return toTarget(); }
   scan.step = !scan.alone && x.maybe && scanTarget(x.maybe) ? 'maybe' : 'form'; scan.n = 1; renderScan();
 }
@@ -1141,19 +1141,20 @@ function renderScan() {
   if (S.step === 'own') h = '<p class="q">Ya lo tenés cargado</p>' + thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), 'Ahora hay ' + (+t.o.stock || 0)) +
     '<div class="big"><p class="fl">¿Cuántos llegaron?</p>' + stepHTML() + '</div><button class="btn grad full" type="button" data-sgo="add">Sumar ' + S.n + ': quedan ' + ((+t.o.stock || 0) + S.n) + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>';
   if (S.step === 'form') { const kin = !t && !S.alone && x.kin && byPid(x.kin.pid);
-    h = thumb(x.img, x.name, 'Las fotos y la descripción se ponen solas') + (kin ? '<p class="note">Es un tono nuevo de <b>' + esc(kin.name) + '</b>. En la página se agrega ahí adentro.</p>' : t ? '<p class="note">Ya está en la página, pero no en Mercado Libre.</p>' : '') +
+    h = thumb(x.img, x.name, 'Las fotos y la descripción se ponen solas') + (kin ? '<p class="note">Es un tono nuevo de <b>' + esc(kin.name) + '</b>, que ya vendés. En la página se agrega ahí adentro.</p><label class="f" style="font-size:15px"><span>Nombre del tono</span><input class="in" id="sc-tone" maxlength="60" value="' + esc(S.tone) + '"></label>' : t ? '<p class="note">Ya está en la página, pero no en Mercado Libre.</p>' : '') +
     '<div class="big"><p class="fl">¿Cuántos tenés?</p>' + stepHTML() + '</div>' +
     '<label class="f" style="font-size:15px;margin-bottom:6px"><span>Precio en Mercado Libre ($)</span><input class="in" id="sc-price" type="number" inputmode="numeric" min="1" value="' + esc(S.price) + '" style="font-size:20px"></label><p class="sub" id="sc-page" style="margin:0 0 16px;font-size:14px">' + scanPagePrice() + '</p>' +
     '<p class="fl">Tipo de publicación</p><div class="seg"><button type="button" data-stype="gold_special" class="' + (S.type === 'gold_special' ? 'on' : '') + '">Clásica<small>Menos comisión</small></button><button type="button" data-stype="gold_pro" class="' + (S.type === 'gold_pro' ? 'on' : '') + '">Premium<small>Más cuotas, más comisión</small></button></div>' +
     '<details class="adv2" style="margin:0 0 14px"><summary>Más opciones</summary>' + (t || kin ? '' : '<label class="f"><span>Nombre en la página</span><input class="in" id="sc-name" maxlength="90" value="' + esc(S.name) + '"></label>') +
       '<label class="f"><span>Tamaño del paquete (para el envío)</span><select class="in" id="sc-size">' + [['chico', 'Chico (labial, máscara, delineador)'], ['mediano', 'Mediano (base, sérum, perfume)'], ['grande', 'Grande (crema grande, set)']].map((o) => '<option value="' + o[0] + '"' + (S.size === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></details>' +
-    err + '<button class="btn grad full" type="button" data-sgo="publish" style="padding:16px;font-size:17px">' + (t ? 'Publicar en Mercado Libre' : 'Publicar en los dos') + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>'; }
+    err + '<button class="btn grad full" type="button" data-sgo="publish" style="padding:16px;font-size:17px">' + (t ? 'Publicar en Mercado Libre' : 'Publicar en los dos') + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>' + (kin ? '<br><button type="button" class="back" data-sgo="other" style="padding-top:0">No es un tono de ese: cargarlo aparte</button>' : ''); }
   if (S.step === 'done') h = '<p class="q" style="font-size:21px">' + esc(S.done.title) + '</p>' + S.done.html + '<button class="btn grad full" type="button" data-sgo="again" style="margin-top:6px">Cargar otro</button><button class="btn soft full" type="button" data-sgo="end" style="margin-top:8px">Terminar</button>';
   $('#scan-body').innerHTML = h; $('#scan').scrollTop = 0;
 }
 $('#scan-body').addEventListener('input', (e) => {
   if (e.target.id === 'sc-price') { scan.price = e.target.value; $('#sc-page').innerHTML = scanPagePrice(); if (scan.err) { scan.err = ''; const w = $('#scan-body .wrong'); if (w) w.remove(); } }
   if (e.target.id === 'sc-name') scan.name = e.target.value;
+  if (e.target.id === 'sc-tone') scan.tone = e.target.value;
   if (e.target.id === 'sc-size') scan.size = e.target.value;
   if (e.target.id === 'sc-code') scan.code = e.target.value;
 });
@@ -1195,6 +1196,7 @@ async function addStock() {
 async function publishScan() {
   const S = scan, t = scanTarget(S.target), price = Math.round(+S.price || 0);
   if (price < 1) { S.err = 'Falta el precio.'; renderScan(); $('#sc-price').focus(); return; }
+  if (!t && !S.alone && S.cand.kin && !S.tone.trim()) { S.err = 'Falta el nombre del tono.'; renderScan(); $('#sc-tone').focus(); return; }
   S.err = ''; S.step = 'send'; S.msg = 'Publicando… no cierres esta pantalla'; renderScan();
   const fail = (m) => { S.step = 'form'; S.err = m; renderScan(); $('#scan').scrollTop = 1e6; };
   const req = { catalog: S.cand.id, gtin: S.code, price, type: S.type, size: S.size };
@@ -1202,7 +1204,7 @@ async function publishScan() {
     t.o.stock = S.n; if (t.v) t.p.stock = stockOf(t.p); markCode(t.o); renderList(); updateSaveState();
     if (isDirty() && !(await saveAll())) return fail('No se pudo guardar. Probá de nuevo.');
     Object.assign(req, { pid: S.target.pid, tone: S.target.tone });
-  } else Object.assign(req, { qty: S.n, alone: S.alone, name: S.name && S.name !== S.cand.short ? S.name : '' });
+  } else Object.assign(req, { qty: S.n, alone: S.alone, name: S.name && S.name !== S.cand.short ? S.name : '', toneName: S.alone ? '' : S.tone });
   let r; try { r = await statsApi('/ml/publish', { method: 'POST', body: JSON.stringify(req) }); }
   catch (e) { return fail('Se cortó la conexión. Antes de probar de nuevo, fijate en Mercado Libre si ya quedó publicado.'); }
   if (!r.ok) return fail(r.error || r.errors.join(' '));
