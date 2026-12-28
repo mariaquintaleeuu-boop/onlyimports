@@ -153,6 +153,18 @@ function findTarget(products, keys) {
   }
   return null;
 }
+// Barcodes: kept on the product, so a photo of the box finds it even if Mercado Libre has it twice in its catalog
+const digits = (x) => String(x || '').replace(/\D/g, '').replace(/^0+/, '');
+const gtinsOf = (it) => [...new Set(attr(it, 'GTIN').split(/[^\d]+/).map(digits).filter((x) => x.length > 6))];
+function findCode(products, codes) {
+  for (const p of products) {
+    const has = (x) => (x.gtin || []).some((g) => codes.includes(g)), v = (p.variants || []).find(has);
+    if (v) return { p, v };
+    if (has(p) && !(p.variants || []).length) return { p, v: null };
+  }
+  return null;
+}
+const addCodes = (k, codes) => { if (codes.length) k.gtin = [...new Set([...(k.gtin || []), ...codes])]; };
 const keysOf = (it) => [it.catalog_product_id, it.user_product_id, it.id].filter(Boolean).map((k) => String(k).replace('-', ''));
 
 // Builds a shop product from a Mercado Libre listing (20% cheaper, same photos)
@@ -222,7 +234,7 @@ function productFrom(it, desc, products) {
   const n = Math.max(0, ...products.map((p) => +(String(p.id).match(/^p(\d+)$/) || [])[1] || 0)) + 1;
   const tone = attr(it, 'COLOR');
   return Object.assign({ id: 'p' + n, name: tidyName(it.title), brand, cat: [c[1]], type: c[2], price: mlOff(it.price), offer: 0, stock: Math.max(0, +it.available_quantity || 0),
-    img: pics[0] || '', mp: '', ml: it.permalink, mlIds: keysOf(it), variants: [], images: pics.slice(1), desc: d, mlPrice: it.price, pop: 0 }, tone ? { tone } : {});
+    img: pics[0] || '', mp: '', ml: it.permalink, mlIds: keysOf(it), variants: [], images: pics.slice(1), desc: d, mlPrice: it.price, pop: 0 }, tone ? { tone } : {}, gtinsOf(it).length ? { gtin: gtinsOf(it) } : {});
 }
 
 // Only one sync at a time: the panel and the 15-minute timer could otherwise count the same sale twice
@@ -331,15 +343,18 @@ async function mlSyncRun(db, sha, force) { // force: products counted by hand in
     if (like) { lines.push('"' + it.title + '" parece ser "' + like.name + '", que ya está en la página: no lo agregué para no repetirlo.'); continue; }
     const [full, desc] = await Promise.all([fetch(ML + '/items/' + it.id, { headers: H }), fetch(ML + '/items/' + it.id + '/description', { headers: H })]);
     if (!full.ok) { delete next[it.id]; continue; }
-    const it2 = await full.json(), rel = relative(products, { ...it2, title: it2.title || it.title });
-    const p = productFrom(it2, desc.ok ? (await desc.json()).plain_text : '', products);
+    const it2 = await full.json(), code = gtinsOf(it2), twin = findCode(products, code);
+    const rel = twin ? { p: twin.p, v: twin.v, twin: true } : relative(products, { ...it2, title: it2.title || it.title });
+    let text = desc.ok ? (await desc.json()).plain_text : '';
+    if (!text && !rel && it2.catalog_product_id) { const c = await fetch(ML + '/products/' + it2.catalog_product_id, { headers: H }); if (c.ok) text = ((await c.json()).short_description || {}).content; }
+    const p = productFrom(it2, text, products);
     if (rel) {
       let v = rel.v;
       if (!rel.twin && !v) {
         if (!rel.tone) { lines.push('Revisar: "' + it.title + '" parece ser un tono de "' + rel.p.name + '", pero Mercado Libre no dice cuál.'); continue; }
         v = { name: rel.tone, stock: 0, img: p.img, ml: it.permalink, mlIds: [] }; rel.p.variants.unshift(v);
       }
-      const k = v || rel.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; if (!k.ml) k.ml = it.permalink;
+      const k = v || rel.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; if (!k.ml) k.ml = it.permalink; addCodes(k, code);
       setQ({ p: rel.p, v }, Math.max(0, ...items.filter((x) => keysOf(x).some((y) => k.mlIds.includes(y))).map((x) => x.q)));
       added++; changed = true;
       lines.push('Vinculado: "' + it.title + '" → ' + nameOf({ p: rel.p, v }) + ', stock ' + getQ({ p: rel.p, v }) + '.');
@@ -451,7 +466,28 @@ async function mlApi(req, db) {
   return json(req, { status: r.status, ok: r.ok, data });
 }
 
-// Publishes a shop product (or one of its tones) in Mercado Libre. With check:true it only validates.
+// What is this barcode? (or this name, when the code is not in Mercado Libre's catalog)
+async function mlScan(req, db) {
+  const b = await req.json(), raw = String(b.code || '').replace(/\D/g, '').slice(0, 14), q = str(b.q, 120).trim(), gh = await kvGet(db, 'gh_token'), tok = await mlToken(db);
+  if (!tok || !gh) return json(req, { ok: false, error: 'Mercado Libre no está conectado.' });
+  if (!raw && q.length < 3) return json(req, { ok: false, error: 'Falta el código.' });
+  const search = (s) => fetch(ML + '/products/search?status=active&site_id=MLA&limit=10&' + s, { headers: { Authorization: 'Bearer ' + tok.access, Accept: 'application/json' } });
+  const [r, fr] = await Promise.all([search(q ? 'q=' + encodeURIComponent(q) : 'product_identifier=' + raw), readProducts(gh)]);
+  if (!r.ok && r.status !== 404) return json(req, { ok: false, error: 'Mercado Libre no contestó (' + r.status + '). Probá de nuevo.' });
+  if (!fr.ok) return json(req, { ok: false, error: 'No se pudieron leer los productos de la página.' });
+  const products = JSON.parse(b64ToText((await fr.json()).content)), ref = (t) => t && { pid: t.p.id, tone: t.v ? t.v.name : '' };
+  const own = raw ? findCode(products, [digits(raw)]) : null;
+  const list = (r.ok ? (await r.json()).results || [] : []).filter((x) => !(x.children_ids || []).length).slice(0, 8).map((x) => {
+    const it = { title: x.name, attributes: x.attributes || [] }, t = findTarget(products, [x.id]), same = t && !t.needsTone ? t : null;
+    const rel = same ? null : relative(products, it), like = same || rel ? null : lookAlike(products, x.name);
+    return { id: x.id, name: x.name, short: tidyName(x.name), brand: attr(it, 'BRAND'), tone: attr(it, 'COLOR'), img: String((((x.pictures || [])[0] || {}).url) || '').replace('http://', 'https://'),
+      size: /perfum|parfum|colonia|body|corporal|shampoo|locion|exfoliante|splash|crema (facial|hidratante|de manos|de dia|de noche)/.test(plain(x.name)) ? 'mediano' : 'chico',
+      same: ref(same), maybe: ref(rel && (rel.v || rel.twin) ? rel : like ? { p: like, v: null } : null), kin: rel && !rel.v && !rel.twin && rel.tone ? { pid: rel.p.id, tone: rel.tone } : null };
+  });
+  return json(req, { ok: true, own: ref(own) || (raw && (list.find((x) => x.same) || {}).same) || null, list });
+}
+
+// Publishes in Mercado Libre: a shop product (or one of its tones), or something new from the catalog, which also enters the shop. With check:true it only validates.
 const DOMAINS = Object.fromEntries('CONCEALERS:29875 FOUNDATIONS:29871 MAKEUP:409554 MAKEUP_PRIMERS:413227 PERFUMES:1271 BODY_SKIN_CARE_PRODUCTS:392701 FACIAL_SKIN_CARE_PRODUCTS:392452 EYESHADOWS:29907 MAKEUP_KITS:43686 EYELINERS:29902 EYEBROW_EYELINERS:412010 EYEBROW_AND_EYELASH_TREATMENTS:454715 EYEBROW_MASCARAS:456936 SKIN_CARE_KITS:432665 SUNSCREENS:392400 MAKEUP_SPONGES:389307 MAKEUP_BRUSHES:389306 LIP_BALMS:412637 LIPSTICKS:29883 LIP_GLOSSES:43676 LIP_LINERS:389205 MASCARAS:29901 BLUSHES_HIGHLIGHTERS_AND_COUNTOURS:389621 SUPPLEMENTS:8830 HAIR_TREATMENTS:29893 FACE_MASKS:392503 MAKEUP_REMOVERS:392393 BAR_SOAPS:411152 SKIN_CARE_SUPPLIES:392392 HAIR_SHAMPOOS_AND_CONDITIONERS:414007 NAIL_POLISH:29890 EYELASH_EXTENSIONS:389327'
   .split(' ').map((x) => x.split(':')).map(([d, c]) => ['MLA-' + d, 'MLA' + c]));
 const PACKS = { chico: [4, 6, 18, 100], mediano: [8, 10, 18, 300], grande: [12, 15, 25, 700] }; // cm, cm, cm, g
@@ -462,14 +498,15 @@ async function mlPublish(req, db) {
   const fr = await readProducts(gh); if (!fr.ok) return no('No se pudo leer el producto (GitHub ' + fr.status + ').');
   const products = JSON.parse(b64ToText((await fr.json()).content));
   const find = (l) => { const p = l.find((x) => x.id === b.pid), v = p && b.tone ? (p.variants || []).find((x) => x.name === b.tone) : null; return p && (v || !(p.variants || []).length) ? { p, v } : null; };
-  const t = find(products); if (!t) return no('Guardá el producto antes de publicarlo.');
-  const { p, v } = t, qty = +(v || p).stock || 0, price = Math.round(+b.price || 0), gtin = String(b.gtin || '').replace(/\D/g, ''), tone = v ? v.name : p.tone || '';
-  if (qty < 1) return no('El producto no tiene stock en la página.');
-  if (price < 1) return no('Poné el precio para Mercado Libre.');
   const H = { Authorization: 'Bearer ' + tok.access, 'Content-Type': 'application/json', Accept: 'application/json' };
   const get = async (path) => { const r = await fetch(ML + path, { headers: H }); return r.ok ? r.json() : null; };
   const cat = /^MLA\d+$/.test(b.catalog || '') ? await get('/products/' + b.catalog) : null;
   if (b.catalog && !cat) return no('No encontré ese producto en el catálogo de Mercado Libre.');
+  const isNew = !b.pid && !!cat;
+  const t = isNew ? { p: { name: cat.name, brand: '', stock: Math.min(999, Math.floor(+b.qty || 0)), variants: [] }, v: null } : find(products); if (!t) return no('Guardá el producto antes de publicarlo.');
+  const { p, v } = t, qty = +(v || p).stock || 0, price = Math.round(+b.price || 0), gtin = String(b.gtin || '').replace(/\D/g, ''), tone = v ? v.name : p.tone || '';
+  if (qty < 1) return no(isNew ? 'Poné cuántos tenés.' : 'El producto no tiene stock en la página.');
+  if (price < 1) return no('Poné el precio para Mercado Libre.');
   const name = (brandKey(p.name).includes(brandKey(p.brand)) || p.brand === 'Otras marcas' ? '' : p.brand + ' ') + p.name;
   const full = tone && !plain(name).includes(plain(tone)) ? name + ' ' + tone : name;
   const dd = (await get('/sites/MLA/domain_discovery/search?limit=8&q=' + encodeURIComponent(cat ? cat.name : (p.type || '') + ' ' + full))) || [];
@@ -503,14 +540,31 @@ async function mlPublish(req, db) {
   const known = (await kvGet(db, 'ml_items')) || {}; known[it.id] = { q: qty }; await kvSet(db, 'ml_items', known);
   if (!cat && (v && v.desc || p.desc)) await fetch(ML + '/items/' + it.id + '/description', { method: 'POST', headers: H, body: JSON.stringify({ plain_text: [p.desc, v && v.desc].filter(Boolean).join('\n\n') }) }).catch(() => {});
   const link = it.catalog_product_id ? 'https://www.mercadolibre.com.ar/p/' + it.catalog_product_id + '?pdp_filters=seller_id%3A' + tok.user : it.permalink;
-  let linked = false;
+  let linked = false, placed = null;
+  const codes = [...new Set([digits(gtin), ...(cat ? gtinsOf(cat) : [])].filter((x) => x.length > 6))];
   for (let i = 0; i < 3 && !linked; i++) {
-    const f = await (await readProducts(gh)).json(), l = JSON.parse(b64ToText(f.content)), x = find(l); if (!x) break;
-    const k = x.v || x.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; k.ml = link; if (!x.p.ml) x.p.ml = link;
-    linked = (await saveProducts(gh, l, f.sha, 'Publicado en Mercado Libre desde el panel')).ok;
+    const fr2 = await readProducts(gh); if (!fr2.ok) continue;
+    const f = await fr2.json(), l = JSON.parse(b64ToText(f.content));
+    const x = isNew ? place(l, { ...it, title: cat.name, attributes: cat.attributes, pictures: cat.pictures, price, available_quantity: qty, permalink: link }, (cat.short_description || {}).content, b) : find(l); if (!x) break;
+    const k = x.v || x.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; k.ml = link; if (!x.p.ml) x.p.ml = link; addCodes(k, codes);
+    linked = (await saveProducts(gh, l, f.sha, isNew ? 'Producto nuevo desde el código de barras' : 'Publicado en Mercado Libre desde el panel')).ok;
+    placed = { pid: x.p.id, tone: x.v ? x.v.name : '', name: x.p.name, price: +x.p.offer || x.p.price };
   }
-  await mlLog(db, 'Publicado en Mercado Libre: ' + sum.name + ', a ' + pesos(price) + (linked ? '.' : '. No pude unirlo con el de la página: pedí ayuda.'));
-  return json(req, { ok: true, id: it.id, link, status: it.status, linked, sum });
+  if (isNew && !linked) { delete known[it.id]; await kvSet(db, 'ml_items', known); } // the sync adds it to the shop later
+  await mlLog(db, 'Publicado en Mercado Libre: ' + sum.name + ', a ' + pesos(price) + (linked ? '.' : isNew ? '. En la página se agrega en unos minutos.' : '. No pude unirlo con el de la página: pedí ayuda.'));
+  return json(req, { ok: true, id: it.id, link, status: it.status, linked, placed, sum });
+}
+// A catalog product enters the shop: as a tone of one that is already there, or as a new product
+function place(products, item, desc, b) {
+  const rel = b.alone ? null : relative(products, item), fresh = productFrom(item, desc, products);
+  if (rel && !rel.twin && !rel.v && rel.tone) {
+    const v = { name: rel.tone, stock: 0, img: fresh.img, ml: item.permalink, mlIds: [] };
+    v.stock = fresh.stock; rel.p.variants.unshift(v); rel.p.stock = rel.p.variants.reduce((a, x) => a + (+x.stock || 0), 0);
+    return { p: rel.p, v };
+  }
+  if (str(b.name, 90).trim()) fresh.name = str(b.name, 90).trim();
+  products.unshift(fresh);
+  return { p: fresh, v: null };
 }
 
 async function mlRoutes(req, url, db, admin) {
@@ -553,6 +607,7 @@ async function mlRoutes(req, url, db, admin) {
     return json(req, await mlSync(db, str(b.sha, 60), Array.isArray(b.force) ? b.force.slice(0, 20).map((x) => str(x, 120)) : []));
   }
   if (req.method === 'POST' && url.pathname === '/ml/publish') return await mlPublish(req, db);
+  if (req.method === 'POST' && url.pathname === '/ml/scan') return await mlScan(req, db);
   if (req.method === 'POST' && url.pathname === '/ml/api') return await mlApi(req, db);
   // Mercado Libre metrics, in small parts (the free plan allows ~50 requests per call)
   if (req.method === 'GET' && url.pathname === '/ml/metrics') {

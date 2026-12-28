@@ -95,6 +95,21 @@ textarea.in{resize:vertical;min-height:70px}
 .back{border:0;background:none;padding:12px 0;font-weight:600;color:var(--muted);font-size:15px}
 .faq details{border-top:1px solid var(--line);padding:4px 0}.faq summary{padding:12px 0;font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}.faq p{margin:0 0 14px;font-size:15px;line-height:1.5}
 .lead{font-size:15px;line-height:1.5;margin:16px 0 12px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;width:100%;border:0;border-radius:20px;padding:20px 18px;margin:0 0 10px;text-align:left;color:#fff;background:linear-gradient(100deg,var(--pink),var(--purple))}
+.hero svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero b{display:block;font-size:18px;line-height:1.25}.hero span{display:block;margin-top:3px;font-size:14px;line-height:1.35}
+.scan .upl{display:block;text-align:center;margin-bottom:10px;padding:16px;font-size:16px}
+.scan .q{font-size:17px;font-weight:600;line-height:1.35;margin:0 0 14px}
+.found{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin-bottom:16px}
+.found img{width:96px;height:96px;object-fit:contain;border-radius:14px;background:var(--soft)}
+.found b{display:block;font-size:16px;line-height:1.3}.found span{display:block;margin-top:2px;font-size:14px;color:var(--muted);line-height:1.4}
+.opt.pic{display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;padding:10px 14px;font-size:15px}.opt.pic img{width:60px;height:60px;object-fit:contain;border-radius:10px;background:var(--soft)}
+.fl{font-size:15px;font-weight:600;margin:0 0 8px}
+.big .stepper{gap:12px;margin-bottom:18px}.big .stepper button{width:46px;height:46px;font-size:22px}.big .stepper b{font-size:22px;min-width:36px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;font-weight:700;font-size:15px;line-height:1.3}.seg button small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.seg button.on{border-color:var(--purple);background:#f4ecff}
+.wrong{background:#fff0f0;color:#a32626;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin:0 0 14px}
 .pick{position:sticky;top:104px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.4}
 .pick button{flex:none;border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
 .askbox{position:fixed;inset:0;z-index:50;background:#3a234780;display:grid;align-items:end;justify-items:center}
@@ -135,7 +150,7 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
 
 /* Editor sheet */
 .sheet-bg{position:fixed;inset:0;z-index:30;background:#3a234766}
-#mls,#guide{padding-bottom:30px}
+#mls,#guide,#scan{padding-bottom:30px}
 .sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:0 18px 110px}
 @media(min-width:760px){.sheet{left:50%;bottom:auto;top:4vh;width:680px;transform:translateX(-50%);border-radius:24px;max-height:92vh;padding-bottom:24px}}
 .sheet-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;z-index:1;border-bottom:1px solid var(--line);margin-bottom:14px}
@@ -283,6 +298,7 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
   <!-- Home -->
   <main class="wrap home" id="tab-home">
     <div class="status-card" id="home-status"><i></i><div><b>Revisando que todo esté en orden…</b><span>Tarda unos segundos.</span></div></div>
+    <button class="hero" type="button" data-scan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h3M17 4h3a1 1 0 0 1 1 1v3M21 16v3a1 1 0 0 1-1 1h-3M7 20H4a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/></svg><div><b>Sacale una foto al código de barras</b><span>Para cargar algo nuevo o sumar stock de algo que ya tenés</span></div></button>
     <div id="home-todo"></div>
     <h2>¿Qué querés hacer?</h2>
     <div class="tiles">
@@ -323,7 +339,7 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
         <button class="chip" data-s="out">Sin stock</button>
         <button class="chip" data-s="noml">No están en Mercado Libre</button>
       </div>
-      <button class="btn grad" id="new-prod">＋ Nuevo producto</button>
+      <div class="row"><button class="btn grad" type="button" data-scan>Cargar con foto</button><button class="btn soft" id="new-prod">Cargar a mano</button></div>
     </div>
     <div id="list"></div>
   </main>
@@ -537,6 +553,10 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
   <div id="mls-body"></div>
 </section>
 
+<section class="sheet hidden" id="scan" aria-modal="true" role="dialog">
+  <div class="sheet-head"><h2>Código de barras</h2><button class="x" id="scan-close" aria-label="Cerrar">×</button></div>
+  <div class="scan" id="scan-body"></div>
+</section>
 <section class="sheet hidden" id="guide" aria-modal="true" role="dialog">
   <div class="sheet-head"><h2 id="guide-title"></h2><button class="x" id="guide-close" aria-label="Cerrar">×</button></div>
   <div id="guide-body"></div>
@@ -975,12 +995,14 @@ const GUIDES = {
     { l: 'Por WhatsApp, con un pedido de la página', steps: ['Entrá a <b>Pedidos</b> y buscá el número (#) que te llegó en el mensaje.', 'Cuando te pague, tocá <b>Me pagó</b>.', 'Elegí <b>Sí, y bajar el stock</b>. Baja en la página y en Mercado Libre a la vez.'], note: 'Si al final no compró, tocá <b>No se vendió</b>. El stock queda igual.', go: ['Ir a Pedidos', () => { closeGuide(); goTab('orders'); }] },
     { l: 'Por Mercado Libre', steps: ['Acá no tenés que hacer nada. Despachá el paquete como siempre.', 'El stock de la página baja solo en 15 minutos o menos.'], go: ['Entendido', () => closeGuide()] },
     { l: 'En persona, por Instagram o de otra forma', steps: ['Buscá el producto.', 'Tocá <b>−</b> una vez por cada unidad que vendiste. Si viene en varios tonos, tocá el producto y bajá el tono que vendiste.', 'Tocá <b>Guardar</b>. Baja también en Mercado Libre.'], go: ['Buscar el producto', () => pick('stock')] }] },
-  stock: { title: 'Me llegó mercadería', ask: '¿Ese producto ya está en la página?', opts: [
-    { l: 'Sí, ya lo vendía', steps: ['Buscá el producto, aunque diga "Sin stock".', 'Tocá <b>+</b> una vez por cada unidad que llegó. Si viene en varios tonos, tocá el producto y sumá en el tono que llegó.', 'Tocá <b>Guardar</b>. Si en Mercado Libre estaba pausado por falta de stock, vuelve a la venta solo.'], go: ['Buscar el producto', () => pick('stock')] },
+  stock: { title: 'Me llegó mercadería', ask: '¿Cómo lo querés sumar?', opts: [
+    { l: 'Con una foto del código de barras (lo más fácil)', to: 'scan' },
+    { l: 'Buscándolo en la lista', steps: ['Buscá el producto, aunque diga "Sin stock".', 'Tocá <b>+</b> una vez por cada unidad que llegó. Si viene en varios tonos, tocá el producto y sumá en el tono que llegó.', 'Tocá <b>Guardar</b>. Si en Mercado Libre estaba pausado por falta de stock, vuelve a la venta solo.'], go: ['Buscar el producto', () => pick('stock')] },
     { l: 'Ya lo vendía, pero este tono es nuevo', steps: ['Buscá el producto y tocalo.', 'Tocá <b>Agregar un tono</b>, escribí el nombre y cuántos llegaron. Con la cámara le ponés su foto.', 'Tocá <b>Guardar</b>.'], go: ['Buscar el producto', () => pick('edit')] },
     { l: 'No, es un producto nuevo', to: 'new' }] },
   new: { title: 'Cargar un producto nuevo', ask: '¿Cómo preferís hacerlo?', opts: [
-    { l: 'Cargarlo acá', steps: ['Poné la foto, el nombre, el precio y cuántos tenés.', 'Más abajo, completá la marca y elegí la categoría.', 'Tocá <b>Guardar</b>. Ya queda en la página.', 'Te pregunta si lo querés publicar también en Mercado Libre. Tené a mano la caja, por el código de barras.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] },
+    { l: 'Con una foto del código de barras (lo más fácil)', to: 'scan' },
+    { l: 'A mano, con mis fotos', steps: ['Poné la foto, el nombre, el precio y cuántos tenés.', 'Más abajo, completá la marca y elegí la categoría.', 'Tocá <b>Guardar</b>. Ya queda en la página.', 'Te pregunta si lo querés publicar también en Mercado Libre. Tené a mano la caja, por el código de barras.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] },
     { l: 'Publicarlo primero en Mercado Libre', steps: ['Publicalo en Mercado Libre como siempre.', 'En 15 minutos o menos aparece solo en la página, con las mismas fotos y 20% más barato.', 'Si querés, después le cambiás el nombre o el precio de la página.'], note: 'Hacelo de una sola forma. Si lo cargás en los dos lados, puede quedar repetido.', go: ['Entendido', () => closeGuide()] },
     { l: 'Todavía no llegó, pero lo quiero anunciar', steps: ['Cargalo como un producto nuevo, con el stock en 0.', 'Más abajo, marcá <b>Preventa</b> y tocá <b>Guardar</b>.', 'En la página sale con el botón "Reservar por WhatsApp".', 'Cuando llegue, sacale la marca de Preventa y ponele el stock.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] }] },
   price: { title: 'Cambiar un precio', ask: '¿Cuál de los dos precios?', opts: [
@@ -999,6 +1021,7 @@ const GUIDES = {
     ['¿Por qué el precio es distinto en Mercado Libre?', 'Es a propósito. Son dos precios separados, y el de la página es el más barato.'],
     ['Cambié el precio en la página y en Mercado Libre no cambió', 'Son dos precios separados. El de allá se cambia con el botón amarillo del producto.'],
     ['Me sale un cartel rojo de Mercado Libre', 'En Inicio, tocá <b>Volver a conectar</b>, entrá con la cuenta de la tienda y tocá <b>Autorizar</b>.'],
+    ['No me lee el código de barras', 'Acercate hasta que las rayitas ocupen casi toda la foto, sin sombras ni brillo. Si no hay caso, escribí los números que están debajo.'],
     ['Mercado Libre no me deja publicar', 'Casi siempre es el código de barras. Fijate que estén todos los números y que sea de la misma caja.'],
     ['¿Puedo usar el panel en el celular y en la compu?', 'Sí, en los dos a la vez. Los cambios se juntan.'],
     ['¿Puedo romper algo?', 'Es difícil. De la página queda una copia cada vez que guardás: si algo sale mal, pedí ayuda y se recupera.'],
@@ -1009,6 +1032,7 @@ $('#guide-close').addEventListener('click', closeGuide);
 let guideKey = '', guideAct = null;
 function openGuide(key, opt) {
   if (key === 'texts') return goTab('design');
+  if (key === 'scan') { closeGuide(); return openScan(); }
   const g = GUIDES[key], o = opt == null ? g : g.opts[opt];
   if (o.to) return openGuide(o.to);
   guideKey = key; guideAct = o.go ? o.go[1] : null;
@@ -1026,6 +1050,169 @@ $('#guide-body').addEventListener('click', (e) => {
   else if (e.target.closest('[data-guideback]')) openGuide(guideKey);
   else if (e.target.closest('[data-guidego]') && guideAct) guideAct();
 });
+
+// ---------- Barcode: photo → product → price → published in both places ----------
+const scan = { step: '' };
+const mlOff = (n) => Math.round(n * 0.8 / 10) * 10;
+document.addEventListener('click', (e) => { if (e.target.closest('[data-scan]')) openScan(); });
+$('#scan-close').addEventListener('click', () => closeScan());
+function openScan() {
+  let type = ''; try { type = localStorage.getItem('oi-mltype') || ''; } catch (e) {}
+  Object.assign(scan, { step: 'start', msg: '', err: '', code: '', list: [], cand: null, target: null, alone: false, n: 1, price: '', name: '', size: 'chico', type: type || 'gold_special', done: null });
+  $('#scan').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden');
+  renderScan(); loadReader().catch(() => {});
+}
+function closeScan() { if (scan.step === 'send') return; scan.step = ''; $('#scan').classList.add('hidden'); $('#sheet-bg').classList.add('hidden'); }
+
+// The reader lives in this site (nothing is loaded from outside, the photo never leaves the phone)
+let reader = null;
+function loadReader() {
+  return reader = reader || new Promise((ok, no) => {
+    const el = document.createElement('script'); el.src = 'vendor/zxing-reader.js?v=3.1.9'; el.onerror = () => { reader = null; no(new Error('lector')); };
+    el.onload = () => { ZXingWASM.prepareZXingModule({ overrides: { locateFile: (f, p) => f.endsWith('.wasm') ? 'vendor/' + f + '?v=3.1.9' : p + f } }); ok(ZXingWASM); };
+    document.head.append(el);
+  });
+}
+const okCode = (c) => /^(\d{8}|\d{12,14})$/.test(c) && [...c].reverse().reduce((a, d, i) => a + d * (i % 2 ? 3 : 1), 0) % 10 === 0;
+// Short code of small boxes (UPC-E) → the full number
+function fullCode(t, format) {
+  const c = String(t).replace(/\D/g, '');
+  if (!/UPC.?E/i.test(format) || c.length !== 8) return c;
+  const d = c.slice(1, 7), l = d[5];
+  return c[0] + (l < 3 ? d.slice(0, 2) + l + '0000' + d.slice(2, 5) : l === '3' ? d.slice(0, 3) + '00000' + d.slice(3, 5) : l === '4' ? d.slice(0, 4) + '00000' + d[4] : d.slice(0, 5) + '0000' + l) + c[7];
+}
+async function readCode(file) {
+  const zx = await loadReader(), bmp = await createImageBitmap(file), c = document.createElement('canvas'), cx = c.getContext('2d', { willReadFrequently: true });
+  // [part of the photo, longest side, tilt]: whole photo first, then closer and tilted
+  for (const [part, side, tilt] of [[1, 1600, 0], [1, 2600, 0], [0.6, 1800, 0], [1, 1600, 25], [1, 1600, -25], [0.4, 1600, 0], [1, 1600, 45], [1, 1000, 0]]) {
+    const w = bmp.width * part, h = bmp.height * part, k = Math.min(part < 1 ? 2 : 1, side / Math.max(w, h));
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.save();
+    cx.translate(c.width / 2, c.height / 2); cx.rotate(tilt * Math.PI / 180); cx.drawImage(bmp, -bmp.width * k / 2, -bmp.height * k / 2, bmp.width * k, bmp.height * k); cx.restore();
+    const found = await zx.readBarcodes(cx.getImageData(0, 0, c.width, c.height), { formats: ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E'], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 3 });
+    for (const f of found) { const t = fullCode(f.text, f.format); if (okCode(t)) return t.length === 13 && t[0] === '0' ? t.slice(1) : t; }
+  }
+  return '';
+}
+async function lookUp(body) {
+  scan.step = 'wait'; scan.msg = 'Buscando en Mercado Libre…'; scan.err = ''; renderScan();
+  let r; try { r = await statsApi('/ml/scan', { method: 'POST', body: JSON.stringify(body) }); } catch (e) { r = { ok: false, error: 'No pude conectarme. Fijate si tenés internet y probá de nuevo.' }; }
+  if (scan.step !== 'wait') return; // closed meanwhile
+  if (!r.ok) { scan.step = 'start'; scan.err = r.error; return renderScan(); }
+  await refreshProducts();
+  scan.list = r.list;
+  if (r.own && scanTarget(r.own)) { scan.target = r.own; scan.cand = r.list.find((x) => x.same) || r.list[0] || null; return toTarget(); }
+  if (r.list.length === 1 && !body.q) return choose(r.list[0]);
+  scan.step = r.list.length ? 'pick' : 'none'; renderScan();
+}
+const scanTarget = (t) => { const p = t && byPid(t.pid), v = p && t.tone ? p.variants.find((x) => x.name === t.tone) : null; return p && (v || !p.variants.length) ? { p, v, o: v || p } : null; };
+function toTarget() { // it is already in the shop: add stock, or publish it if it is only here
+  const t = scanTarget(scan.target), linked = t.o.ml || (t.o.mlIds || []).length;
+  scan.n = 1; scan.step = linked || !scan.cand ? 'own' : 'form';
+  if (scan.step === 'form') { scan.n = Math.max(1, +t.o.stock || 0); scan.price = Math.round((+t.p.offer || +t.p.price || 0) / 0.8 / 100) * 100 || ''; }
+  renderScan();
+}
+function choose(x) {
+  scan.cand = x; scan.size = x.size || 'chico'; scan.name = x.short;
+  if (x.same && scanTarget(x.same)) { scan.target = x.same; return toTarget(); }
+  scan.step = !scan.alone && x.maybe && scanTarget(x.maybe) ? 'maybe' : 'form'; scan.n = 1; renderScan();
+}
+const thumb = (img, name, sub) => '<div class="found"><img src="' + esc(img) + '" alt=""><div><b>' + esc(name) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div></div>';
+const stepHTML = () => '<div class="stepper"><button type="button" data-sn="-1" aria-label="Restar uno">−</button><b>' + scan.n + '</b><button type="button" data-sn="1" aria-label="Sumar uno">+</button></div>';
+function scanPagePrice() {
+  const t = scanTarget(scan.target), kin = !scan.alone && scan.cand && scan.cand.kin && byPid(scan.cand.kin.pid), own = t ? t.p : kin;
+  if (own) return 'En la página cuesta <b>' + money.format(+own.offer || +own.price || 0) + '</b>' + (kin && !t ? ', como los otros tonos.' : '.');
+  return +scan.price > 0 ? 'En la página sale a <b>' + money.format(mlOff(+scan.price)) + '</b> (20% menos).' : 'En la página sale 20% más barato, se calcula solo.';
+}
+function renderScan() {
+  const S = scan, x = S.cand, t = scanTarget(S.target), err = S.err ? '<p class="wrong">' + esc(S.err) + '</p>' : '';
+  let h = '';
+  if (S.step === 'start') h = err + '<p class="q">Sacale una foto a las rayitas de la caja</p>' +
+    '<label class="btn grad upl">Sacar la foto<input type="file" accept="image/*" capture="environment" data-photo></label>' +
+    '<label class="btn soft upl">Elegir una foto que ya tengo<input type="file" accept="image/*" data-photo></label>' +
+    '<p class="note">De cerca, con buena luz y que entren todas las rayitas. Mercado Libre completa el nombre, las fotos y la descripción.</p>' +
+    '<label class="f"><span>O escribí los números que están debajo</span><input class="in" id="sc-code" inputmode="numeric" autocomplete="off" value="' + esc(S.code) + '"></label><button class="btn soft full" type="button" data-sgo="code">Buscar</button>';
+  if (S.step === 'wait' || S.step === 'send') h = '<p class="empty" style="font-size:16px;padding:60px 0">' + esc(S.msg) + '</p>';
+  if (S.step === 'pick') h = '<p class="q">¿Cuál es el tuyo? Fijate bien el tono y el tamaño</p>' + S.list.map((c, i) => '<button type="button" class="opt pic" data-sp="' + i + '"><img src="' + esc(c.img) + '" alt="">' + esc(c.name) + '</button>').join('') + '<button type="button" class="back" data-sgo="none">Ninguno es igual</button>';
+  if (S.step === 'none') h = '<p class="q">Mercado Libre no tiene este código cargado</p><label class="f"><span>Buscalo por el nombre, la marca y el tono</span><input class="in" id="sc-q" placeholder="Ej: elf halo glow light pink"></label><button class="btn grad full" type="button" data-sgo="name">Buscar</button>' +
+    '<p class="note" style="margin-top:14px">Si tampoco aparece, cargalo a mano con tus fotos.</p><button class="btn soft full" type="button" data-sgo="hand">Cargarlo a mano</button><button type="button" class="back" data-sgo="again">Probar con otra foto</button>';
+  if (S.step === 'maybe') { const m = scanTarget(x.maybe); h = '<p class="q">¿Es este, que ya tenés en la página?</p>' + thumb(imgSrc((m.v && m.v.img) || m.p.img), m.p.name + (m.v ? ' · ' + m.v.name : ''), 'En la página') + thumb(x.img, x.name, 'Lo que dice el código') +
+    '<button class="btn grad full" type="button" data-sgo="same">Sí, es el mismo</button><button class="btn soft full" type="button" data-sgo="other" style="margin-top:8px">No, es otro</button>'; }
+  if (S.step === 'own') h = '<p class="q">Ya lo tenés cargado</p>' + thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), 'Ahora hay ' + (+t.o.stock || 0)) +
+    '<div class="big"><p class="fl">¿Cuántos llegaron?</p>' + stepHTML() + '</div><button class="btn grad full" type="button" data-sgo="add">Sumar ' + S.n + ': quedan ' + ((+t.o.stock || 0) + S.n) + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>';
+  if (S.step === 'form') { const kin = !t && !S.alone && x.kin && byPid(x.kin.pid);
+    h = thumb(x.img, x.name, 'Las fotos y la descripción se ponen solas') + (kin ? '<p class="note">Es un tono nuevo de <b>' + esc(kin.name) + '</b>. En la página se agrega ahí adentro.</p>' : t ? '<p class="note">Ya está en la página, pero no en Mercado Libre.</p>' : '') +
+    '<div class="big"><p class="fl">¿Cuántos tenés?</p>' + stepHTML() + '</div>' +
+    '<label class="f" style="font-size:15px;margin-bottom:6px"><span>Precio en Mercado Libre ($)</span><input class="in" id="sc-price" type="number" inputmode="numeric" min="1" value="' + esc(S.price) + '" style="font-size:20px"></label><p class="sub" id="sc-page" style="margin:0 0 16px;font-size:14px">' + scanPagePrice() + '</p>' +
+    '<p class="fl">Tipo de publicación</p><div class="seg"><button type="button" data-stype="gold_special" class="' + (S.type === 'gold_special' ? 'on' : '') + '">Clásica<small>Menos comisión</small></button><button type="button" data-stype="gold_pro" class="' + (S.type === 'gold_pro' ? 'on' : '') + '">Premium<small>Más cuotas, más comisión</small></button></div>' +
+    '<details class="adv2" style="margin:0 0 14px"><summary>Más opciones</summary>' + (t || kin ? '' : '<label class="f"><span>Nombre en la página</span><input class="in" id="sc-name" maxlength="90" value="' + esc(S.name) + '"></label>') +
+      '<label class="f"><span>Tamaño del paquete (para el envío)</span><select class="in" id="sc-size">' + [['chico', 'Chico (labial, máscara, delineador)'], ['mediano', 'Mediano (base, sérum, perfume)'], ['grande', 'Grande (crema grande, set)']].map((o) => '<option value="' + o[0] + '"' + (S.size === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></details>' +
+    err + '<button class="btn grad full" type="button" data-sgo="publish" style="padding:16px;font-size:17px">' + (t ? 'Publicar en Mercado Libre' : 'Publicar en los dos') + '</button><button type="button" class="back" data-sgo="again">No es este producto</button>'; }
+  if (S.step === 'done') h = '<p class="q" style="font-size:21px">' + esc(S.done.title) + '</p>' + S.done.html + '<button class="btn grad full" type="button" data-sgo="again" style="margin-top:6px">Cargar otro</button><button class="btn soft full" type="button" data-sgo="end" style="margin-top:8px">Terminar</button>';
+  $('#scan-body').innerHTML = h; $('#scan').scrollTop = 0;
+}
+$('#scan-body').addEventListener('input', (e) => {
+  if (e.target.id === 'sc-price') { scan.price = e.target.value; $('#sc-page').innerHTML = scanPagePrice(); if (scan.err) { scan.err = ''; const w = $('#scan-body .wrong'); if (w) w.remove(); } }
+  if (e.target.id === 'sc-name') scan.name = e.target.value;
+  if (e.target.id === 'sc-size') scan.size = e.target.value;
+  if (e.target.id === 'sc-code') scan.code = e.target.value;
+});
+$('#scan-body').addEventListener('change', async (e) => {
+  const f = e.target.matches('[data-photo]') && e.target.files[0]; if (!f) return;
+  scan.step = 'wait'; scan.msg = 'Leyendo el código…'; renderScan();
+  let code = ''; try { code = await readCode(f); } catch (err) {}
+  if (scan.step !== 'wait') return;
+  if (!code) { scan.step = 'start'; scan.err = 'No pude leer el código en esa foto. Acercate más, sin sombras ni brillo, o escribí los números.'; return renderScan(); }
+  scan.code = code; lookUp({ code });
+});
+$('#scan-body').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const b = { 'sc-code': 'code', 'sc-q': 'name', 'sc-price': 'publish' }[e.target.id]; if (b) $('#scan-body [data-sgo=' + b + ']').click(); });
+$('#scan-body').addEventListener('click', async (e) => {
+  const sn = e.target.closest('[data-sn]'), sp = e.target.closest('[data-sp]'), ty = e.target.closest('[data-stype]'), go = e.target.closest('[data-sgo]');
+  if (sn) { scan.n = Math.max(1, scan.n + +sn.dataset.sn); $('#scan-body .stepper b').textContent = scan.n; const t = scanTarget(scan.target), b = $('#scan-body [data-sgo=add]'); if (b) b.textContent = 'Sumar ' + scan.n + ': quedan ' + ((+t.o.stock || 0) + scan.n); return; }
+  if (sp) return choose(scan.list[+sp.dataset.sp]);
+  if (ty) { scan.type = ty.dataset.stype; try { localStorage.setItem('oi-mltype', scan.type); } catch (err) {} document.querySelectorAll('#scan-body [data-stype]').forEach((b) => b.classList.toggle('on', b === ty)); return; }
+  if (!go) return;
+  const act = go.dataset.sgo;
+  if (act === 'again') return openScan();
+  if (act === 'end') return closeScan();
+  if (act === 'none') { scan.step = 'none'; return renderScan(); }
+  if (act === 'code') { const c = $('#sc-code').value.replace(/\D/g, ''); if (!okCode(c)) { scan.err = 'Algún número no coincide. Fijate que estén todos, también los chiquitos de las puntas.'; return renderScan(); } scan.code = c; return lookUp({ code: c }); }
+  if (act === 'name') { const q = $('#sc-q').value.trim(); if (q.length < 3) return toast('Escribí el nombre del producto', true); return lookUp({ q, code: scan.code }); }
+  if (act === 'hand') { const code = scan.code; closeScan(); goTab('products'); openEditor(null); if (code) editing.gtin = [code.replace(/^0+/, '')]; editStart = editNow(); return; }
+  if (act === 'same') { scan.target = scan.cand.maybe; return toTarget(); }
+  if (act === 'other') { scan.alone = true; scan.step = 'form'; return renderScan(); }
+  if (act === 'add') return addStock();
+  if (act === 'publish') return publishScan();
+});
+const markCode = (o) => { const c = scan.code.replace(/^0+/, ''); if (c && !(o.gtin || []).includes(c)) o.gtin = [...(o.gtin || []), c]; };
+async function addStock() {
+  const t = scanTarget(scan.target), n = scan.n;
+  scan.step = 'send'; scan.msg = 'Guardando…'; renderScan();
+  t.o.stock = (+t.o.stock || 0) + n; if (t.v) t.p.stock = stockOf(t.p); markCode(t.o); renderList(); updateSaveState();
+  if (!(await saveAll())) { scan.step = 'own'; t.o.stock -= n; if (t.v) t.p.stock = stockOf(t.p); renderList(); updateSaveState(); return renderScan(); }
+  scan.done = { title: 'Listo, quedan ' + t.o.stock, html: thumb(imgSrc((t.v && t.v.img) || t.p.img), t.p.name + (t.v ? ' · ' + t.v.name : ''), 'El stock cambia en la página y en Mercado Libre.') }; scan.step = 'done'; renderScan();
+}
+async function publishScan() {
+  const S = scan, t = scanTarget(S.target), price = Math.round(+S.price || 0);
+  if (price < 1) { S.err = 'Falta el precio.'; renderScan(); $('#sc-price').focus(); return; }
+  S.err = ''; S.step = 'send'; S.msg = 'Publicando… no cierres esta pantalla'; renderScan();
+  const fail = (m) => { S.step = 'form'; S.err = m; renderScan(); $('#scan').scrollTop = 1e6; };
+  const req = { catalog: S.cand.id, gtin: S.code, price, type: S.type, size: S.size };
+  if (t) { // only in the shop until now: save its stock first
+    t.o.stock = S.n; if (t.v) t.p.stock = stockOf(t.p); markCode(t.o); renderList(); updateSaveState();
+    if (isDirty() && !(await saveAll())) return fail('No se pudo guardar. Probá de nuevo.');
+    Object.assign(req, { pid: S.target.pid, tone: S.target.tone });
+  } else Object.assign(req, { qty: S.n, alone: S.alone, name: S.name && S.name !== S.cand.short ? S.name : '' });
+  let r; try { r = await statsApi('/ml/publish', { method: 'POST', body: JSON.stringify(req) }); }
+  catch (e) { return fail('Se cortó la conexión. Antes de probar de nuevo, fijate en Mercado Libre si ya quedó publicado.'); }
+  if (!r.ok) return fail(r.error || r.errors.join(' '));
+  await refreshProducts();
+  const pl = r.placed || {};
+  S.done = { title: 'Listo, ya está publicado', html: thumb(S.cand.img, (pl.name || S.cand.name) + (pl.tone ? ' · ' + pl.tone : ''), S.n + (S.n === 1 ? ' unidad' : ' unidades')) +
+    '<div class="know" style="background:var(--soft)"><ul><li><b>Mercado Libre:</b> ' + money.format(price) + (r.status === 'active' ? '' : '. Mercado Libre la está revisando, puede tardar en aparecer') + '. <a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:#6b3fc4;font-weight:600">Verla</a></li>' +
+    (r.linked ? '<li><b>Página:</b> ' + money.format(pl.price || 0) + '. Se ve en 1 o 2 minutos.</li>' : '<li><b>Página:</b> todavía no quedó. Se agrega sola en unos minutos.</li>') + '</ul></div>' };
+  S.step = 'done'; renderScan();
+}
 
 // ---------- Product editor ----------
 const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -1137,14 +1324,14 @@ function commitEditor() {
   const offer = Math.max(0, Math.round(+$('#e-offer').value || 0));
   if (offer && offer >= price) return toast('La oferta tiene que ser menor al precio', true);
   const hasVar = $('#e-hasvar').checked;
-  const variants = hasVar ? editing.variants.map((v) => Object.assign({ name: v.name.trim(), stock: +v.stock || 0, img: v.img || '' }, v.ml ? { ml: v.ml } : {}, v.mlIds ? { mlIds: v.mlIds } : {}, (v.desc || '').trim() ? { desc: v.desc.trim() } : {})).filter((v) => v.name) : [];
+  const variants = hasVar ? editing.variants.map((v) => Object.assign({ name: v.name.trim(), stock: +v.stock || 0, img: v.img || '' }, v.ml ? { ml: v.ml } : {}, v.mlIds ? { mlIds: v.mlIds } : {}, v.gtin ? { gtin: v.gtin } : {}, (v.desc || '').trim() ? { desc: v.desc.trim() } : {})).filter((v) => v.name) : [];
   if (hasVar && !variants.length) return toast('Escribí el nombre de al menos un tono', true);
   const p = {
     id: editing.id, name, brand: $('#e-brand').value.trim(), cat: catsOf(editing), type: $('#e-type').value.trim(),
     price, offer, stock: hasVar ? variants.reduce((a, v) => a + v.stock, 0) : +editing.stock || 0,
     img: editing.img || '', images: editing.images || [], desc: $('#e-desc').value.trim(), mp: $('#e-mp').value.trim(), ml: $('#e-ml').value.trim(), variants, ...(editing.mlPrice ? { mlPrice: editing.mlPrice } : {}),
     ...(!hasVar && $('#e-tone').value.trim() ? { tone: $('#e-tone').value.trim() } : {}), ...(soon ? { soon: true } : {}),
-    ...(editing.pop ? { pop: editing.pop } : {}), ...(editing.mlIds && $('#e-ml').value.trim() === (editing.ml || '') ? { mlIds: editing.mlIds } : {})
+    ...(editing.pop ? { pop: editing.pop } : {}), ...(editing.gtin ? { gtin: editing.gtin } : {}), ...(editing.mlIds && $('#e-ml').value.trim() === (editing.ml || '') ? { mlIds: editing.mlIds } : {})
   };
   const i = products.findIndex((x) => x.id === p.id);
   if (i < 0) products.unshift(p); else if (sorted(products[i]) !== sorted(p)) products[i] = p;
@@ -1190,7 +1377,7 @@ async function closeEditorAsk() {
   }
   closeEditor();
 }
-$('#sheet-bg').addEventListener('click', () => { closeGuide(); if (mlsPid) return closeMls(); if (editing) closeEditorAsk(); });
+$('#sheet-bg').addEventListener('click', () => { closeGuide(); if (scan.step) return closeScan(); if (mlsPid) return closeMls(); if (editing) closeEditorAsk(); });
 
 // ---------- Photo upload (resized in the phone before uploading) ----------
 async function uploadPhoto(file, name) {
@@ -1507,8 +1694,8 @@ function renderMls() {
 function mlsForm(p, t, i) {
   if (!(+t.o.stock > 0)) return '<p style="font-size:13px;margin:8px 0 0">No está en Mercado Libre. Cargale stock para poder publicarlo.</p>';
   const f = mlFound[i], web = +p.offer || +p.price || 0;
-  return '<div style="margin-top:12px"><p style="font-size:15px;line-height:1.45;margin:0 0 12px"><b>No está en Mercado Libre.</b> Para publicarlo:</p><label class="f"><span>1. Escribí el código de barras (los números debajo de las rayitas, en la caja)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || '') + '"></label>' +
-    '<button class="btn soft full" type="button" data-mlfind>Buscar en Mercado Libre</button>' +
+  return '<div style="margin-top:12px"><p style="font-size:15px;line-height:1.45;margin:0 0 12px"><b>No está en Mercado Libre.</b> Para publicarlo:</p><label class="f"><span>1. Escribí el código de barras (los números debajo de las rayitas, en la caja)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || (t.o.gtin || [])[0] || '') + '"></label>' +
+    '<div class="row"><label class="btn soft upl" style="text-align:center">Sacarle una foto<input type="file" accept="image/*" capture="environment" data-mlphoto></label><button class="btn soft" type="button" data-mlfind>Buscar</button></div>' +
     (f ? '<div style="margin:12px 0"><p style="font-size:13px;font-weight:600;margin:0 0 6px">' + (f.list.length ? '2. Tocá el que es igual al tuyo. Fijate bien el tono y el tamaño' : '2. Mercado Libre no lo tiene cargado: se publica con tus fotos') + '</p>' +
       f.list.map((x) => '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px">' + esc(x.name) + '</label>').join('') +
       '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value=""' + (f.list.length ? '' : ' checked') + '>' + (f.list.length ? 'Ninguno es igual: publicar con mis fotos' : 'Publicar con mis fotos') + '</label></div>' +
@@ -1518,6 +1705,13 @@ function mlsForm(p, t, i) {
       '<p data-out style="font-size:13px;color:var(--bad);margin:0 0 8px"></p>' +
       '<button class="btn full" type="button" data-mlpub style="background:#ffe600;color:#2d3277">Publicar en Mercado Libre</button>' : '') + '</div>';
 }
+$('#mls-body').addEventListener('change', async (e) => {
+  const inp = e.target.closest('[data-mlphoto]'); if (!inp || !inp.files[0]) return;
+  const box = inp.closest('[data-t]'); toast('Leyendo el código…');
+  const code = await readCode(inp.files[0]).catch(() => ''); inp.value = '';
+  if (!code) return toast('No pude leer el código. Acercate más, o escribí los números.', true);
+  box.querySelector('[data-f=gtin]').value = code; box.querySelector('[data-mlfind]').click();
+});
 $('#mls-body').addEventListener('click', async (e) => {
   const b = e.target.closest('button'), box = e.target.closest('[data-t]'); if (!b || !box) return;
   const p = byPid(mlsPid), i = +box.dataset.t, t = mlsTargets(p)[i], item = b.closest('[data-ml]'), val = (k) => { const x = box.querySelector('[data-f="' + k + '"]'); return x ? x.value.trim() : ''; };
