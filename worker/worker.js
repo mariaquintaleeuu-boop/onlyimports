@@ -99,6 +99,9 @@ async function stats(db, days) {
 const SELF = 'https://onlyimports-api.mariaquintaleeuu.workers.dev';
 const REPO = 'mariaquintaleeuu-boop/onlyimports';
 const ML = 'https://api.mercadolibre.com';
+// Several listings at once. Mercado Libre shut down /items?ids= in Dec 2026 (410); /items/bulk wants "body." before each field and answers status_code
+const bulkUrl = (ids, fields) => ML + '/items/bulk?ids=' + ids.join(',') + '&attributes=' + ['id', 'status_code', ...fields.split(',').map((f) => 'body.' + f)].join(',');
+const bulkItems = (arr) => (Array.isArray(arr) ? arr : (arr && arr.results) || []).filter((x) => x && x.body && (x.status_code || x.code || 200) === 200 && (x.body.id || x.id)).map((x) => ({ ...x.body, id: x.body.id || x.id }));
 const kvGet = async (db, k) => { const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? JSON.parse(r.v) : null; };
 const kvSet = (db, k, v) => db.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, JSON.stringify(v)).run();
 
@@ -211,10 +214,11 @@ async function mlSync(db) {
   }
   const items = [], list = [...ids];
   for (let i = 0; i < list.length; i += 20) {
-    const r = await fetch(ML + '/items?ids=' + list.slice(i, i + 20).join(',') + '&attributes=id,title,price,available_quantity,status,permalink,catalog_product_id,user_product_id', { headers: H });
+    const r = await fetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,status,permalink,catalog_product_id,user_product_id'), { headers: H });
     if (!r.ok) return mlFail(db, 'Error leyendo stock de Mercado Libre (' + r.status + ').', r.status === 401);
-    for (const x of await r.json()) if (x.code === 200 && x.body) items.push(x.body);
+    items.push(...bulkItems(await r.json()));
   }
+  if (list.length && !items.length) return mlFail(db, 'Mercado Libre contestó sin datos de stock. Se reintenta solo.', false);
 
   // 2) shop products
   const fr = await fetch('https://api.github.com/repos/' + REPO + '/contents/data/products.json?ref=main', { headers: ghHeaders(gh) });
@@ -394,8 +398,9 @@ async function mlRoutes(req, url, db, admin) {
       for (const id of Object.keys((await kvGet(db, 'ml_items')) || {})) ids.add(id);
       const list = [...ids], items = [];
       for (let i = 0; i < list.length; i += 20) {
-        const r = await fetch(ML + '/items?ids=' + list.slice(i, i + 20).join(',') + '&attributes=id,title,price,available_quantity,sold_quantity,status,permalink,catalog_listing,listing_type_id,health,catalog_product_id,user_product_id', { headers: H });
-        if (r.ok) for (const x of await r.json()) if (x.code === 200) items.push(x.body);
+        const r = await fetch(bulkUrl(list.slice(i, i + 20), 'id,title,price,available_quantity,sold_quantity,status,permalink,catalog_listing,listing_type_id,health,catalog_product_id,user_product_id'), { headers: H });
+        if (!r.ok) return json(req, { error: 'ML ' + r.status }, 502);
+        items.push(...bulkItems(await r.json()));
       }
       return json(req, { items });
     }
