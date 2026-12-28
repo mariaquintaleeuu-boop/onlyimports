@@ -222,7 +222,7 @@
   "type": "Contorno",
   "price": 28000,
   "offer": 0,
-  "stock": 0,
+  "stock": 1,
   "img": "https://http2.mlstatic.com/D_NQ_NP_2X_669976-MLU74446971685_022024-F.webp",
   "mp": "",
   "ml": "https://www.mercadolibre.com.ar/p/MLA27042482?pdp_filters=seller_id%3A2986264091",
@@ -969,7 +969,7 @@
   "type": "Polvos",
   "price": 40000,
   "offer": 0,
-  "stock": 0,
+  "stock": 1,
   "img": "img/p/0056bc04f463931e.jpg",
   "mp": "",
   "variants": [],
@@ -1101,7 +1101,7 @@
   "type": "Labiales y gloss",
   "price": 35000,
   "offer": 0,
-  "stock": 1,
+  "stock": 2,
   "img": "img/p/1b8eee13c5d2128c.jpg",
   "images": [
    "img/p/6b2052fdf9e9e684.jpg",
@@ -1124,7 +1124,7 @@
    },
    {
     "name": "Pink me energy",
-    "stock": 0,
+    "stock": 1,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/labial-elf-glow-reviver-slipstick/up/MLAU5730620444"
    }
@@ -1216,7 +1216,7 @@
   "type": "Cremas",
   "price": 14000,
   "offer": 0,
-  "stock": 1,
+  "stock": 2,
   "img": "img/p/cecc79598dbe1cf7.jpg",
   "mp": "",
   "variants": [],
