@@ -863,7 +863,13 @@ function start(STORE, PRODUCTS) {
     $('#pm-out').classList.toggle('hidden', !out);
     $('#pm').classList.remove('hidden');
     document.body.classList.add('pm-open');
-    $('#pm-gallery').scrollLeft = 0;
+    $('#pm-gallery').scrollLeft = 0; tonePhoto(p, p.variants[firstV]);
+  }
+  // The first photo is the one of the chosen tone, when it has its own
+  function tonePhoto(p, v) {
+    const g = $('#pm-gallery'), th = $('#pm-thumbs img'), src = imgUrl(v && v.img ? v : p);
+    if (!g.firstElementChild || g.firstElementChild.getAttribute('src') === src) return;
+    g.firstElementChild.src = src; if (th) th.src = src; g.scrollTo({ left: 0 });
   }
   function setMl(p, v) {
     const url = (v && v.ml) || p.ml || '';
@@ -881,7 +887,7 @@ function start(STORE, PRODUCTS) {
   $('#pm-var').addEventListener('change', () => {
     const p = byId[pmId], v = p.variants[pmVariant()];
     setMl(p, v); showTone(p, v);
-    if (v && v.img) { const g = $('#pm-gallery'); g.firstElementChild.src = imgUrl(v); g.scrollTo({ left: 0 }); }
+    tonePhoto(p, v);
   });
   $('#pm-add').addEventListener('click', () => { addToCart(pmId, pmVariant()); });
   $('#pm-buy').addEventListener('click', () => {
