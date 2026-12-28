@@ -55,11 +55,60 @@ textarea.in{resize:vertical;min-height:70px}
 .tab.on{background:var(--ink);color:#fff}
 
 /* Save bar */
-.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 30px -20px #a66bff}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff0f7;border-top:1px solid var(--line);box-shadow:0 -10px 30px -20px #a66bff}
 .savebar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
 .savebar p{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 .savebar p.dirty{color:#c2367a}
 .savebar .btn{min-width:130px}
+.savebar .undo{border:0;background:none;padding:4px 0;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline}
+.savebar small{display:block;font-weight:600;color:var(--ink);font-size:14px;line-height:1.35}
+
+/* Home: what do you want to do? */
+.status-card{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:16px;margin:16px 0}
+.status-card i{flex:none;width:14px;height:14px;border-radius:50%;background:#c9b8d6}
+.status-card.good i{background:var(--ok)}.status-card.wrong{background:#fff0f0}.status-card.wrong i{background:var(--bad)}
+.status-card b{display:block;font-size:16px;line-height:1.3}.status-card span{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.home h2{font-size:21px;margin:26px 0 10px}
+.todo{background:#fff;border-radius:18px;padding:16px;margin:0 0 10px;font-size:15px;line-height:1.45}
+.todo p{margin:0 0 12px}.todo .btn{width:100%}
+.count{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.count .line{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}
+.count img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:var(--soft)}
+.count .line b{font-size:15px;line-height:1.25;display:block}.count .line span{font-size:14px;color:var(--muted)}
+.count .act{display:flex;gap:12px;align-items:center;margin-top:10px}.count .act .btn{flex:1}
+.count .stepper button{width:42px;height:42px}.count .stepper b{font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{border:0;background:#fff;border-radius:18px;padding:16px;text-align:left;font-weight:700;font-size:16px;line-height:1.25;display:grid;gap:12px;align-content:space-between;min-height:118px}
+.tile svg{width:30px;height:30px;fill:none;stroke:var(--purple);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile:nth-child(3n+1) svg{stroke:var(--pink)}
+.know{background:#fff;border-radius:18px;padding:16px;margin:0 0 10px}
+.know h3{font-size:17px;margin:0 0 8px}.know ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}.know li{margin-bottom:6px}
+.know .last{list-style:none;padding:0;font-size:14px;line-height:1.4}.know .last li{margin:0;padding:10px 0;border-top:1px solid var(--line)}.know .last li:first-child{border-top:0;padding-top:0}.last span{color:var(--muted)}
+
+/* Guides, questions and explanations */
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;font-weight:600;font-size:16px;line-height:1.3;margin-bottom:10px}
+.steps{list-style:none;counter-reset:s;margin:0 0 14px;padding:0}
+.steps li{counter-increment:s;position:relative;padding:4px 0 16px 46px;font-size:16px;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#f4ecff;color:#6b3fc4;font-weight:700;display:grid;place-items:center}
+.note{background:#fff7e6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin:0 0 14px}
+.back{border:0;background:none;padding:12px 0;font-weight:600;color:var(--muted);font-size:15px}
+.faq details{border-top:1px solid var(--line);padding:4px 0}.faq summary{padding:12px 0;font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}.faq p{margin:0 0 14px;font-size:15px;line-height:1.5}
+.lead{font-size:15px;line-height:1.5;margin:16px 0 12px}
+.pick{position:sticky;top:104px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.4}
+.pick button{flex:none;border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
+.askbox{position:fixed;inset:0;z-index:50;background:#3a234780;display:grid;align-items:end;justify-items:center}
+@media(min-width:760px){.askbox{align-items:center}}
+.askbox>div{background:#fff;width:min(460px,100%);border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:760px){.askbox>div{border-radius:24px}}
+.askbox h2{font-size:21px;line-height:1.2;margin-bottom:8px}.askbox .t{font-size:15px;line-height:1.5;margin:0 0 16px}.askbox .t ul{margin:6px 0;padding-left:20px}
+.askbox .btn{display:block;width:100%;margin-top:8px;padding:14px;line-height:1.3}
+.askbox .btn small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.tab sup{background:var(--pink);color:#fff;border-radius:99px;padding:1px 6px;font-size:11px;margin-left:4px;vertical-align:1px}
+.pill.solo{background:#efe9f4;color:#5d4a69}
+.sub{font-size:13px;line-height:1.45;color:var(--muted);margin:-6px 0 14px}
+.more{font-size:18px;margin:22px 0 10px}
+details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summary{padding:14px 0;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
 
 /* Products */
 .tools{display:grid;gap:10px;margin:16px 0}
@@ -86,6 +135,7 @@ textarea.in{resize:vertical;min-height:70px}
 
 /* Editor sheet */
 .sheet-bg{position:fixed;inset:0;z-index:30;background:#3a234766}
+#mls,#guide{padding-bottom:30px}
 .sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:0 18px 110px}
 @media(min-width:760px){.sheet{left:50%;bottom:auto;top:4vh;width:680px;transform:translateX(-50%);border-radius:24px;max-height:92vh;padding-bottom:24px}}
 .sheet-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;z-index:1;border-bottom:1px solid var(--line);margin-bottom:14px}
@@ -113,8 +163,10 @@ textarea.in{resize:vertical;min-height:70px}
 .pill.soon{background:#f1e4ff;color:#6b3fc4}
 .vrow img,.vrow .noimg{width:44px;height:44px;border-radius:10px;object-fit:contain;background:var(--soft);border:2px dashed var(--line)}
 .vrow .in{padding:9px 10px;font-size:15px}
+.vmore{grid-column:1/-1;justify-self:start;border:0;background:none;padding:0 0 4px 52px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;margin-top:-4px}
 .vdel{border:0;background:none;color:var(--bad);font-size:20px;padding:4px}
-.sheet-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
+.sheet-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:10px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:1}
+#sheet{padding-bottom:0}
 #e-del.hidden+#e-ok{grid-column:1/-1}
 .switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-bottom:12px;cursor:pointer}
 .switch input{width:20px;height:20px;accent-color:var(--purple)}
@@ -176,7 +228,7 @@ textarea.in{resize:vertical;min-height:70px}
 .adv .warn{color:#a8610a}.adv .warn::before{background:#f0a020}
 .adv .ok{color:#1a9a55}.adv .ok::before{background:#1a9a55}
 #ml-card.kbad{box-shadow:inset 0 0 0 2px #f3b4b4}
-.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .3s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-220px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:20px;font-weight:600;font-size:15px;line-height:1.35;transition:transform .3s;width:max-content;max-width:min(440px,94vw);text-align:center}
 .toast.show{transform:translate(-50%,0)}
 .toast.bad{background:var(--bad)}
 .busy{position:fixed;inset:0;z-index:70;background:#ffffffb3;display:grid;place-items:center;font-weight:700}
@@ -216,9 +268,11 @@ textarea.in{resize:vertical;min-height:70px}
       <div><a href="../" target="_blank" rel="noopener">Ver página ↗</a> · <button class="logout" id="logout">Salir</button></div>
     </div>
     <div class="wrap tabs">
-      <button class="tab on" data-tab="products">Productos</button>
-      <button class="tab" data-tab="stats">Estadísticas</button>
+      <button class="tab on" data-tab="home">Inicio</button>
+      <button class="tab" data-tab="products">Productos</button>
       <button class="tab" data-tab="orders">Pedidos</button>
+      <button class="tab" data-tab="ml">Mercado Libre</button>
+      <button class="tab" data-tab="stats">Estadísticas</button>
       <button class="tab" data-tab="calc">Cálculo</button>
       <button class="tab" data-tab="coupons">Cupones</button>
       <button class="tab" data-tab="ideas">Sugerencias</button>
@@ -226,23 +280,54 @@ textarea.in{resize:vertical;min-height:70px}
     </div>
   </header>
 
+  <!-- Home -->
+  <main class="wrap home" id="tab-home">
+    <div class="status-card" id="home-status"><i></i><div><b>Revisando que todo esté en orden…</b><span>Tarda unos segundos.</span></div></div>
+    <div id="home-todo"></div>
+    <h2>¿Qué querés hacer?</h2>
+    <div class="tiles">
+      <button class="tile" data-guide="sold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8zM9 10V7a3 3 0 0 1 6 0v3"/></svg>Vendí algo</button>
+      <button class="tile" data-guide="stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Me llegó mercadería</button>
+      <button class="tile" data-guide="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8v8M8 12h8"/></svg>Cargar un producto nuevo</button>
+      <button class="tile" data-guide="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 7L3 12zM7.5 8.5h.01"/></svg>Cambiar un precio</button>
+      <button class="tile" data-guide="promo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19M7.5 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Hacer una oferta o un cupón</button>
+      <button class="tile" data-guide="remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9 9 0 0 1 21 12a13 13 0 0 1-2.4 3.2M6.6 6.6A13 13 0 0 0 3 12s3.5 6 9 6a8.7 8.7 0 0 0 4-.9M10 10a2.8 2.8 0 0 0 4 4"/></svg>Sacar algo de la venta</button>
+      <button class="tile" data-guide="texts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>Cambiar textos, envíos o contacto</button>
+      <button class="tile" data-guide="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5h.01"/></svg>Tengo una duda o algo no anda</button>
+    </div>
+    <h2>Cómo funciona</h2>
+    <div class="know"><h3>Esto pasa solo</h3><ul>
+      <li>Vendés en Mercado Libre y el stock baja en la página.</li>
+      <li>Cambiás el stock acá y cambia en Mercado Libre.</li>
+      <li>Publicás algo nuevo en Mercado Libre y aparece en la página, 20% más barato.</li>
+    </ul></div>
+    <div class="know"><h3>Esto lo hacés vos</h3><ul>
+      <li>Confirmar los pedidos que llegan por WhatsApp, cuando te pagan.</li>
+      <li>Bajar el stock cuando vendés en persona o por Instagram.</li>
+      <li>Cambiar los precios. El de la página y el de Mercado Libre son dos precios distintos.</li>
+    </ul></div>
+    <div id="home-last"></div>
+  </main>
+
   <!-- Products tab -->
-  <main class="wrap" id="tab-products">
+  <main class="wrap hidden" id="tab-products">
+    <div class="pick hidden" id="pick"><span id="pick-text"></span><button type="button" id="pick-x">Cancelar</button></div>
+    <p class="lead" id="prod-lead">Con <b>−</b> y <b>+</b> cambiás el stock. Tocá un producto para cambiar el precio, las fotos o los tonos.</p>
     <div class="tools">
       <input class="in" id="q" type="search" placeholder="Buscar producto, marca o tipo...">
       <div class="chips" id="cat-chips"></div>
       <div class="chips" id="stock-chips">
         <button class="chip on" data-s="all">Todos</button>
         <button class="chip" data-s="in">Con stock</button>
-        <button class="chip" data-s="low">Stock bajo (1)</button>
+        <button class="chip" data-s="low">Queda 1</button>
         <button class="chip" data-s="out">Sin stock</button>
+        <button class="chip" data-s="noml">No están en Mercado Libre</button>
       </div>
       <button class="btn grad" id="new-prod">＋ Nuevo producto</button>
     </div>
     <div id="list"></div>
   </main>
 
-  <div class="wrap hidden" id="ml-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4;color:var(--bad);font-size:14px"><b>⚠️ El stock no se está copiando de Mercado Libre.</b> <span id="ml-warn-msg"></span></div></div>
   <div class="wrap hidden" id="perm-warn"><div class="card" style="margin-top:12px;border:2px solid #f3b4b4">
     <h2 style="color:var(--bad)">⚠️ Tu clave no puede guardar cambios</h2>
     <p style="font-size:14px;line-height:1.5">La clave de GitHub con la que entraste solo tiene permiso para <b>leer</b>. Para arreglarlo (la clave sigue siendo la misma, no hay que cambiarla acá):</p>
@@ -255,6 +340,7 @@ textarea.in{resize:vertical;min-height:70px}
 
   <!-- Statistics tab -->
   <main class="wrap hidden" id="tab-stats">
+    <p class="lead">Cuánta gente entra a la página y qué mira. Es solo para mirar, no hay nada que tocar.</p>
     <div class="chips" id="period" style="margin:16px 0 4px">
       <button class="chip" data-days="1">Hoy</button>
       <button class="chip on" data-days="7">7 días</button>
@@ -266,19 +352,26 @@ textarea.in{resize:vertical;min-height:70px}
 
   <!-- Orders tab -->
   <main class="wrap hidden" id="tab-orders">
-    <div class="card" id="ml-card" style="margin-top:16px"><h2>Mercado Libre ⇄ web</h2><div id="ml-body"><p class="empty">Cargando…</p></div></div>
-    <p class="hint-top">Cuando alguien toca "Comprar ahora" (o "Enviar pedido") y manda el pedido por WhatsApp, aparece acá como <b>comprado sin confirmar</b>, con su número (#). Cuando te pague, tocá <b>Confirmar venta</b>; si no compró, tocá "No se concretó".</p>
+    <p class="lead">Cuando alguien arma un pedido en la página y te lo manda por WhatsApp, aparece acá con el mismo número (#). Todavía <b>no es una venta</b>: cuando te pague, tocá <b>Me pagó</b>.</p>
     <div class="chips" id="order-chips">
-      <button class="chip on" data-o="pendiente">Sin confirmar</button>
-      <button class="chip" data-o="vendido">Confirmadas</button>
-      <button class="chip" data-o="no">No se concretó</button>
+      <button class="chip on" data-o="pendiente">Para confirmar</button>
+      <button class="chip" data-o="vendido">Vendidos</button>
+      <button class="chip" data-o="no">No se vendieron</button>
       <button class="chip" data-o="all">Todos</button>
     </div>
     <div id="orders"><p class="empty">Cargando…</p></div>
   </main>
 
+  <!-- Mercado Libre tab -->
+  <main class="wrap hidden" id="tab-ml">
+    <p class="lead">La página y Mercado Libre se pasan el stock solas. Acá ves si la conexión anda bien. Para cambiar el precio, pausar o publicar <b>un producto</b>, tocá el botón de abajo y elegilo.</p>
+    <button class="btn full" type="button" id="ml-pick" style="background:#ffe600;color:#2d3277">Elegir un producto</button>
+    <div class="card" id="ml-card" style="margin-top:16px"><h2>Conexión</h2><div id="ml-body"><p class="empty">Cargando…</p></div></div>
+  </main>
+
   <!-- Calculation tab -->
   <main class="wrap hidden" id="tab-calc">
+    <p class="lead">Te ayuda a decidir qué volver a comprar: qué se vende más, qué miran mucho y qué quieren pero no terminan de comprar. Es solo para mirar.</p>
     <div class="chips" id="calc-period" style="margin:16px 0 4px">
       <button class="chip" data-days="7">7 días</button>
       <button class="chip on" data-days="30">30 días</button>
@@ -293,9 +386,10 @@ textarea.in{resize:vertical;min-height:70px}
 
   <!-- Coupons tab -->
   <main class="wrap hidden" id="tab-coupons">
+    <p class="lead">Un cupón es una palabra que la clienta escribe en el carrito para pagar menos. Sirve en la página, no en Mercado Libre.</p>
     <div class="card" style="margin-top:16px">
       <h2>Nuevo cupón</h2>
-      <p class="hint-top" style="margin-top:-4px">La clienta lo escribe en el carrito y el descuento se aplica solo (también aparece en el mensaje de WhatsApp). Por seguridad el código se guarda oculto: acá vas a ver solo la primera y la última letra, así que anotalo o usá la nota.</p>
+      <p class="hint-top" style="margin-top:-4px"><b>Anotá el código:</b> después de crearlo, acá se ve tapado (por ejemplo HO•••0) para que nadie lo copie. El descuento aparece solo en el mensaje de WhatsApp.</p>
       <label class="f"><span>Código (lo que escribe la clienta)</span><input class="in" id="c-code" placeholder="Ej: HOLA10" maxlength="30" autocomplete="off" style="text-transform:uppercase"></label>
       <div class="row2">
         <label class="f"><span>Tipo</span><select class="in" id="c-type"><option value="percent">% de descuento</option><option value="fixed">$ de descuento</option></select></label>
@@ -324,6 +418,7 @@ textarea.in{resize:vertical;min-height:70px}
 
   <!-- Design tab -->
   <main class="wrap hidden" id="tab-design">
+    <p class="lead">Los textos, colores, datos de contacto y precios de envío de la página. Cuando cambies algo, abajo aparece el botón <b>Guardar</b>.</p>
     <div class="card">
       <h2>Textos principales</h2>
       <label class="f"><span>Frase de la barra de arriba</span><input class="in" data-set="tagline"></label>
@@ -371,9 +466,9 @@ textarea.in{resize:vertical;min-height:70px}
     </div>
   </main>
 
-  <div class="savebar">
+  <div class="savebar hidden">
     <div class="wrap">
-      <p id="save-state">Sin cambios</p>
+      <div><p id="save-state">Sin cambios</p><button class="undo hidden" type="button" id="undo">Deshacer</button></div>
       <button class="btn grad" id="save" disabled>Guardar</button>
     </div>
   </div>
@@ -390,46 +485,50 @@ textarea.in{resize:vertical;min-height:70px}
       <p class="hint" style="font-size:12px;color:var(--muted);margin:6px 0 0">Se achica sola para que cargue rápido.</p>
     </div>
   </div>
-  <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Más fotos (se ven al abrir el producto)</div>
-  <div class="extra-photos" id="e-photos"></div>
   <label class="f"><span>Nombre</span><input class="in" id="e-name"></label>
   <div class="row">
-    <label class="f"><span>Marca</span><input class="in" id="e-brand" list="dl-brands"></label>
-    <label class="f"><span>Tipo de producto</span><input class="in" id="e-type" list="dl-types"></label>
+    <label class="f"><span>Precio en la página ($)</span><input class="in" id="e-price" type="number" min="0" inputmode="numeric"></label>
+    <label class="f"><span>Precio de oferta ($)</span><input class="in" id="e-offer" type="number" min="0" inputmode="numeric" placeholder="Sin oferta"></label>
   </div>
-  <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Categorías</div>
-  <div class="cat-pick" id="e-cats"></div>
-  <div class="row" style="margin-bottom:12px"><input class="in" id="e-newcat" placeholder="Nueva categoría..."><button class="btn soft" id="e-addcat" type="button">Agregar</button></div>
-  <div class="row">
-    <label class="f"><span>Precio ($)</span><input class="in" id="e-price" type="number" min="0" inputmode="numeric"></label>
-    <label class="f"><span>Precio de oferta ($, 0 = sin oferta)</span><input class="in" id="e-offer" type="number" min="0" inputmode="numeric"></label>
-  </div>
-
+  <p class="sub" id="e-pricehint"></p>
   <div class="box">
-    <label class="switch"><input type="checkbox" id="e-soon"> <b>Preventa</b> (próximo ingreso: todavía no llegó. Se muestra en la sección "Preventa" con el botón "Reservar por WhatsApp")</label>
-  </div>
-  <div class="box">
-    <label class="switch"><input type="checkbox" id="e-hasvar"> Tiene variantes (tonos, colores, diseños)</label>
+    <label class="switch"><input type="checkbox" id="e-hasvar"> Viene en varios tonos, colores o modelos</label>
     <div id="e-novar">
-      <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Stock</div>
-      <div class="stepper"><button type="button" data-st="-1">−</button><b id="e-stock">0</b><button type="button" data-st="1">+</button></div>
+      <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Stock: cuántos tenés</div>
+      <div class="stepper"><button type="button" data-st="-1" aria-label="Restar uno">−</button><b id="e-stock">0</b><button type="button" data-st="1" aria-label="Sumar uno">+</button></div>
     </div>
     <div id="e-var" class="hidden">
-      <p class="hint">Cada variante tiene su propio stock. La foto es opcional: si no tiene, se usa la del producto.</p>
+      <p class="hint">Cada tono tiene su propio stock. Con la cámara le ponés su foto (si no tiene, se usa la del producto).</p>
       <div id="e-vlist"></div>
-      <button class="btn soft full" type="button" id="e-addvar">＋ Agregar variante</button>
+      <button class="btn soft full" type="button" id="e-addvar">＋ Agregar un tono</button>
     </div>
   </div>
+  <div id="e-mlwrap"><button class="btn full" id="e-mlgo" type="button" style="background:#ffe600;color:#2d3277">Este producto en Mercado Libre</button>
+  <p class="sub" style="margin-top:8px">Para cambiar el precio de allá, pausarlo o publicarlo. Primero se guarda lo que cambiaste acá.</p></div>
 
-  <label class="f" id="e-tone-wrap"><span>Tono (si tiene uno solo · ej: "Negro", "12 Light Warm")</span><input class="in" id="e-tone" placeholder="Se muestra como Tono: …"></label>
+  <h3 class="more">Más datos</h3>
+  <div class="row">
+    <label class="f"><span>Marca</span><input class="in" id="e-brand" list="dl-brands"></label>
+    <label class="f"><span>Tipo de producto</span><input class="in" id="e-type" list="dl-types" placeholder="Ej: Labiales y gloss"></label>
+  </div>
+  <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Categorías (dónde aparece en la página)</div>
+  <div class="cat-pick" id="e-cats"></div>
+  <div class="row" style="margin-bottom:12px"><input class="in" id="e-newcat" placeholder="Otra categoría..."><button class="btn soft" id="e-addcat" type="button">Agregar</button></div>
+  <label class="f" id="e-tone-wrap"><span>Tono, si viene en uno solo (ej: Negro)</span><input class="in" id="e-tone"></label>
   <label class="f"><span>Descripción (opcional)</span><textarea class="in" id="e-desc" rows="4" placeholder="Para qué sirve, tamaño, cómo se usa..."></textarea></label>
-  <label class="f"><span>Link de Mercado Libre (opcional · muestra el botón amarillo)</span><input class="in" id="e-ml" type="url" placeholder="https://www.mercadolibre.com.ar/..."></label>
-  <label class="f"><span>Link de pago de Mercado Pago (opcional)</span><input class="in" id="e-mp" type="url" placeholder="https://mpago.la/..."></label>
+  <div class="f" style="font-size:13px;font-weight:600;margin-bottom:6px">Más fotos (se ven al abrir el producto)</div>
+  <div class="extra-photos" id="e-photos"></div>
+  <div class="box">
+    <label class="switch" style="margin:0"><input type="checkbox" id="e-soon"> <span><b>Preventa</b>: todavía no llegó. Se muestra con el botón "Reservar por WhatsApp".</span></label>
+  </div>
+  <details class="adv2"><summary>Opciones avanzadas (no hace falta tocarlas)</summary>
+    <label class="f"><span>Link de Mercado Libre (se pone solo)</span><input class="in" id="e-ml" type="url" placeholder="https://www.mercadolibre.com.ar/..."></label>
+    <label class="f"><span>Link de pago de Mercado Pago</span><input class="in" id="e-mp" type="url" placeholder="https://mpago.la/..."></label>
+  </details>
 
-  <button class="btn full" id="e-mlgo" type="button" style="background:#ffe600;color:#2d3277;margin-bottom:12px">Mercado Libre: precio, pausar o publicar</button>
   <div class="sheet-actions">
-    <button class="btn danger" id="e-del" type="button">Eliminar</button>
-    <button class="btn grad" id="e-ok" type="button">Listo</button>
+    <button class="btn danger" id="e-del" type="button">Sacar…</button>
+    <button class="btn grad" id="e-ok" type="button">Guardar</button>
   </div>
 </section>
 
@@ -437,6 +536,12 @@ textarea.in{resize:vertical;min-height:70px}
   <div class="sheet-head"><h2>Mercado Libre</h2><button class="x" id="mls-close" aria-label="Cerrar">×</button></div>
   <div id="mls-body"></div>
 </section>
+
+<section class="sheet hidden" id="guide" aria-modal="true" role="dialog">
+  <div class="sheet-head"><h2 id="guide-title"></h2><button class="x" id="guide-close" aria-label="Cerrar">×</button></div>
+  <div id="guide-body"></div>
+</section>
+<div class="askbox hidden" id="askbox" role="alertdialog" aria-modal="true"><div id="askbox-in"></div></div>
 
 <datalist id="dl-brands"></datalist>
 <datalist id="dl-types"></datalist>
@@ -518,11 +623,11 @@ async function login(t) {
   $('#app').classList.remove('hidden');
   fillDesign(); renderList(); updateSaveState();
   checkWrite();
-  statsApi('/ml/status').then((st) => { if (st.connected && (st.error || !st.synced || Date.now() - st.synced > 3600e3)) { $('#ml-warn-msg').textContent = st.error && st.error.reconnect ? 'Entrá a la pestaña Pedidos y tocá "Volver a conectar".' : (st.error ? st.error.msg + ' ' : '') + 'Si sigue así, pasale este aviso a Claude.'; $('#ml-warn').classList.remove('hidden'); } }).catch(() => {});
+  loadHome();
   if (/[?&]ml=/.test(location.search)) {
     const ok = /ml=ok/.test(location.search);
     history.replaceState(null, '', location.pathname);
-    document.querySelector('[data-tab=orders]').click();
+    goTab('ml');
     toast(ok ? 'Mercado Libre conectado ✓' : 'No se pudo conectar Mercado Libre. Probá de nuevo.', !ok);
   }
   return true;
@@ -533,8 +638,9 @@ $('#login-form').addEventListener('submit', async (e) => {
   await login($('#token').value);
   btn.disabled = false; btn.textContent = 'Entrar';
 });
-$('#logout').addEventListener('click', () => {
-  if (isDirty() && !confirm('Tenés cambios sin guardar. ¿Salir igual?')) return;
+$('#logout').addEventListener('click', async () => {
+  if (!(await askBox(isDirty() ? 'Tenés cambios sin guardar' : '¿Salir del panel?', (isDirty() ? 'Si salís ahora, se pierden. ' : '') + 'Para volver a entrar vas a necesitar la clave. Si solo querés cerrar, cerrá la pestaña: queda abierto para la próxima.', [['Salir', 1, 'danger'], ['Quedarme', 0, 'soft']]))) return;
+  saved = { products: JSON.stringify(products), settings: JSON.stringify(settings) };
   try { localStorage.removeItem('oi-admin-token'); } catch (e) {}
   location.reload();
 });
@@ -545,24 +651,62 @@ if (storedToken) login(storedToken);
 // ---------- Tabs ----------
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
-  ['products', 'stats', 'orders', 'calc', 'coupons', 'ideas', 'design'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', b.dataset.tab !== t));
+  if (b.dataset.tab !== 'products') endPick();
+  window.scrollTo(0, 0);
+  ['home', 'products', 'ml', 'stats', 'orders', 'calc', 'coupons', 'ideas', 'design'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', b.dataset.tab !== t));
   if (b.dataset.tab === 'design') renderCatOrder();
   if (b.dataset.tab === 'stats') loadStats();
-  if (b.dataset.tab === 'orders') { loadOrders(); loadMl(); }
+  if (b.dataset.tab === 'home') loadHome();
+  if (b.dataset.tab === 'orders') loadOrders();
+  if (b.dataset.tab === 'ml') loadMl();
   if (b.dataset.tab === 'ideas') loadIdeas();
   if (b.dataset.tab === 'calc') loadCalc();
   if (b.dataset.tab === 'coupons') renderCoupons();
 }));
+function goTab(t) { const b = document.querySelector('.tab[data-tab=' + t + ']'); b.click(); b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 
 // ---------- Save ----------
 const isDirty = () => JSON.stringify(products) !== saved.products || JSON.stringify(settings) !== saved.settings;
-function updateSaveState() {
-  const p = JSON.stringify(products) !== saved.products, s = JSON.stringify(settings) !== saved.settings;
-  const st = $('#save-state');
-  st.textContent = p && s ? 'Cambios sin guardar en productos y diseño' : p ? 'Cambios sin guardar en productos' : s ? 'Cambios sin guardar en diseño' : 'Todo guardado ✓';
-  st.classList.toggle('dirty', p || s);
-  $('#save').disabled = !(p || s);
+const short = (t) => t.length > 34 ? t.slice(0, 32).trim() + '…' : t;
+function changesList() {
+  const out = [], base = new Map(JSON.parse(saved.products).map((p) => [p.id, p])), now = new Set(products.map((p) => p.id));
+  for (const p of products) {
+    const b = base.get(p.id);
+    if (!b) { out.push('Nuevo: ' + short(p.name)); continue; }
+    if (JSON.stringify(b) === JSON.stringify(p)) continue;
+    const n = out.length, old = new Map((b.variants || []).map((v) => [v.name, v]));
+    if (!p.variants.length && (+p.stock || 0) !== (+b.stock || 0)) out.push(short(p.name) + ': ' + (+b.stock || 0) + ' → ' + (+p.stock || 0));
+    p.variants.forEach((v) => { const o = old.get(v.name); if (o && +o.stock !== +v.stock) out.push(short(p.name) + ' ' + v.name + ': ' + o.stock + ' → ' + v.stock); });
+    if (out.length === n) out.push(short(p.name));
+  }
+  for (const [id, b] of base) if (!now.has(id)) out.push('Se saca: ' + short(b.name));
+  if (JSON.stringify(settings) !== saved.settings) out.push('Textos y datos de la página');
+  return out;
 }
+function updateSaveState() {
+  const l = isDirty() ? changesList() : [], st = $('#save-state');
+  st.innerHTML = l.length ? 'Falta guardar:<small>' + l.slice(0, 2).map(esc).join('<br>') + (l.length > 2 ? '<br>y ' + (l.length - 2) + ' más' : '') + '</small>' : 'Todo guardado ✓';
+  st.classList.toggle('dirty', !!l.length); document.querySelector('.savebar').classList.toggle('hidden', !l.length);
+  $('#undo').classList.toggle('hidden', !l.length);
+  $('#save').disabled = !l.length;
+}
+$('#undo').addEventListener('click', async () => {
+  if (!(await askBox('¿Descartar los cambios?', 'Vuelve todo a como estaba la última vez que guardaste.', [['Sí, descartar', 1, 'danger'], ['No, seguir', 0, 'soft']]))) return;
+  products = JSON.parse(saved.products); settings = JSON.parse(saved.settings);
+  renderList(); fillDesign(); renderCoupons(); updateSaveState(); toast('Listo, quedó como antes');
+});
+
+// Questions with buttons that say what they do (instead of the browser's OK / Cancel)
+let askDone = null;
+function askBox(title, body, buttons) {
+  $('#askbox-in').innerHTML = '<h2>' + esc(title) + '</h2>' + (body ? '<div class="t">' + body + '</div>' : '') +
+    buttons.map((b, i) => '<button type="button" class="btn ' + (b[2] || 'soft') + '" data-ask="' + i + '">' + esc(b[0]) + (b[3] ? '<small>' + esc(b[3]) + '</small>' : '') + '</button>').join('');
+  $('#askbox').classList.remove('hidden');
+  return new Promise((ok) => { askDone = (i) => { $('#askbox').classList.add('hidden'); askDone = null; ok(i < 0 ? null : buttons[i][1]); }; });
+}
+$('#askbox').addEventListener('click', (e) => { const b = e.target.closest('[data-ask]'); if (askDone && (b || e.target.id === 'askbox')) askDone(b ? +b.dataset.ask : -1); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && askDone) askDone(-1); });
+
 // If the file changed in GitHub since we loaded it (another phone/PC, or an automatic update),
 // re-read it and apply only what changed here, then save again.
 function mergeProducts(remote) {
@@ -610,13 +754,13 @@ async function saveFile(kind) {
   }
   saved[kind] = JSON.stringify(kind === 'products' ? products : settings);
 }
-async function saveAll() {
+async function saveAll(force) {
   let ok = true;
   $('#busy').classList.remove('hidden');
   try {
-    if (JSON.stringify(products) !== saved.products) { await saveFile('products'); sendStock(); }
+    if (JSON.stringify(products) !== saved.products) { await saveFile('products'); sendStock(force); }
     if (JSON.stringify(settings) !== saved.settings) await saveFile('settings');
-    toast('Guardado ✓ La página se actualiza en 1-2 minutos');
+    toast('Guardado ✓ Se ve en 1 o 2 minutos');
   } catch (e) {
     ok = false;
     toast(e.status === 401 ? 'La clave venció o fue borrada. Salí y volvé a entrar con una clave nueva.'
@@ -627,22 +771,22 @@ async function saveAll() {
   updateSaveState();
   return ok;
 }
-$('#save').addEventListener('click', saveAll);
+$('#save').addEventListener('click', () => saveAll());
 
 // Runs the sync with Mercado Libre right away (it also runs by itself every 15 minutes)
-async function runSync(sha1) {
+async function runSync(sha1, force) {
   for (let i = 0; ; i++) {
-    const r = await statsApi('/ml/sync', { method: 'POST', body: JSON.stringify({ sha: sha1 || '' }) });
+    const r = await statsApi('/ml/sync', { method: 'POST', body: JSON.stringify({ sha: sha1 || '', force: force || [] }) });
     if (!r.busy || i >= 5) return r;
     await new Promise((ok) => setTimeout(ok, 6000)); // another sync is running: wait for it
   }
 }
-async function sendStock() {
+async function sendStock(force) {
   try {
-    const r = await runSync(sha['data/products.json']);
+    const r = await runSync(sha['data/products.json'], force);
     if (!r.ok) return;
-    const sent = (r.lines || []).filter((l) => /^De la web a Mercado Libre/.test(l)).length, bad = (r.lines || []).find((l) => /no aceptó|No la toqué/.test(l));
-    if (bad) toast(bad, true); else if (sent) toast('Mercado Libre también quedó actualizado ✓');
+    const sent = r.sent, bad = (r.lines || []).find((l) => /no aceptó|No la toqué/.test(l));
+    if (bad) toast(bad, true); else if (sent) toast('Listo: el stock también cambió en Mercado Libre ✓');
     if (r.applied) refreshProducts();
   } catch (e) {} // not connected or no internet: the timer sends it later
 }
@@ -679,7 +823,7 @@ function renderList() {
   const match = (p) => {
     const s = stockOf(p);
     return (!catFilter || catsOf(p).includes(catFilter)) &&
-      (stockFilter === 'all' || (stockFilter === 'in' && s > 0) || (stockFilter === 'out' && s <= 0) || (stockFilter === 'low' && s === 1)) &&
+      (stockFilter === 'all' || (stockFilter === 'in' && s > 0) || (stockFilter === 'out' && s <= 0) || (stockFilter === 'low' && s === 1) || (stockFilter === 'noml' && !inMl(p))) &&
       (!q || norm(p.name + ' ' + p.brand + ' ' + p.type).includes(q));
   };
   const groups = (catFilter ? [catFilter] : cats.concat(['Sin categoría']));
@@ -687,11 +831,12 @@ function renderList() {
   groups.forEach((g) => {
     const items = products.filter((p) => match(p) && (g === 'Sin categoría' ? !catsOf(p).length : catsOf(p)[0] === g || (catFilter && catsOf(p).includes(g))));
     if (!items.length) return;
-    html += '<section class="group"><h2>' + esc(g) + '<small>' + items.length + ' productos · ' + items.reduce((a, p) => a + stockOf(p), 0) + ' u.</small></h2>' +
+    html += '<section class="group"><h2>' + esc(g) + '<small>' + items.length + (items.length === 1 ? ' producto · ' : ' productos · ') + items.reduce((a, p) => a + stockOf(p), 0) + ' u.</small></h2>' +
       items.map(rowHTML).join('') + '</section>';
   });
   $('#list').innerHTML = html || '<p class="empty">No hay productos con ese filtro.</p>';
 }
+const inMl = (p) => !!(p.ml || (p.mlIds || []).length || p.variants.some((v) => v.ml || (v.mlIds || []).length));
 function rowHTML(p) {
   const s = stockOf(p), hasVar = p.variants && p.variants.length;
   const price = +p.offer > 0 && +p.offer < +p.price ? '<s>' + money.format(p.price) + '</s> <b>' + money.format(p.offer) + '</b>' : '<b>' + money.format(p.price || 0) + '</b>';
@@ -699,9 +844,9 @@ function rowHTML(p) {
     '<img src="' + esc(imgSrc(p.img)) + '" alt="" loading="lazy">' +
     '<div class="info" data-edit="' + esc(p.id) + '"><div class="name">' + esc(p.name || 'Sin nombre') + '</div>' +
     '<div class="meta">' + esc(p.brand || '') + (p.brand ? ' · ' : '') + price + ' ' +
-    (s <= 0 && p.soon ? '<span class="pill soon">Preventa</span>' : s <= 0 ? '<span class="pill out">Sin stock</span>' : s === 1 ? '<span class="pill low">Último</span>' : '') + '</div></div>' +
+    (s <= 0 && p.soon ? '<span class="pill soon">Preventa</span>' : s <= 0 ? '<span class="pill out">Sin stock</span>' : s === 1 ? '<span class="pill low">Queda 1</span>' : '') + (inMl(p) ? '' : ' <span class="pill solo">Solo en la página</span>') + '</div></div>' +
     (hasVar
-      ? '<button class="var-btn" data-edit="' + esc(p.id) + '">' + p.variants.length + ' variantes<br>' + s + ' u.</button>'
+      ? '<button class="var-btn" data-edit="' + esc(p.id) + '">' + 'Ver ' + p.variants.length + (p.variants.length === 1 ? ' tono' : ' tonos') + '<br>' + s + ' en total</button>'
       : '<div class="stepper"><button data-q="-1" aria-label="Restar stock">−</button><b>' + s + '</b><button data-q="1" aria-label="Sumar stock">+</button></div>') +
     '</article>';
 }
@@ -718,30 +863,188 @@ $('#list').addEventListener('click', (e) => {
   if (step) {
     const p = products.find((x) => x.id === step.closest('.prod').dataset.id);
     p.stock = Math.max(0, (+p.stock || 0) + +step.dataset.q);
-    step.parentNode.querySelector('b').textContent = p.stock;
+    step.closest('.prod').outerHTML = rowHTML(p);
     updateSaveState();
     return;
   }
   const ed = e.target.closest('[data-edit]');
-  if (ed) openEditor(ed.dataset.edit);
+  if (!ed) return;
+  const id = ed.dataset.edit, m = pickMode; if (m !== 'stock') endPick();
+  if (m === 'ml') return openMls(id);
+  if (m === 'remove') return removeProduct(id);
+  openEditor(id);
+  if (m === 'price' || m === 'offer') setTimeout(() => { const f = $(m === 'price' ? '#e-price' : '#e-offer'); f.focus(); f.select(); }, 60);
+});
+
+// "Now touch the product": comes from a guide and explains what to do in the list
+let pickMode = '';
+const PICK = {
+  stock: 'Buscá el producto. Tocá <b>−</b> o <b>+</b> una vez por cada unidad y después <b>Guardar</b>. Si viene en tonos, tocalo y cambiá el tono.',
+  edit: 'Buscá el producto y tocalo.', price: 'Tocá el producto al que le querés cambiar el precio de la página.', offer: 'Tocá el producto que querés poner en oferta.',
+  ml: 'Tocá el producto que querés ver en Mercado Libre.', remove: 'Tocá el producto que querés sacar.',
+};
+function pick(mode) {
+  closeGuide(); goTab('products'); pickMode = mode;
+  query = ''; $('#q').value = ''; catFilter = ''; stockFilter = 'all'; document.querySelectorAll('#stock-chips .chip').forEach((x) => x.classList.toggle('on', x.dataset.s === 'all')); renderList();
+  $('#pick-text').innerHTML = PICK[mode]; $('#pick').classList.remove('hidden'); $('#prod-lead').classList.add('hidden');
+}
+function endPick() { pickMode = ''; $('#pick').classList.add('hidden'); $('#prod-lead').classList.remove('hidden'); }
+$('#pick-x').addEventListener('click', endPick);
+$('#ml-pick').addEventListener('click', () => pick('ml'));
+
+// ---------- Home ----------
+const home = { st: undefined, orders: null, ideas: null, diff: null, fails: false };
+let homeSync = 0;
+async function loadHome() {
+  renderHome();
+  try {
+    if (Date.now() - homeSync > 3 * 60e3) { homeSync = Date.now(); const r = await runSync(''); if (r.applied) await refreshProducts(); }
+  } catch (e) {}
+  const no = () => null;
+  const [st, os, ideas, items] = await Promise.all([statsApi('/ml/status').catch(no), statsApi('/orders').catch(no), statsApi('/suggestions').catch(no), statsApi('/ml/metrics?part=items').catch(no)]);
+  home.st = st; home.orders = os; home.ideas = ideas;
+  if (items && items.items) { mlItems = items.items; findDiffs(); }
+  renderHome(); badges();
+}
+// Products whose stock is not the same in both places (only those that really are on sale, or sold out, in Mercado Libre)
+function findDiffs() {
+  home.diff = [];
+  products.forEach((p) => { if (p.soon) return; mlsTargets(p).forEach((t) => {
+    const l = listingsOf(t.o), live = l.filter((x) => x.status === 'active'), web = +t.o.stock || 0;
+    if (!l.length || (!live.length && !l.every((x) => x.status === 'paused' && !(+x.available_quantity)))) return;
+    const ml = live.length ? Math.max(...live.map((x) => +x.available_quantity || 0)) : 0;
+    if (ml !== web) home.diff.push({ pid: p.id, tone: t.tone, web, ml, n: web });
+  }); });
+}
+function badges() {
+  const n = (home.orders || []).filter((o) => o.status === 'pendiente').length, i = (home.ideas || []).filter((x) => x.status === 'nueva').length;
+  document.querySelector('.tab[data-tab=orders]').innerHTML = 'Pedidos' + (n ? '<sup>' + n + '</sup>' : '');
+  document.querySelector('.tab[data-tab=ideas]').innerHTML = 'Sugerencias' + (i ? '<sup>' + i + '</sup>' : '');
+}
+function renderHome() {
+  const st = home.st, box = $('#home-status'), set = (cls, t, d) => { box.className = 'status-card ' + cls; box.innerHTML = '<i></i><div><b>' + t + '</b><span>' + d + '</span></div>'; };
+  let todo = '', good = false;
+  const card = (t, go, l) => '<div class="todo"><p>' + t + '</p>' + (l ? '<button class="btn soft" type="button" data-go="' + go + '">' + l + '</button>' : '') + '</div>';
+  if (st === null) set('wrong', 'No pude conectarme', 'Fijate si tenés internet y volvé a abrir el panel.');
+  else if (st) {
+    const stale = !st.synced || Date.now() - st.synced > 3600e3;
+    if (!st.connected) set('wrong', 'Mercado Libre no está conectado', 'El stock no se copia. Entrá a la pestaña Mercado Libre para conectarlo.');
+    else if (st.error && st.error.reconnect) { set('wrong', 'Se cortó la conexión con Mercado Libre', 'El stock no se está copiando.'); todo += '<div class="todo"><p>Para arreglarlo, tocá el botón, entrá con la cuenta de la tienda y tocá <b>Autorizar</b>.</p><button class="btn grad" type="button" data-go="reconnect">Volver a conectar</button></div>'; }
+    else if (st.error || stale) set('wrong', 'El stock no se está copiando', (st.error ? esc(st.error.msg) + ' ' : '') + 'Se reintenta solo. Si mañana sigue igual, sacale una captura y pedí ayuda.');
+    else { good = true; set('good', 'Todo conectado', 'La página y Mercado Libre se copian el stock solas. Última revisión: ' + ago(st.synced) + '.'); }
+    const d = st.keyExp && (Date.parse(String(st.keyExp).slice(0, 10) + 'T12:00:00Z') - Date.now()) / 86400e3;
+    if (d && d < 21) todo += card('<b>La clave del panel vence en ' + Math.max(0, Math.round(d)) + ' días.</b> Si vence, no vas a poder guardar y el stock deja de copiarse. Pedile a quien te ayuda con la página que la renueve antes.');
+  }
+  const pend = (home.orders || []).filter((o) => o.status === 'pendiente').length;
+  if (pend) todo += card('<b>' + (pend === 1 ? 'Hay 1 pedido para confirmar.' : 'Hay ' + pend + ' pedidos para confirmar.') + '</b> Fijate si ya te pagaron.', 'orders', pend === 1 ? 'Ver el pedido' : 'Ver los pedidos');
+  if (good && (home.diff || []).length) todo += '<div class="todo"><b>Contá ' + (home.diff.length === 1 ? 'este producto' : 'estos productos') + '</b><br>La página y Mercado Libre dicen números distintos. Poné cuántos tenés de verdad y queda igual en los dos.' + home.diff.slice(0, 5).map((x, i) => {
+    const p = byPid(x.pid); if (!p) return '';
+    return '<div class="count" data-d="' + i + '"><div class="line"><img src="' + esc(imgSrc(p.img)) + '" alt=""><div><b>' + esc(p.name + (x.tone ? ' · ' + x.tone : '')) + '</b><span>Página: ' + x.web + ' · Mercado Libre: ' + x.ml + '</span></div></div>' +
+      '<div class="act"><div class="stepper"><button type="button" data-dn="-1" aria-label="Restar uno">−</button><b>' + x.n + '</b><button type="button" data-dn="1" aria-label="Sumar uno">+</button></div><button class="btn grad" type="button" data-dok>Tengo ' + x.n + '</button></div></div>';
+  }).join('') + (home.diff.length > 5 ? '<p style="margin:12px 0 0">Después de estos aparecen ' + (home.diff.length - 5) + ' más.</p>' : '') + '</div>';
+  $('#home-todo').innerHTML = todo ? '<h2>Para hacer</h2>' + todo : '';
+  const log = ((st && st.log) || []).filter((l) => !/^Cambio en MLA|que no está en la (web|página)|^Precio: Brocha/.test(l.text)).slice(0, 5);
+  $('#home-last').innerHTML = log.length ? '<h2>Lo último que pasó</h2><div class="know"><ul class="last">' + log.map((l) => '<li>' + esc(l.text) + ' <span>' + ago(l.ts) + '</span></li>').join('') + '</ul></div>' : '';
+}
+$('#home-todo').addEventListener('click', async (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) return go.dataset.go === 'reconnect' ? reconnectMl() : goTab(go.dataset.go);
+  const row = e.target.closest('[data-d]'); if (!row) return;
+  const x = home.diff[+row.dataset.d], dn = e.target.closest('[data-dn]'), ok = e.target.closest('[data-dok]');
+  if (dn) { x.n = Math.max(0, x.n + +dn.dataset.dn); row.querySelector('.stepper b').textContent = x.n; row.querySelector('[data-dok]').textContent = 'Tengo ' + x.n; }
+  if (!ok) return;
+  row.querySelectorAll('button').forEach((b) => { b.disabled = true; }); ok.textContent = 'Guardando…';
+  const p = byPid(x.pid), o = x.tone ? p.variants.find((v) => v.name === x.tone) : p, k = [x.pid + (x.tone ? '|' + x.tone : '')];
+  o.stock = x.n; if (p.variants.length) p.stock = stockOf(p);
+  renderList(); updateSaveState();
+  try {
+    if (isDirty()) await saveFile('products');
+    updateSaveState();
+    const r = await runSync(sha['data/products.json'], k), bad = (r.lines || []).find((l) => /no aceptó|No la toqué/.test(l));
+    if (!r.ok) throw new Error(r.msg);
+    if (r.applied) await refreshProducts();
+    home.diff = home.diff.filter((y) => y !== x); renderHome();
+    toast(bad || 'Listo: ' + x.n + ' en la página y en Mercado Libre ✓', !!bad);
+  } catch (err) { toast('No se pudo guardar. Probá de nuevo.', true); renderHome(); }
+});
+async function reconnectMl() { try { const r = await statsApi('/ml/start'); location.href = r.url; } catch (err) { toast('No se pudo iniciar la conexión.', true); } }
+
+// ---------- Guides: how do I…? ----------
+const GUIDES = {
+  sold: { title: 'Vendí algo', ask: '¿Por dónde lo vendiste?', opts: [
+    { l: 'Por WhatsApp, con un pedido de la página', steps: ['Entrá a <b>Pedidos</b> y buscá el número (#) que te llegó en el mensaje.', 'Cuando te pague, tocá <b>Me pagó</b>.', 'Elegí <b>Sí, y bajar el stock</b>. Baja en la página y en Mercado Libre a la vez.'], note: 'Si al final no compró, tocá <b>No se vendió</b>. El stock queda igual.', go: ['Ir a Pedidos', () => { closeGuide(); goTab('orders'); }] },
+    { l: 'Por Mercado Libre', steps: ['Acá no tenés que hacer nada. Despachá el paquete como siempre.', 'El stock de la página baja solo en 15 minutos o menos.'], go: ['Entendido', () => closeGuide()] },
+    { l: 'En persona, por Instagram o de otra forma', steps: ['Buscá el producto.', 'Tocá <b>−</b> una vez por cada unidad que vendiste. Si viene en varios tonos, tocá el producto y bajá el tono que vendiste.', 'Tocá <b>Guardar</b>. Baja también en Mercado Libre.'], go: ['Buscar el producto', () => pick('stock')] }] },
+  stock: { title: 'Me llegó mercadería', ask: '¿Ese producto ya está en la página?', opts: [
+    { l: 'Sí, ya lo vendía', steps: ['Buscá el producto, aunque diga "Sin stock".', 'Tocá <b>+</b> una vez por cada unidad que llegó. Si viene en varios tonos, tocá el producto y sumá en el tono que llegó.', 'Tocá <b>Guardar</b>. Si en Mercado Libre estaba pausado por falta de stock, vuelve a la venta solo.'], go: ['Buscar el producto', () => pick('stock')] },
+    { l: 'Ya lo vendía, pero este tono es nuevo', steps: ['Buscá el producto y tocalo.', 'Tocá <b>Agregar un tono</b>, escribí el nombre y cuántos llegaron. Con la cámara le ponés su foto.', 'Tocá <b>Guardar</b>.'], go: ['Buscar el producto', () => pick('edit')] },
+    { l: 'No, es un producto nuevo', to: 'new' }] },
+  new: { title: 'Cargar un producto nuevo', ask: '¿Cómo preferís hacerlo?', opts: [
+    { l: 'Cargarlo acá', steps: ['Poné la foto, el nombre, el precio y cuántos tenés.', 'Más abajo, completá la marca y elegí la categoría.', 'Tocá <b>Guardar</b>. Ya queda en la página.', 'Te pregunta si lo querés publicar también en Mercado Libre. Tené a mano la caja, por el código de barras.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] },
+    { l: 'Publicarlo primero en Mercado Libre', steps: ['Publicalo en Mercado Libre como siempre.', 'En 15 minutos o menos aparece solo en la página, con las mismas fotos y 20% más barato.', 'Si querés, después le cambiás el nombre o el precio de la página.'], note: 'Hacelo de una sola forma. Si lo cargás en los dos lados, puede quedar repetido.', go: ['Entendido', () => closeGuide()] },
+    { l: 'Todavía no llegó, pero lo quiero anunciar', steps: ['Cargalo como un producto nuevo, con el stock en 0.', 'Más abajo, marcá <b>Preventa</b> y tocá <b>Guardar</b>.', 'En la página sale con el botón "Reservar por WhatsApp".', 'Cuando llegue, sacale la marca de Preventa y ponele el stock.'], go: ['Empezar', () => { closeGuide(); goTab('products'); openEditor(null); }] }] },
+  price: { title: 'Cambiar un precio', ask: '¿Cuál de los dos precios?', opts: [
+    { l: 'El de la página', steps: ['Buscá el producto y tocalo.', 'Cambiá <b>Precio en la página</b>.', 'Tocá <b>Guardar</b>.'], note: 'El precio de Mercado Libre queda igual.', go: ['Buscar el producto', () => pick('price')] },
+    { l: 'El de Mercado Libre', steps: ['Buscá el producto y tocalo.', 'Escribí el precio nuevo y tocá <b>Cambiar precio</b>. Cambia en el momento.'], note: 'Algunos productos dicen "Sigue a Mercado Libre". En esos, el precio de la página se acomoda solo: queda 20% más barato.', go: ['Buscar el producto', () => pick('ml')] },
+    { l: 'Los dos', steps: ['Buscá el producto, tocalo y cambiá <b>Precio en la página</b>.', 'Tocá el botón amarillo <b>Este producto en Mercado Libre</b>. Guarda lo anterior y te lleva al otro precio.', 'Escribí el precio de allá y tocá <b>Cambiar precio</b>.'], go: ['Buscar el producto', () => pick('price')] }] },
+  promo: { title: 'Hacer una oferta o un cupón', ask: '¿Qué querés hacer?', opts: [
+    { l: 'Bajar el precio de un producto', steps: ['Buscá el producto y tocalo.', 'En <b>Precio de oferta</b> poné el precio rebajado. El precio normal dejalo como está: en la página se ve tachado.', 'Tocá <b>Guardar</b>.'], note: 'Para terminar la oferta, borrá el precio de oferta y guardá.', go: ['Buscar el producto', () => pick('offer')] },
+    { l: 'Dar un código de descuento', steps: ['Inventá una palabra corta, por ejemplo HOLA10.', 'Elegí cuánto descuenta y, si querés, hasta qué día sirve.', 'Tocá <b>Crear cupón</b> y anotá el código. Tus clientas lo escriben en el carrito.'], go: ['Ir a Cupones', () => { closeGuide(); goTab('coupons'); }] }] },
+  remove: { title: 'Sacar algo de la venta', steps: ['Buscá el producto y tocalo.', 'Elegí si lo sacás <b>por un tiempo</b> o <b>para siempre</b>.'], note: 'Se saca de la página y de Mercado Libre a la vez.', go: ['Buscar el producto', () => pick('remove')] },
+  help: { title: 'Dudas frecuentes', faq: [
+    ['Guardé y en la página no se ve', 'Tarda 1 o 2 minutos. Esperá y volvé a cargar la página.'],
+    ['Toqué algo sin querer', 'Si abajo dice "Falta guardar", tocá <b>Deshacer</b>. Si ya guardaste, volvé a poner el número o el precio que estaba y guardá de nuevo.'],
+    ['Apareció un producto que yo no cargué', 'Lo publicaste en Mercado Libre y la página lo agregó sola, 20% más barato. Podés tocarlo para cambiarle el nombre, la foto o el precio.'],
+    ['Un producto dice "Sin stock" y yo tengo', 'Buscalo en Productos, tocá <b>+</b> hasta el número correcto y tocá <b>Guardar</b>.'],
+    ['¿Por qué el precio es distinto en Mercado Libre?', 'Es a propósito. Son dos precios separados, y el de la página es el más barato.'],
+    ['Cambié el precio en la página y en Mercado Libre no cambió', 'Son dos precios separados. El de allá se cambia con el botón amarillo del producto.'],
+    ['Me sale un cartel rojo de Mercado Libre', 'En Inicio, tocá <b>Volver a conectar</b>, entrá con la cuenta de la tienda y tocá <b>Autorizar</b>.'],
+    ['Mercado Libre no me deja publicar', 'Casi siempre es el código de barras. Fijate que estén todos los números y que sea de la misma caja.'],
+    ['¿Puedo usar el panel en el celular y en la compu?', 'Sí, en los dos a la vez. Los cambios se juntan.'],
+    ['¿Puedo romper algo?', 'Es difícil. De la página queda una copia cada vez que guardás: si algo sale mal, pedí ayuda y se recupera.'],
+  ] },
+};
+function closeGuide() { $('#guide').classList.add('hidden'); if (!editing && !mlsPid) $('#sheet-bg').classList.add('hidden'); }
+$('#guide-close').addEventListener('click', closeGuide);
+let guideKey = '', guideAct = null;
+function openGuide(key, opt) {
+  if (key === 'texts') return goTab('design');
+  const g = GUIDES[key], o = opt == null ? g : g.opts[opt];
+  if (o.to) return openGuide(o.to);
+  guideKey = key; guideAct = o.go ? o.go[1] : null;
+  $('#guide-title').textContent = g.title;
+  $('#guide-body').innerHTML = o.faq ? '<div class="faq">' + o.faq.map((q) => '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>').join('') + '</div>'
+    : opt == null && g.opts ? '<p style="font-size:17px;font-weight:600;margin:0 0 14px">' + g.ask + '</p>' + g.opts.map((x, i) => '<button type="button" class="opt" data-opt="' + i + '">' + x.l + '</button>').join('')
+    : (opt == null ? '' : '<p style="font-size:17px;font-weight:600;margin:0 0 16px">' + o.l + '</p>') + '<ol class="steps">' + o.steps.map((x) => '<li>' + x + '</li>').join('') + '</ol>' + (o.note ? '<p class="note">' + o.note + '</p>' : '') +
+      '<button type="button" class="btn grad full" data-guidego>' + o.go[0] + '</button>' + (opt == null ? '' : '<button type="button" class="back" data-guideback>Volver</button>');
+  $('#guide').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden'); $('#guide').scrollTop = 0;
+}
+$('.tiles').addEventListener('click', (e) => { const b = e.target.closest('[data-guide]'); if (b) openGuide(b.dataset.guide); });
+$('#guide-body').addEventListener('click', (e) => {
+  const o = e.target.closest('[data-opt]');
+  if (o) openGuide(guideKey, +o.dataset.opt);
+  else if (e.target.closest('[data-guideback]')) openGuide(guideKey);
+  else if (e.target.closest('[data-guidego]') && guideAct) guideAct();
 });
 
 // ---------- Product editor ----------
 const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const follows = (p) => !!p.mlPrice && p.price === Math.round(p.mlPrice * 0.8 / 10) * 10;
 function openEditor(id) {
   const src = id ? products.find((p) => p.id === id) : null;
   editing = src ? JSON.parse(JSON.stringify(src)) : { id: newId(), name: '', brand: '', cat: catFilter ? [catFilter] : [], type: '', price: 0, offer: 0, stock: 1, img: '', mp: '', variants: [] };
   editing.isNew = !src;
   $('#sheet-title').textContent = src ? 'Editar producto' : 'Nuevo producto';
-  $('#e-del').classList.toggle('hidden', !src);
+  $('#e-del').classList.toggle('hidden', !src); $('#e-mlwrap').classList.toggle('hidden', !src);
+  $('#e-pricehint').textContent = !src ? 'Es el precio de la página. El de Mercado Libre se pone aparte.' : follows(src) ? 'Sigue a Mercado Libre: siempre queda 20% más barato. Si lo cambiás acá, deja de seguirlo.' : 'Es el precio de la página. No cambia el de Mercado Libre.';
   $('#e-name').value = editing.name; $('#e-brand').value = editing.brand || ''; $('#e-type').value = editing.type || '';
-  $('#e-price').value = editing.price || ''; $('#e-offer').value = editing.offer || 0; $('#e-mp').value = editing.mp || ''; $('#e-ml').value = editing.ml || '';
+  $('#e-price').value = editing.price || ''; $('#e-offer').value = editing.offer || ''; $('#e-mp').value = editing.mp || ''; $('#e-ml').value = editing.ml || '';
   editing.images = editing.images || []; $('#e-desc').value = editing.desc || '';
   $('#e-tone').value = editing.tone || ''; $('#e-soon').checked = !!editing.soon;
   $('#e-hasvar').checked = editing.variants.length > 0;
   renderEditor();
   $('#sheet').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden');
-  $('#sheet').scrollTop = 0;
+  $('#sheet').scrollTop = 0; editStart = editNow();
 }
 function closeEditor() { $('#sheet').classList.add('hidden'); $('#sheet-bg').classList.add('hidden'); editing = null; }
 function renderEditor() {
@@ -756,11 +1059,11 @@ function renderEditor() {
   $('#e-stock').textContent = +editing.stock || 0;
   $('#e-vlist').innerHTML = editing.variants.map((v, i) =>
     '<div class="vrow" data-v="' + i + '">' +
-      '<label class="upl" title="Foto de la variante">' + (v.img ? '<img src="' + esc(imgSrc(v.img)) + '" alt="">' : '<span class="noimg" style="display:grid;place-items:center;font-size:18px">📷</span>') + '<input type="file" accept="image/*" data-vimg="' + i + '"></label>' +
+      '<label class="upl" title="Foto de este tono">' + (v.img ? '<img src="' + esc(imgSrc(v.img)) + '" alt="">' : '<span class="noimg" style="display:grid;place-items:center;font-size:18px">📷</span>') + '<input type="file" accept="image/*" data-vimg="' + i + '"></label>' +
       '<input class="in" placeholder="Ej: Tono 02 Nude" value="' + esc(v.name) + '" data-vname="' + i + '">' +
       '<div class="stepper"><button type="button" data-vq="-1">−</button><b>' + (+v.stock || 0) + '</b><button type="button" data-vq="1">+</button></div>' +
-      '<button class="vdel" type="button" data-vdel="' + i + '" aria-label="Borrar variante">×</button>' +
-      '<textarea class="in vdesc" rows="2" placeholder="Descripción de este tono (opcional)" data-vdesc="' + i + '">' + esc(v.desc || '') + '</textarea>' +
+      '<button class="vdel" type="button" data-vdel="' + i + '" aria-label="Borrar este tono">×</button>' +
+      (v.desc || v.showDesc ? '<textarea class="in vdesc" rows="2" placeholder="Descripción de este tono (opcional)" data-vdesc="' + i + '">' + esc(v.desc || '') + '</textarea>' : '<button type="button" class="vmore" data-vmore="' + i + '">Agregar descripción</button>') +
     '</div>').join('');
   $('#e-tone-wrap').classList.toggle('hidden', hasVar);
 }
@@ -774,12 +1077,16 @@ $('#e-vlist').addEventListener('input', (e) => {
   const i = e.target.dataset.vname; if (i != null) editing.variants[i].name = e.target.value;
   const d = e.target.dataset.vdesc; if (d != null) editing.variants[d].desc = e.target.value;
 });
-$('#e-vlist').addEventListener('click', (e) => {
+$('#e-vlist').addEventListener('click', async (e) => {
   const row = e.target.closest('[data-v]'); if (!row) return;
   const v = editing.variants[+row.dataset.v];
   const q = e.target.closest('[data-vq]');
   if (q) { v.stock = Math.max(0, (+v.stock || 0) + +q.dataset.vq); row.querySelector('.stepper b').textContent = v.stock; }
-  if (e.target.closest('[data-vdel]')) { editing.variants.splice(+row.dataset.v, 1); renderEditor(); }
+  if (e.target.closest('[data-vmore]')) { v.showDesc = true; renderEditor(); document.querySelector('[data-vdesc="' + row.dataset.v + '"]').focus(); return; }
+  if (e.target.closest('[data-vdel]')) {
+    if (v.name && !(await askBox('¿Borrar el tono "' + v.name + '"?', 'Si solo te quedaste sin stock, mejor dejalo en 0: así, cuando vuelva a llegar, ya está cargado.', [['Dejarlo', 0, 'grad'], ['Borrarlo', 1, 'danger']]))) return;
+    editing.variants.splice(+row.dataset.v, 1); renderEditor();
+  }
 });
 $('#e-vlist').addEventListener('change', async (e) => {
   const i = e.target.dataset.vimg; if (i == null || !e.target.files[0]) return;
@@ -807,9 +1114,12 @@ $('#e-cats').addEventListener('change', () => {
   editing.cat = [...document.querySelectorAll('#e-cats input:checked')].map((i) => i.value);
 });
 const sorted = (x) => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
-$('#e-ok').addEventListener('click', () => {
-  const isNew = editing.isNew;
-  if (commitEditor()) toast(isNew ? 'Producto creado. Tocá Guardar para publicarlo' : 'Cambios listos. Tocá Guardar para publicarlos');
+$('#e-ok').addEventListener('click', async () => {
+  const isNew = editing.isNew, p = commitEditor();
+  if (!p) return;
+  if (!isDirty()) return toast('No había nada para cambiar');
+  if (!(await saveAll()) || !isNew || p.soon || stockOf(p) < 1) return;
+  if (await askBox('¿Lo publicamos también en Mercado Libre?', '"' + esc(p.name) + '" ya está en la página. Para Mercado Libre vas a necesitar el código de barras de la caja.', [['Sí, publicarlo ahora', 1, 'grad'], ['No, solo en la página', 0, 'soft']])) openMls(p.id);
 });
 $('#e-mlgo').addEventListener('click', async () => {
   const p = commitEditor(); if (!p) return;
@@ -823,11 +1133,12 @@ function commitEditor() {
   const price = Math.max(0, Math.round(+$('#e-price').value || 0));
   const soon = $('#e-soon').checked;
   if (!price && !soon) return toast('Poné el precio', true);
+  if (editing.isNew && !catsOf(editing).length) return toast('Elegí al menos una categoría, así aparece en la página', true);
   const offer = Math.max(0, Math.round(+$('#e-offer').value || 0));
   if (offer && offer >= price) return toast('La oferta tiene que ser menor al precio', true);
   const hasVar = $('#e-hasvar').checked;
   const variants = hasVar ? editing.variants.map((v) => Object.assign({ name: v.name.trim(), stock: +v.stock || 0, img: v.img || '' }, v.ml ? { ml: v.ml } : {}, v.mlIds ? { mlIds: v.mlIds } : {}, (v.desc || '').trim() ? { desc: v.desc.trim() } : {})).filter((v) => v.name) : [];
-  if (hasVar && !variants.length) return toast('Escribí el nombre de al menos una variante', true);
+  if (hasVar && !variants.length) return toast('Escribí el nombre de al menos un tono', true);
   const p = {
     id: editing.id, name, brand: $('#e-brand').value.trim(), cat: catsOf(editing), type: $('#e-type').value.trim(),
     price, offer, stock: hasVar ? variants.reduce((a, v) => a + v.stock, 0) : +editing.stock || 0,
@@ -840,14 +1151,46 @@ function commitEditor() {
   closeEditor(); renderList(); updateSaveState();
   return p;
 }
-$('#e-del').addEventListener('click', () => {
-  if (!confirm('¿Eliminar "' + (editing.name || 'este producto') + '"? Se borra de la página al guardar.')) return;
-  products = products.filter((p) => p.id !== editing.id);
-  closeEditor(); renderList(); updateSaveState();
-});
+$('#e-del').addEventListener('click', () => { const id = editing.id; closeEditor(); removeProduct(id); });
+// Out of sale: for a while (no stock) or for good. Always in the shop and in Mercado Libre at once
+async function removeProduct(id) {
+  const p = byPid(id); if (!p) return;
+  const how = await askBox('¿Cómo lo sacamos?', '<b>' + esc(p.name) + '</b><br>Se saca de la página y de Mercado Libre a la vez.', [
+    ['Por un tiempo', 'off', 'soft', 'Queda sin stock. Cuando le sumes stock, vuelve solo.'],
+    ['Para siempre', 'del', 'danger', 'Se borra de la página y se pausa en Mercado Libre.'], ['Cancelar', null, 'soft']]);
+  if (how === 'off') {
+    p.stock = 0; p.variants.forEach((v) => { v.stock = 0; });
+    renderList(); updateSaveState();
+    return isDirty() ? saveAll() : toast('Ya estaba sin stock');
+  }
+  if (how !== 'del') return;
+  if (inMl(p)) {
+    $('#busy').classList.remove('hidden');
+    let bad = '';
+    try {
+      mlItems = (await statsApi('/ml/metrics?part=items')).items;
+      const live = [...new Set([p, ...p.variants].flatMap(listingsOf))].filter((x) => x.status === 'active');
+      for (const x of live) { const r = await mlApi('PUT', '/items/' + x.id, { status: 'paused' }); if (!r.ok) bad = mlErr(r); }
+    } catch (e) { bad = 'no contestó'; }
+    $('#busy').classList.add('hidden');
+    if (bad) return toast('No se pudo pausar en Mercado Libre (' + bad + '), así que no borré nada. Probá de nuevo.', true);
+  }
+  products = products.filter((x) => x.id !== id); renderList(); updateSaveState(); await saveAll();
+}
 $('#new-prod').addEventListener('click', () => openEditor(null));
-$('#sheet-close').addEventListener('click', closeEditor);
-$('#sheet-bg').addEventListener('click', () => { closeEditor(); closeMls(); });
+$('#sheet-close').addEventListener('click', () => closeEditorAsk());
+// Closing with something typed: don't lose it silently
+let editStart = '';
+const editNow = () => JSON.stringify([editing, ...['name', 'brand', 'type', 'price', 'offer', 'desc', 'tone', 'ml', 'mp'].map((k) => $('#e-' + k).value), $('#e-soon').checked, $('#e-hasvar').checked]);
+async function closeEditorAsk() {
+  if (editing && editNow() !== editStart) {
+    const r = await askBox('¿Guardar lo que cambiaste?', '', [['Guardar', 1, 'grad'], ['Salir sin guardar', 2, 'danger'], ['Seguir editando', null, 'soft']]);
+    if (r === 1) return $('#e-ok').click();
+    if (r !== 2) return;
+  }
+  closeEditor();
+}
+$('#sheet-bg').addEventListener('click', () => { closeGuide(); if (mlsPid) return closeMls(); if (editing) closeEditorAsk(); });
 
 // ---------- Photo upload (resized in the phone before uploading) ----------
 async function uploadPhoto(file, name) {
@@ -971,11 +1314,12 @@ $('#period').addEventListener('click', (e) => {
 async function loadOrders() {
   $('#orders').innerHTML = '<p class="empty">Cargando…</p>';
   try { orders = await statsApi('/orders'); } catch (e) { $('#orders').innerHTML = apiError(e); return; }
+  home.orders = orders;
   renderOrders();
 }
 function renderOrders() {
   const list = orders.filter((o) => orderFilter === 'all' || o.status === orderFilter);
-  const label = { pendiente: 'Comprado · sin confirmar', vendido: 'Venta confirmada ✓', no: 'No se concretó' };
+  const label = { pendiente: 'Falta que te pague', vendido: 'Vendido ✓', no: 'No se vendió' };
   $('#orders').innerHTML = list.length ? list.map((o) =>
     '<article class="order-card"><header><h3>#' + esc(o.id) + ' · ' + esc(o.name || 'Sin nombre') + '</h3><span class="status ' + o.status + '">' + label[o.status] + '</span></header>' +
     '<div class="when">' + new Date(o.ts).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' +
@@ -983,9 +1327,9 @@ function renderOrders() {
     '<ul>' + o.items.map((it) => '<li>' + it.q + 'x ' + esc(it.label) + ' — ' + money.format(it.price * it.q) + '</li>').join('') + '</ul>' +
     '<div class="tot">Total: ' + money.format(o.total) + '</div>' +
     '<div class="order-btns">' +
-      (o.status !== 'vendido' ? '<button class="btn ok" data-st="vendido" data-id="' + esc(o.id) + '">✓ Confirmar venta</button>' : '') +
-      (o.status !== 'no' ? '<button class="btn danger" data-st="no" data-id="' + esc(o.id) + '">✗ No se vendió</button>' : '') +
-      (o.status !== 'pendiente' ? '<button class="btn soft" data-st="pendiente" data-id="' + esc(o.id) + '">Volver a pendiente</button>' : '') +
+      (o.status !== 'vendido' ? '<button class="btn ok" data-st="vendido" data-id="' + esc(o.id) + '">Me pagó</button>' : '') +
+      (o.status !== 'no' ? '<button class="btn danger" data-st="no" data-id="' + esc(o.id) + '">No se vendió</button>' : '') +
+      (o.status !== 'pendiente' ? '<button class="btn soft" data-st="pendiente" data-id="' + esc(o.id) + '">Fue un error, volver atrás</button>' : '') +
     '</div></article>').join('')
     : '<p class="empty">' + (orderFilter === 'pendiente' ? 'No hay pedidos sin confirmar 🎉' : 'No hay pedidos acá.') + '</p>';
 }
@@ -997,21 +1341,27 @@ $('#order-chips').addEventListener('click', (e) => {
 });
 $('#orders').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-st]'); if (!b) return;
-  const o = orders.find((x) => x.id === b.dataset.id), st = b.dataset.st;
+  const o = orders.find((x) => x.id === b.dataset.id), st = b.dataset.st, list = '<ul>' + o.items.map((it) => '<li>' + it.q + ' × ' + esc(it.label) + '</li>').join('') + '</ul>';
+  let move = 0; // what happens to the stock
+  if (st === 'vendido') {
+    move = await askBox('¿Te pagaron el pedido #' + o.id + '?', list, [['Sí, y bajar el stock', -1, 'grad', 'Baja en la página y en Mercado Libre'], ['Sí, pero el stock ya lo bajé yo', 0, 'soft'], ['Todavía no', null, 'soft']]);
+    if (move === null) return;
+  } else if (o.status === 'vendido') {
+    move = await askBox('¿Qué hacemos con el stock?', 'Este pedido estaba como vendido.' + list, [['Sumarlo de nuevo', 1, 'grad', 'Si al confirmarlo habías bajado el stock'], ['Dejarlo como está', 0, 'soft'], ['Cancelar', null, 'soft']]);
+    if (move === null) return;
+  }
   b.disabled = true;
   try { await statsApi('/orders/' + o.id, { method: 'POST', body: JSON.stringify({ status: st }) }); }
   catch (err) { toast('No se pudo guardar. Probá de nuevo.', true); b.disabled = false; return; }
-  o.status = st; renderOrders();
-  toast(st === 'vendido' ? 'Venta confirmada ✓' : st === 'no' ? 'Marcado: no se concretó' : 'Volvió a sin confirmar');
-  if (st === 'vendido' && confirm('¿Descontar del stock lo que se vendió en el pedido #' + o.id + '? También se descuenta en Mercado Libre.')) {
-    for (const it of o.items) {
-      const p = byPid(it.pid); if (!p) continue;
-      const v = it.v ? p.variants.find((x) => x.name === it.v) : null;
-      if (v) { v.stock = Math.max(0, (+v.stock || 0) - it.q); p.stock = stockOf(p); }
-      else if (!p.variants.length) p.stock = Math.max(0, (+p.stock || 0) - it.q);
-    }
-    renderList(); updateSaveState(); $('#save').click();
+  o.status = st; renderOrders(); badges();
+  if (!move) return toast(st === 'vendido' ? 'Venta anotada ✓' : st === 'no' ? 'Anotado: no se vendió' : 'Listo, volvió a "Para confirmar"');
+  for (const it of o.items) {
+    const p = byPid(it.pid); if (!p) continue;
+    const v = it.v ? p.variants.find((x) => x.name === it.v) : null;
+    if (v) { v.stock = Math.max(0, (+v.stock || 0) + move * it.q); p.stock = stockOf(p); }
+    else if (!p.variants.length) p.stock = Math.max(0, (+p.stock || 0) + move * it.q);
   }
+  renderList(); updateSaveState(); if (isDirty()) saveAll();
 });
 
 // ---------- Suggestions from customers ----------
@@ -1051,7 +1401,7 @@ $('#idea-chips').addEventListener('click', (e) => {
 $('#ideas').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-idea]'); if (!b) return;
   const st = b.dataset.idea, ids = b.dataset.ids.split(',').map(Number);
-  if (st === 'borrar' && !confirm('¿Borrar esta sugerencia? No se puede deshacer.')) return;
+  if (st === 'borrar' && !(await askBox('¿Borrar esta sugerencia?', 'No se puede deshacer.', [['Sí, borrar', 1, 'danger'], ['No', 0, 'soft']]))) return;
   b.disabled = true;
   try { for (const id of ids) await statsApi('/suggestions/' + id, { method: 'POST', body: JSON.stringify({ status: st }) }); }
   catch (err) { toast('No se pudo guardar. Probá de nuevo.', true); b.disabled = false; return; }
@@ -1080,8 +1430,9 @@ async function loadMl() {
     $('#ml-card').classList.toggle('kbad', !!bad);
     $('#ml-body').innerHTML = (bad
       ? '<p style="font-size:14px;color:var(--bad)"><b>⚠️ El stock no se está actualizando.</b> ' + esc(st.error ? st.error.msg : 'Hace más de una hora que no se revisa Mercado Libre.') + '<br>Última revisión: ' + ago(st.synced) + '.</p>'
-      : '<p style="font-size:14px">✅ Conectado' + (st.nick ? ' como <b>' + esc(st.nick) + '</b>' : '') + '. El stock va en los dos sentidos: lo que cambia en Mercado Libre pasa a la web en 15 minutos o menos, y lo que guardás acá pasa a Mercado Libre en el momento. Lo nuevo que publiques allá se agrega solo a la web con 20% menos. Última revisión: ' + ago(st.synced) + '.</p>') +
-      '<div class="order-btns" style="grid-template-columns:1fr 1fr"><button class="btn soft" id="ml-sync">Revisar ahora</button><button class="btn soft" id="ml-reconnect">Volver a conectar</button></div>' + log;
+      : '<p style="font-size:14px">Conectado' + (st.nick ? ' con la cuenta <b>' + esc(st.nick) + '</b>' : '') + '. Última revisión: ' + ago(st.synced) + '.</p>') +
+      (bad ? '<button class="btn grad full" id="ml-reconnect" style="margin-bottom:8px">Volver a conectar</button>' : '') + '<button class="btn soft full" id="ml-sync">Revisar ahora</button>' +
+      (log ? '<h3 class="more">Últimos cambios</h3>' + log : '') + (bad ? '' : '<button class="back" type="button" id="ml-reconnect" style="text-decoration:underline">Volver a conectar (solo si te lo piden)</button>');
   } else if (st.configured) {
     $('#ml-body').innerHTML = '<p style="font-size:14px">Último paso: tocá el botón e iniciá sesión con la cuenta de Mercado Libre de la tienda.</p>' +
       '<button class="btn ok" id="ml-connect" style="width:100%">Conectar Mercado Libre</button>' +
@@ -1103,7 +1454,7 @@ $('#ml-body').addEventListener('click', async (e) => {
     catch (err) { toast('Revisá el Client ID y el Client Secret.', true); e.target.disabled = false; }
   }
   if (id === 'ml-connect' || id === 'ml-reconnect') {
-    try { const r = await statsApi('/ml/start'); location.href = r.url; } catch (err) { toast('No se pudo iniciar la conexión.', true); }
+    reconnectMl();
   }
   if (id === 'ml-sync') {
     e.target.disabled = true; e.target.textContent = 'Revisando…';
@@ -1137,31 +1488,33 @@ async function reloadMls() {
 }
 function renderMls() {
   const p = byPid(mlsPid); if (!p) return closeMls();
-  $('#mls-body').innerHTML = '<p style="font-weight:700;margin:0 0 10px">' + esc(p.name) + '</p>' + mlsTargets(p).map((t, i) => {
+  const idle = [];
+  $('#mls-body').innerHTML = '<p style="font-weight:700;font-size:17px;margin:0 0 6px">' + esc(p.name) + '</p><p class="sub" style="margin:0 0 14px">En la página cuesta <b>' + money.format(+p.offer || +p.price || 0) + '</b>. ' + (follows(p) ? 'Ese precio sigue al de acá: siempre 20% más barato.' : 'Lo que cambies acá es solo el precio de Mercado Libre.') + '</p>' + mlsTargets(p).map((t, i) => {
     const l = listingsOf(t.o), q = +t.o.stock || 0;
-    return '<div class="box" data-t="' + i + '">' + (t.tone ? '<b>' + esc(t.tone) + '</b><br>' : '') + '<span style="font-size:13px;color:var(--muted)">En la web: ' + q + (q === 1 ? ' unidad' : ' unidades') + '</span>' +
+    if (t.tone && !l.length && !q) { idle.push(t.tone); return ''; }
+    return '<div class="box" data-t="' + i + '">' + (t.tone ? '<b>' + esc(t.tone) + '</b><br>' : '') + '<span style="font-size:13px;color:var(--muted)">En la página: ' + q + (q === 1 ? ' unidad' : ' unidades') + '</span>' +
       l.map((x) => {
         const n = +x.available_quantity || 0, on = x.status === 'active', hand = x.status === 'paused' && n > 0;
-        const state = on ? 'A la venta · ' + n + ' en stock' : hand ? 'Pausada a mano' : x.status === 'paused' ? 'Sin stock. Se reactiva sola cuando cargues stock acá' : x.status === 'under_review' ? 'En revisión por Mercado Libre' : 'No está a la venta';
+        const state = on ? 'A la venta · ' + n + ' en stock' : hand ? 'Pausada a mano' : x.status === 'paused' ? 'Sin stock. Cuando sumes stock en el panel, vuelve a la venta sola' : x.status === 'under_review' ? 'Mercado Libre la está revisando. Fijate en tu cuenta si te piden algo' : 'No está a la venta';
         return '<div data-ml="' + esc(x.id) + '" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">' +
-          '<a href="' + esc(x.permalink) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:600">' + esc(x.title) + '</a>' +
+          '<a href="' + esc(x.permalink) + '" target="_blank" rel="noopener" style="font-size:14px;font-weight:600;line-height:1.35;color:#6b3fc4">' + esc(x.title) + '</a>' +
           '<p style="font-size:12px;margin:4px 0 8px;color:' + (on ? 'var(--ok)' : 'var(--muted)') + '">' + state + (LTYPE[x.listing_type_id] ? ' · ' + LTYPE[x.listing_type_id] : '') + '</p>' +
-          '<div class="row"><input class="in" type="number" inputmode="numeric" min="1" value="' + (+x.price || '') + '" aria-label="Precio en Mercado Libre"><button class="btn soft" type="button" data-mlprice>Cambiar precio</button></div>' +
-          (on ? '<button class="btn soft full" type="button" data-mlstatus="paused" style="margin-top:8px">Pausar</button>' : hand ? '<button class="btn soft full" type="button" data-mlstatus="active" style="margin-top:8px">Volver a activar</button>' : '') + '</div>';
+          '<div class="f" style="font-size:13px;font-weight:600;margin-bottom:5px">Precio en Mercado Libre ($)</div><div class="row" style="grid-template-columns:1fr auto"><input class="in" type="number" inputmode="numeric" min="1" value="' + (+x.price || '') + '" aria-label="Precio en Mercado Libre"><button class="btn soft" type="button" data-mlprice style="white-space:nowrap">Cambiar precio</button></div>' +
+          (on ? '<button class="btn soft full" type="button" data-mlstatus="paused" style="margin-top:8px">Pausar esta publicación</button>' : hand ? '<button class="btn soft full" type="button" data-mlstatus="active" style="margin-top:8px">Volver a activar</button>' : '') + '</div>';
       }).join('') + (l.length ? '' : mlsForm(p, t, i)) + '</div>';
-  }).join('');
+  }).join('') + (idle.length ? '<p class="sub" style="margin-top:4px">Sin stock y sin publicar: ' + esc(idle.join(', ')) + '. Para publicarlos, primero cargales stock.</p>' : '');
 }
 function mlsForm(p, t, i) {
   if (!(+t.o.stock > 0)) return '<p style="font-size:13px;margin:8px 0 0">No está en Mercado Libre. Cargale stock para poder publicarlo.</p>';
   const f = mlFound[i], web = +p.offer || +p.price || 0;
-  return '<div style="margin-top:10px"><label class="f"><span>Código de barras (los números de abajo de las barras)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || '') + '"></label>' +
+  return '<div style="margin-top:12px"><p style="font-size:15px;line-height:1.45;margin:0 0 12px"><b>No está en Mercado Libre.</b> Para publicarlo:</p><label class="f"><span>1. Escribí el código de barras (los números debajo de las rayitas, en la caja)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || '') + '"></label>' +
     '<button class="btn soft full" type="button" data-mlfind>Buscar en Mercado Libre</button>' +
-    (f ? '<div style="margin:12px 0"><p style="font-size:13px;font-weight:600;margin:0 0 6px">' + (f.list.length ? '¿Cuál es? Mirá bien el tono y el tamaño' : 'No está en el catálogo: se publica con tus fotos') + '</p>' +
+    (f ? '<div style="margin:12px 0"><p style="font-size:13px;font-weight:600;margin:0 0 6px">' + (f.list.length ? '2. Tocá el que es igual al tuyo. Fijate bien el tono y el tamaño' : '2. Mercado Libre no lo tiene cargado: se publica con tus fotos') + '</p>' +
       f.list.map((x) => '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px">' + esc(x.name) + '</label>').join('') +
-      '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value=""' + (f.list.length ? '' : ' checked') + '>' + (f.list.length ? 'Ninguno: publicar con mis fotos' : 'Publicar con mis fotos') + '</label></div>' +
-      '<label class="f"><span>Precio en Mercado Libre ($)</span><input class="in" data-f="price" type="number" inputmode="numeric" min="1" value="' + Math.round(web / 0.8 / 100) * 100 + '"></label>' +
-      '<label class="f"><span>Tamaño del paquete</span><select class="in" data-f="size"><option value="chico">Chico (labial, máscara, delineador)</option><option value="mediano">Mediano (base, sérum, paleta)</option><option value="grande">Grande (crema corporal, perfume, set)</option></select></label>' +
-      '<label class="f"><span>Tipo de publicación</span><select class="in" data-f="type"><option value="gold_special">Clásica</option><option value="gold_pro">Premium (cuotas, con más comisión)</option></select></label>' +
+      '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value=""' + (f.list.length ? '' : ' checked') + '>' + (f.list.length ? 'Ninguno es igual: publicar con mis fotos' : 'Publicar con mis fotos') + '</label></div>' +
+      '<label class="f"><span>3. Precio en Mercado Libre ($)</span><input class="in" data-f="price" type="number" inputmode="numeric" min="1" value="' + Math.round(web / 0.8 / 100) * 100 + '"></label>' +
+      '<label class="f"><span>4. Tamaño del paquete (para calcular el envío)</span><select class="in" data-f="size"><option value="chico">Chico (labial, máscara, delineador)</option><option value="mediano">Mediano (base, sérum, paleta)</option><option value="grande">Grande (crema corporal, perfume, set)</option></select></label>' +
+      '<label class="f"><span>5. Tipo de publicación</span><select class="in" data-f="type"><option value="gold_special">Clásica: te cobran menos comisión</option><option value="gold_pro">Premium: más cuotas, más comisión</option></select></label>' +
       '<p data-out style="font-size:13px;color:var(--bad);margin:0 0 8px"></p>' +
       '<button class="btn full" type="button" data-mlpub style="background:#ffe600;color:#2d3277">Publicar en Mercado Libre</button>' : '') + '</div>';
 }
@@ -1174,7 +1527,7 @@ $('#mls-body').addEventListener('click', async (e) => {
     if (item) {
       const x = mlItems.find((y) => y.id === item.dataset.ml), change = 'mlprice' in b.dataset ? { price: Math.round(+item.querySelector('input').value || 0) } : { status: b.dataset.mlstatus };
       if ('price' in change && change.price < 1) { toast('Poné un precio', true); return back(); }
-      if (change.status === 'paused' && !confirm('¿Pausar en Mercado Libre? También queda sin stock en la web.')) return back();
+      if (change.status === 'paused' && !(await askBox('¿Pausar esta publicación?', 'Deja de venderse en Mercado Libre. En la página queda sin stock, salvo que tengas otra publicación del mismo producto a la venta.', [['Sí, pausar', 1, 'danger'], ['No', 0, 'soft']]))) return back();
       const r = await mlApi('PUT', '/items/' + x.id, change);
       if (!r.ok) { toast('Mercado Libre no lo aceptó: ' + mlErr(r), true); return back(); }
       toast('Cambiado en Mercado Libre ✓');
@@ -1190,12 +1543,12 @@ $('#mls-body').addEventListener('click', async (e) => {
     }
     if ('mlpub' in b.dataset) {
       const pick = box.querySelector('input[type=radio]:checked'), out = box.querySelector('[data-out]'); out.textContent = '';
-      if (!pick) { out.textContent = 'Elegí cuál es, o "Ninguno".'; return back(); }
+      if (!pick) { out.textContent = 'Falta el paso 2: tocá cuál es, o "Ninguno es igual".'; return back(); }
       const req = { pid: p.id, tone: t.tone, catalog: pick.value, gtin: val('gtin'), price: +val('price'), size: val('size'), type: val('type') };
       const send = (check) => statsApi('/ml/publish', { method: 'POST', body: JSON.stringify({ ...req, check }) });
       const c = await send(true);
       if (!c.ok) { out.textContent = c.error || c.errors.join(' '); return back(); }
-      if (!confirm('Se publica en Mercado Libre:\n\n' + c.sum.name + '\n' + money.format(c.sum.price) + ' · ' + c.sum.qty + (c.sum.qty === 1 ? ' unidad' : ' unidades') + ' · ' + LTYPE[c.sum.type] + '\n\n¿Publicar?')) return back();
+if (!(await askBox('¿Lo publicamos así?', '<b>' + esc(c.sum.name) + '</b><br>' + money.format(c.sum.price) + ' · ' + c.sum.qty + (c.sum.qty === 1 ? ' unidad' : ' unidades') + ' · ' + LTYPE[c.sum.type], [['Sí, publicar', 1, 'grad'], ['No, revisar', 0, 'soft']]))) return back();
       const r = await send(false);
       if (!r.ok) { out.textContent = r.error || r.errors.join(' '); return back(); }
       toast('Publicado en Mercado Libre ✓'); await refreshProducts();
@@ -1224,21 +1577,21 @@ async function loadCalc() {
   const conv = (p) => p.opens ? Math.round(p.total / p.opens * 100) : 0;
   $('#calc').innerHTML =
     '<div class="kpis">' +
-      '<div class="kpi hl"><span>Unidades vendidas</span><b>' + totalSold + '</b><small>web confirmadas + Mercado Libre</small></div>' +
+      '<div class="kpi hl"><span>Unidades vendidas</span><b>' + totalSold + '</b><small>de la página y de Mercado Libre</small></div>' +
       '<div class="kpi"><span>Clics en productos</span><b>' + totalOpens + '</b><small>veces que abrieron un producto</small></div>' +
       '<div class="kpi"><span>Comprados sin confirmar</span><b>' + rows.reduce((a, p) => a + p.pending, 0) + '</b><small>en la pestaña Pedidos</small></div>' +
       '<div class="kpi"><span>De cada 100 clics…</span><b>' + (totalOpens ? Math.round(totalSold / totalOpens * 100) : 0) + '</b><small>terminan en venta</small></div>' +
     '</div>' +
-    rank('🏆 Lo más vendido', 'Ventas confirmadas en la web + ventas de Mercado Libre.', top((p) => p.total), (p) => p.total + ' u.',
-      (p) => 'Web ' + p.sold + ' · Mercado Libre ' + p.mlSold + (p.pending ? ' · ' + p.pending + ' sin confirmar' : '')) +
-    rank('👀 Lo más mirado', 'Cuántas veces abrieron el producto en la web.', top((p) => p.opens), (p) => p.opens,
+    rank('🏆 Lo más vendido', 'Ventas confirmadas de la página + ventas de Mercado Libre.', top((p) => p.total), (p) => p.total + ' u.',
+      (p) => 'Página ' + p.sold + ' · Mercado Libre ' + p.mlSold + (p.pending ? ' · ' + p.pending + ' sin confirmar' : '')) +
+    rank('👀 Lo más mirado', 'Cuántas veces abrieron el producto en la página.', top((p) => p.opens), (p) => p.opens,
       (p) => p.adds + ' al carrito · ' + p.buy_now + ' "Comprar ahora" · ' + p.ml + ' a Mercado Libre') +
     rank('🛒 Lo que más quieren comprar', 'Agregados al carrito + "Comprar ahora" (aunque después no hayan pagado).', top((p) => p.adds + p.buy_now), (p) => p.adds + p.buy_now,
       (p) => p.adds + ' carrito · ' + p.buy_now + ' comprar ahora') +
     rank('⚠️ Miran mucho pero no compran', 'Muchos clics y pocas ventas: puede ser el precio, las fotos, la descripción o que falte el tono que buscan.',
       top((p) => p.opens, (p) => p.opens >= 3 && conv(p) < 10), (p) => p.opens + ' clics', (p) => p.total + ' vendidos · ' + conv(p) + '% de conversión') +
     rank('💤 Se venden y casi no los miran', 'Se venden igual: vale la pena destacarlos más.', top((p) => p.total, (p) => p.total > 0 && p.opens <= p.total), (p) => p.total + ' u.', (p) => p.opens + ' clics') +
-    (d.mlOther && d.mlOther.length ? '<div class="card"><h2>Vendido en Mercado Libre que no está en la web</h2><ul style="font-size:13px;padding-left:18px">' +
+    (d.mlOther && d.mlOther.length ? '<div class="card"><h2>Vendido en Mercado Libre que no está en la página</h2><ul style="font-size:13px;padding-left:18px">' +
       d.mlOther.map((x) => '<li>' + esc(x.title) + ' — ' + x.q + ' u.</li>').join('') + '</ul></div>' : '') +
     '<p style="font-size:11px;color:var(--muted);text-align:center">Las ventas de Mercado Libre se cuentan desde que lo conectaste.</p>';
 }
@@ -1279,10 +1632,10 @@ $('#c-add').addEventListener('click', async () => {
   ['#c-code', '#c-value', '#c-min', '#c-until', '#c-note'].forEach((k) => { $(k).value = ''; });
   renderCoupons(); updateSaveState(); $('#save').click();
 });
-$('#coupons').addEventListener('click', (e) => {
+$('#coupons').addEventListener('click', async (e) => {
   const t = e.target.closest('[data-ctog]'), d = e.target.closest('[data-cdel]');
   if (t) { const c = settings.coupons[+t.dataset.ctog]; c.active = c.active === false; }
-  else if (d) { if (!confirm('¿Borrar el cupón ' + settings.coupons[+d.dataset.cdel].label + '?')) return; settings.coupons.splice(+d.dataset.cdel, 1); }
+  else if (d) { if (!(await askBox('¿Borrar el cupón ' + settings.coupons[+d.dataset.cdel].label + '?', 'Deja de funcionar. Si es por un tiempo, mejor pausalo.', [['Sí, borrar', 1, 'danger'], ['No', 0, 'soft']]))) return; settings.coupons.splice(+d.dataset.cdel, 1); }
   else return;
   renderCoupons(); updateSaveState(); $('#save').click();
 });
