@@ -448,6 +448,8 @@ async function mlApi(req, db) {
 }
 
 // Publishes a shop product (or one of its tones) in Mercado Libre. With check:true it only validates.
+const DOMAINS = Object.fromEntries('CONCEALERS:29875 FOUNDATIONS:29871 MAKEUP:409554 MAKEUP_PRIMERS:413227 PERFUMES:1271 BODY_SKIN_CARE_PRODUCTS:392701 FACIAL_SKIN_CARE_PRODUCTS:392452 EYESHADOWS:29907 MAKEUP_KITS:43686 EYELINERS:29902 EYEBROW_EYELINERS:412010 EYEBROW_AND_EYELASH_TREATMENTS:454715 EYEBROW_MASCARAS:456936 SKIN_CARE_KITS:432665 SUNSCREENS:392400 MAKEUP_SPONGES:389307 MAKEUP_BRUSHES:389306 LIP_BALMS:412637 LIPSTICKS:29883 LIP_GLOSSES:43676 LIP_LINERS:389205 MASCARAS:29901 BLUSHES_HIGHLIGHTERS_AND_COUNTOURS:389621 SUPPLEMENTS:8830 HAIR_TREATMENTS:29893 FACE_MASKS:392503 MAKEUP_REMOVERS:392393 BAR_SOAPS:411152 SKIN_CARE_SUPPLIES:392392 HAIR_SHAMPOOS_AND_CONDITIONERS:414007 NAIL_POLISH:29890 EYELASH_EXTENSIONS:389327'
+  .split(' ').map((x) => x.split(':')).map(([d, c]) => ['MLA-' + d, 'MLA' + c]));
 const PACKS = { chico: [4, 6, 18, 100], mediano: [8, 10, 18, 300], grande: [12, 15, 25, 700] }; // cm, cm, cm, g
 async function mlPublish(req, db) {
   const b = await req.json(), gh = await kvGet(db, 'gh_token'), tok = await mlToken(db);
@@ -466,8 +468,9 @@ async function mlPublish(req, db) {
   if (b.catalog && !cat) return no('No encontré ese producto en el catálogo de Mercado Libre.');
   const name = (brandKey(p.name).includes(brandKey(p.brand)) || p.brand === 'Otras marcas' ? '' : p.brand + ' ') + p.name;
   const full = tone && !plain(name).includes(plain(tone)) ? name + ' ' + tone : name;
-  const dd = await get('/sites/MLA/domain_discovery/search?limit=1&q=' + encodeURIComponent(cat ? cat.name : (p.type || '') + ' ' + full));
-  const category = ((dd || [])[0] || {}).category_id; if (!category) return no('Mercado Libre no reconoce de qué categoría es. Probá con un nombre más completo.');
+  const dd = (await get('/sites/MLA/domain_discovery/search?limit=8&q=' + encodeURIComponent(cat ? cat.name : (p.type || '') + ' ' + full))) || [];
+  const dom = cat ? cat.domain_id : ((dd.find((x) => DOMAINS[x.domain_id]) || dd[0] || {}).domain_id); // the listing must go in the catalog product's own category
+  const category = (dd.find((x) => x.domain_id === dom) || {}).category_id || DOMAINS[dom]; if (!category) return no('Mercado Libre no reconoce de qué categoría es. Probá con un nombre más completo.');
   const size = PACKS[b.size] || PACKS.chico;
   const attributes = ['HEIGHT', 'WIDTH', 'LENGTH', 'WEIGHT'].map((k, i) => ({ id: 'SELLER_PACKAGE_' + k, value_name: size[i] + (i === 3 ? ' g' : ' cm') }));
   const body = { site_id: 'MLA', category_id: category, price, currency_id: 'ARS', available_quantity: qty, buying_mode: 'buy_it_now', condition: 'new',
@@ -486,7 +489,7 @@ async function mlPublish(req, db) {
   body.attributes = attributes;
   const val = await fetch(ML + '/items/validate', { method: 'POST', headers: H, body: JSON.stringify(body) });
   const vj = val.status === 204 ? {} : await val.json().catch(() => ({}));
-  const errs = val.ok ? [] : (vj.cause || []).filter((c) => c.type !== 'warning').map((c) => /GTIN/.test(c.message) ? 'Falta el código de barras (o no es de este producto).' : str(c.message, 200));
+  const errs = val.ok ? [] : (vj.cause || []).filter((c) => c.type !== 'warning').map((c) => /GTIN/.test(c.message) ? 'Falta el código de barras (o no es de este producto).' : /already|duplicat/i.test(c.message) ? 'Ya tenés una publicación igual en Mercado Libre.' : str(c.message, 200));
   if (!val.ok && !errs.length && !(vj.cause || []).length) errs.push(str(vj.message || val.status, 200));
   const sum = { name: cat ? cat.name : body.family_name, price, qty, catalog: !!cat, type: body.listing_type_id };
   if (errs.length || b.check) return json(req, { ok: !errs.length, errors: [...new Set(errs)], sum });
