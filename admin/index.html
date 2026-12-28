@@ -1510,7 +1510,7 @@ async function iaAsk(k, text) {
     return;
   }
   if (!todo.length) S.log.push({ t: r.say });
-  else S.log.push({ t: mine.length ? 'Voy a hacer esto. ¿Está bien?' : 'Eso no lo puedo hacer yo sola. ¿Se lo mando a Claude?', lines: todo.map(iaLine), go: todo });
+  else S.log.push({ t: mine.length ? 'Voy a hacer esto. ¿Está bien?' : 'Eso no lo puedo hacer yo sola. ¿Se lo mando a Claude?', lines: todo.length > 14 ? [...todo.slice(0, 12).map(iaLine), 'Y ' + (todo.length - 12) + ' más, con el mismo cambio.'] : todo.map(iaLine), go: todo });
   paintIa(k);
 }
 const SET_ES = { tagline: 'Frase de la página', heroTitle: 'Título de la portada', heroHighlight: 'Parte en color del título', heroText: 'Texto de la portada', badges: 'Etiquetas de la portada', place: 'Zona', email: 'Mail', instagram: 'Instagram', tiktok: 'TikTok', transferDiscount: 'Descuento por transferencia', freeShippingFrom: 'Envío gratis desde', 'shipping.avellaneda': 'Envío a Avellaneda', 'shipping.lanus': 'Envío a Lanús', 'shipping.caba15': 'Envío a CABA hasta 15 km', 'shipping.caba20': 'Envío a CABA de 15 a 20 km', 'shipping.caba25': 'Envío a CABA de 20 a 25 km', 'colors.pink': 'Color rosa', 'colors.purple': 'Color violeta', 'colors.peach': 'Color durazno' };
