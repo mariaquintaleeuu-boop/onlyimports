@@ -182,6 +182,34 @@ function lookAlike(products, title) {
   const w = words(title);
   return products.find((p) => { const n = words(p.name), min = Math.min(n.length, w.length); return min >= 3 && !p.ml && n.filter((x) => w.includes(x)).length / min >= 0.7; });
 }
+// Same product already in the shop? A new tone goes inside it; a second listing of the same tone is only linked
+const brandKey = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/cosmetics$/, '');
+const COMMON = 'lip lips liner labial labios tinta tint cheek mejillas mas mascara mascaras pestanas delineador lapiz sombra sombras ojos crema set kit pack larga duracion maquillaje makeup original para rostro facial piel'.split(' ');
+const coreWords = (t, brand, tone) => { const no = words(tone || ''); return words(t).filter((w) => !COMMON.includes(w) && !no.includes(w) && !brandKey(brand).includes(w)); };
+function sameTone(a, b) {
+  const x = brandKey(a), y = brandKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  let d = [...Array(y.length + 1).keys()];
+  for (let i = 1; i <= x.length; i++) { const n = [i]; for (let j = 1; j <= y.length; j++) n[j] = Math.min(n[j - 1] + 1, d[j] + 1, d[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); d = n; }
+  return Math.min(x.length, y.length) >= 6 && d[y.length] <= 2;
+}
+function relative(products, it) {
+  const brand = attr(it, 'BRAND'), tone = attr(it, 'COLOR'), w = words(it.title);
+  for (const p of products) {
+    if (brandKey(p.brand) !== brandKey(brand)) continue;
+    const c = coreWords(p.name, p.brand, p.tone), mine = coreWords(it.title, brand, tone), hit = c.filter((x) => w.includes(x)).length;
+    if (hit < 2) continue;
+    if ((p.variants || []).length) {
+      if (hit / c.length < 0.6) continue;
+      const v = p.variants.find((x) => words(x.name).length && words(x.name).every((y) => w.includes(y))) || p.variants.find((x) => sameTone(x.name, tone));
+      return { p, v: v || null, tone };
+    }
+    if (hit / Math.min(c.length, mine.length || 1) >= 0.7 && sameTone(p.tone, tone)) return { p, v: null, twin: true };
+  }
+  return null;
+}
+const tidyName = (t) => { const seen = new Set(), out = []; for (const w of String(t || '').split(/\s+/)) { const k = plain(w).replace(/[^a-z0-9]/g, ''); if (k.length > 2 && seen.has(k)) continue; seen.add(k); if ((out.join(' ') + ' ' + w).length > 75) break; out.push(w); } return out.join(' '); };
 function productFrom(it, desc, products) {
   const t = plain(it.title), c = CLASSIFY.find((x) => x[0].test(t)) || [null, 'Cuerpo y bienestar', 'Cuidado personal'];
   const key = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/cosmetics$/, ''), raw = attr(it, 'BRAND');
@@ -192,7 +220,7 @@ function productFrom(it, desc, products) {
   if (d.length > 600) { d = d.slice(0, 600); d = d.slice(0, Math.max(d.lastIndexOf('. ') + 1, 300)); }
   const n = Math.max(0, ...products.map((p) => +(String(p.id).match(/^p(\d+)$/) || [])[1] || 0)) + 1;
   const tone = attr(it, 'COLOR');
-  return Object.assign({ id: 'p' + n, name: it.title, brand, cat: [c[1]], type: c[2], price: mlOff(it.price), offer: 0, stock: Math.max(0, +it.available_quantity || 0),
+  return Object.assign({ id: 'p' + n, name: tidyName(it.title), brand, cat: [c[1]], type: c[2], price: mlOff(it.price), offer: 0, stock: Math.max(0, +it.available_quantity || 0),
     img: pics[0] || '', mp: '', ml: it.permalink, mlIds: keysOf(it), variants: [], images: pics.slice(1), desc: d, mlPrice: it.price, pop: 0 }, tone ? { tone } : {});
 }
 
@@ -232,20 +260,25 @@ async function mlSync(db) {
   let changed = false;
   const level = v2 && !firstRun, groups = new Map(); // listings grouped by shop product: two listings of one product count once
   for (const it of items) {
-    it.q = it.status === 'closed' ? 0 : Math.max(0, +it.available_quantity || 0);
-    next[it.id] = { q: it.q };
+    const raw = Math.max(0, +it.available_quantity || 0);
+    it.off = raw > 0 && !['active', 'under_review'].includes(it.status); // paused or closed by hand: not for sale
+    it.q = it.off ? 0 : raw;
+    next[it.id] = it.off ? { q: 0, off: 1 } : { q: it.q };
     const prev = known[it.id], delta = prev ? it.q - prev.q : 0, t = findTarget(products, keysOf(it));
     if (!t || t.needsTone) {
       const what = (delta < 0 ? '−' : '+') + Math.abs(delta);
       if (delta && !level) lines.push('Mercado Libre ' + what + (t ? ' en "' + t.p.name + '": no sé de qué tono, cambialo a mano.' : ' en "' + it.title + '", que no está en la web.'));
       continue;
     }
-    const k = t.v || t.p, g = groups.get(k) || { t, q: 0, deltas: [] };
-    g.q = Math.max(g.q, it.q); if (delta) g.deltas.push(delta);
+    const k = t.v || t.p, g = groups.get(k) || { t, q: 0, all: [] };
+    g.q = Math.max(g.q, it.q); g.all.push({ q: it.q, delta, hand: it.off || !!(prev && prev.off), fresh: !prev && !firstRun });
     groups.set(k, g);
   }
-  for (const { t, q, deltas } of groups.values()) {
+  for (const { t, q, all } of groups.values()) {
     const have = getQ(t);
+    // pausing (or reactivating) one of two listings of the same product does not touch the shop
+    const deltas = all.filter((x) => x.delta && !(x.hand && all.some((y) => y !== x && y.q > 0))).map((x) => x.delta);
+    if (!have && !deltas.length) deltas.push(...all.filter((x) => x.fresh && x.q).map((x) => x.q).slice(0, 1)); // published again: back in stock
     if (level) { // first run of this version: catch up with everything missed
       if (have > q) { setQ(t, q); changed = true; lines.push(nameOf(t) + ': en Mercado Libre hay ' + q + ', la web pasó de ' + have + ' a ' + q + '.'); }
       else if (have < q) lines.push('Revisar: "' + nameOf(t) + '" tiene ' + have + ' en la web y ' + q + ' en Mercado Libre.');
@@ -276,7 +309,20 @@ async function mlSync(db) {
     if (like) { lines.push('"' + it.title + '" parece ser "' + like.name + '", que ya está en la web: no lo agregué para no repetirlo.'); continue; }
     const [full, desc] = await Promise.all([fetch(ML + '/items/' + it.id, { headers: H }), fetch(ML + '/items/' + it.id + '/description', { headers: H })]);
     if (!full.ok) { delete next[it.id]; continue; }
-    const p = productFrom(await full.json(), desc.ok ? (await desc.json()).plain_text : '', products);
+    const it2 = await full.json(), rel = relative(products, { ...it2, title: it2.title || it.title });
+    const p = productFrom(it2, desc.ok ? (await desc.json()).plain_text : '', products);
+    if (rel) {
+      let v = rel.v;
+      if (!rel.twin && !v) {
+        if (!rel.tone) { lines.push('Revisar: "' + it.title + '" parece ser un tono de "' + rel.p.name + '", pero Mercado Libre no dice cuál.'); continue; }
+        v = { name: rel.tone, stock: 0, img: p.img, ml: it.permalink, mlIds: [] }; rel.p.variants.unshift(v);
+      }
+      const k = v || rel.p; k.mlIds = [...new Set([...(k.mlIds || []), ...keysOf(it)])]; if (!k.ml) k.ml = it.permalink;
+      setQ({ p: rel.p, v }, Math.max(0, ...items.filter((x) => keysOf(x).some((y) => k.mlIds.includes(y))).map((x) => x.q)));
+      added++; changed = true;
+      lines.push('Vinculado: "' + it.title + '" → ' + nameOf({ p: rel.p, v }) + ', stock ' + getQ({ p: rel.p, v }) + '.');
+      continue;
+    }
     products.unshift(p); added++; changed = true;
     lines.push('Nuevo en la web: ' + p.name + ' a $' + p.price + ' (20% menos que Mercado Libre).');
   }
