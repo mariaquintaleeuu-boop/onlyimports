@@ -266,7 +266,7 @@ textarea.in{resize:vertical;min-height:70px}
 
   <!-- Orders tab -->
   <main class="wrap hidden" id="tab-orders">
-    <div class="card" id="ml-card" style="margin-top:16px"><h2>Mercado Libre → stock de la web</h2><div id="ml-body"><p class="empty">Cargando…</p></div></div>
+    <div class="card" id="ml-card" style="margin-top:16px"><h2>Mercado Libre ⇄ web</h2><div id="ml-body"><p class="empty">Cargando…</p></div></div>
     <p class="hint-top">Cuando alguien toca "Comprar ahora" (o "Enviar pedido") y manda el pedido por WhatsApp, aparece acá como <b>comprado sin confirmar</b>, con su número (#). Cuando te pague, tocá <b>Confirmar venta</b>; si no compró, tocá "No se concretó".</p>
     <div class="chips" id="order-chips">
       <button class="chip on" data-o="pendiente">Sin confirmar</button>
@@ -426,10 +426,16 @@ textarea.in{resize:vertical;min-height:70px}
   <label class="f"><span>Link de Mercado Libre (opcional · muestra el botón amarillo)</span><input class="in" id="e-ml" type="url" placeholder="https://www.mercadolibre.com.ar/..."></label>
   <label class="f"><span>Link de pago de Mercado Pago (opcional)</span><input class="in" id="e-mp" type="url" placeholder="https://mpago.la/..."></label>
 
+  <button class="btn full" id="e-mlgo" type="button" style="background:#ffe600;color:#2d3277;margin-bottom:12px">Mercado Libre: precio, pausar o publicar</button>
   <div class="sheet-actions">
     <button class="btn danger" id="e-del" type="button">Eliminar</button>
     <button class="btn grad" id="e-ok" type="button">Listo</button>
   </div>
+</section>
+
+<section class="sheet hidden" id="mls" aria-modal="true" role="dialog">
+  <div class="sheet-head"><h2>Mercado Libre</h2><button class="x" id="mls-close" aria-label="Cerrar">×</button></div>
+  <div id="mls-body"></div>
 </section>
 
 <datalist id="dl-brands"></datalist>
@@ -564,9 +570,24 @@ function mergeProducts(remote) {
   let out = remote.filter((p) => !(byBase.has(p.id) && !localIds.has(p.id))); // deleted here
   for (const p of products) {
     if (byBase.get(p.id) === JSON.stringify(p)) continue;                    // untouched here
-    const i = out.findIndex((x) => x.id === p.id);
-    if (i >= 0) out[i] = p; else out.push(p);
+    const i = out.findIndex((x) => x.id === p.id), b = byBase.get(p.id);
+    if (i >= 0) out[i] = mergeOne(b ? JSON.parse(b) : null, p, out[i]); else out.push(p);
   }
+  return out;
+}
+// Only the fields touched here are applied; stock is applied as "+1 / −1", so a sale that happened meanwhile is not lost
+function mergeOne(base, local, remote) {
+  if (!base) return local;
+  const fields = (b, l, r) => {
+    const o = { ...r };
+    for (const k of new Set([...Object.keys(b), ...Object.keys(l)])) if (k !== 'stock' && k !== 'variants' && JSON.stringify(l[k]) !== JSON.stringify(b[k])) { if (l[k] === undefined) delete o[k]; else o[k] = l[k]; }
+    o.stock = Math.max(0, (+r.stock || 0) + (+l.stock || 0) - (+b.stock || 0));
+    return o;
+  };
+  const by = (p) => new Map((p.variants || []).map((v) => [v.name, v])), bv = by(base), rv = by(remote), lv = by(local), out = fields(base, local, remote);
+  out.variants = (local.variants || []).map((v) => bv.has(v.name) && rv.has(v.name) ? fields(bv.get(v.name), v, rv.get(v.name)) : v)
+    .concat((remote.variants || []).filter((v) => !bv.has(v.name) && !lv.has(v.name)));
+  if (out.variants.length) out.stock = stockOf(out); else if (bv.size) out.stock = +local.stock || 0;
   return out;
 }
 async function saveFile(kind) {
@@ -588,19 +609,54 @@ async function saveFile(kind) {
   }
   saved[kind] = JSON.stringify(kind === 'products' ? products : settings);
 }
-$('#save').addEventListener('click', async () => {
+async function saveAll() {
+  let ok = true;
   $('#busy').classList.remove('hidden');
   try {
-    if (JSON.stringify(products) !== saved.products) await saveFile('products');
+    if (JSON.stringify(products) !== saved.products) { await saveFile('products'); sendStock(); }
     if (JSON.stringify(settings) !== saved.settings) await saveFile('settings');
     toast('Guardado ✓ La página se actualiza en 1-2 minutos');
   } catch (e) {
+    ok = false;
     toast(e.status === 401 ? 'La clave venció o fue borrada. Salí y volvé a entrar con una clave nueva.'
       : e.status === 403 || e.status === 404 ? 'La clave no tiene permiso para guardar. Tiene que tener "Contents: Read and write".'
       : 'No se pudo guardar. Revisá tu internet e intentá de nuevo.', true);
   }
   $('#busy').classList.add('hidden');
   updateSaveState();
+  return ok;
+}
+$('#save').addEventListener('click', saveAll);
+
+// Runs the sync with Mercado Libre right away (it also runs by itself every 15 minutes)
+async function runSync(sha1) {
+  for (let i = 0; ; i++) {
+    const r = await statsApi('/ml/sync', { method: 'POST', body: JSON.stringify({ sha: sha1 || '' }) });
+    if (!r.busy || i >= 5) return r;
+    await new Promise((ok) => setTimeout(ok, 6000)); // another sync is running: wait for it
+  }
+}
+async function sendStock() {
+  try {
+    const r = await runSync(sha['data/products.json']);
+    if (!r.ok) return;
+    const sent = (r.lines || []).filter((l) => /^De la web a Mercado Libre/.test(l)).length, bad = (r.lines || []).find((l) => /no aceptó|No la toqué/.test(l));
+    if (bad) toast(bad, true); else if (sent) toast('Mercado Libre también quedó actualizado ✓');
+    if (r.applied) refreshProducts();
+  } catch (e) {} // not connected or no internet: the timer sends it later
+}
+// Shows the latest stock, unless something here is still unsaved
+async function refreshProducts() {
+  if (isDirty() || editing) return;
+  try {
+    const l = await readJSON('data/products.json'); l.forEach((p) => { p.variants = p.variants || []; });
+    products = l; saved.products = JSON.stringify(products); renderList(); updateSaveState();
+  } catch (e) {}
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (token && hiddenAt && Date.now() - hiddenAt > 5 * 60e3) refreshProducts();
 });
 window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -749,7 +805,18 @@ $('#e-addcat').addEventListener('click', () => {
 $('#e-cats').addEventListener('change', () => {
   editing.cat = [...document.querySelectorAll('#e-cats input:checked')].map((i) => i.value);
 });
+const sorted = (x) => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
 $('#e-ok').addEventListener('click', () => {
+  const isNew = editing.isNew;
+  if (commitEditor()) toast(isNew ? 'Producto creado. Tocá Guardar para publicarlo' : 'Cambios listos. Tocá Guardar para publicarlos');
+});
+$('#e-mlgo').addEventListener('click', async () => {
+  const p = commitEditor(); if (!p) return;
+  if (isDirty() && !(await saveAll())) return;
+  openMls(p.id);
+});
+// Puts what is in the form into the list; returns the product, or nothing if something is missing
+function commitEditor() {
   const name = $('#e-name').value.trim();
   if (!name) return toast('Poné un nombre al producto', true);
   const price = Math.max(0, Math.round(+$('#e-price').value || 0));
@@ -768,10 +835,10 @@ $('#e-ok').addEventListener('click', () => {
     ...(editing.pop ? { pop: editing.pop } : {}), ...(editing.mlIds && $('#e-ml').value.trim() === (editing.ml || '') ? { mlIds: editing.mlIds } : {})
   };
   const i = products.findIndex((x) => x.id === p.id);
-  if (i >= 0) products[i] = p; else products.unshift(p);
+  if (i < 0) products.unshift(p); else if (sorted(products[i]) !== sorted(p)) products[i] = p;
   closeEditor(); renderList(); updateSaveState();
-  toast(i >= 0 ? 'Cambios listos. Tocá Guardar para publicarlos' : 'Producto creado. Tocá Guardar para publicarlo');
-});
+  return p;
+}
 $('#e-del').addEventListener('click', () => {
   if (!confirm('¿Eliminar "' + (editing.name || 'este producto') + '"? Se borra de la página al guardar.')) return;
   products = products.filter((p) => p.id !== editing.id);
@@ -779,7 +846,7 @@ $('#e-del').addEventListener('click', () => {
 });
 $('#new-prod').addEventListener('click', () => openEditor(null));
 $('#sheet-close').addEventListener('click', closeEditor);
-$('#sheet-bg').addEventListener('click', closeEditor);
+$('#sheet-bg').addEventListener('click', () => { closeEditor(); closeMls(); });
 
 // ---------- Photo upload (resized in the phone before uploading) ----------
 async function uploadPhoto(file, name) {
@@ -935,7 +1002,7 @@ $('#orders').addEventListener('click', async (e) => {
   catch (err) { toast('No se pudo guardar. Probá de nuevo.', true); b.disabled = false; return; }
   o.status = st; renderOrders();
   toast(st === 'vendido' ? 'Venta confirmada ✓' : st === 'no' ? 'Marcado: no se concretó' : 'Volvió a sin confirmar');
-  if (st === 'vendido' && confirm('¿Descontar del stock lo que se vendió en el pedido #' + o.id + '?')) {
+  if (st === 'vendido' && confirm('¿Descontar del stock lo que se vendió en el pedido #' + o.id + '? También se descuenta en Mercado Libre.')) {
     for (const it of o.items) {
       const p = byPid(it.pid); if (!p) continue;
       const v = it.v ? p.variants.find((x) => x.name === it.v) : null;
@@ -1012,7 +1079,7 @@ async function loadMl() {
     $('#ml-card').classList.toggle('kbad', !!bad);
     $('#ml-body').innerHTML = (bad
       ? '<p style="font-size:14px;color:var(--bad)"><b>⚠️ El stock no se está actualizando.</b> ' + esc(st.error ? st.error.msg : 'Hace más de una hora que no se revisa Mercado Libre.') + '<br>Última revisión: ' + ago(st.synced) + '.</p>'
-      : '<p style="font-size:14px">✅ Conectado' + (st.nick ? ' como <b>' + esc(st.nick) + '</b>' : '') + '. Cada 15 minutos reviso Mercado Libre: si cambia el stock, cambia en la web, y si publicás algo nuevo, se agrega solo con 20% menos. Última revisión: ' + ago(st.synced) + '.</p>') +
+      : '<p style="font-size:14px">✅ Conectado' + (st.nick ? ' como <b>' + esc(st.nick) + '</b>' : '') + '. El stock va en los dos sentidos: lo que cambia en Mercado Libre pasa a la web en 15 minutos o menos, y lo que guardás acá pasa a Mercado Libre en el momento. Lo nuevo que publiques allá se agrega solo a la web con 20% menos. Última revisión: ' + ago(st.synced) + '.</p>') +
       '<div class="order-btns" style="grid-template-columns:1fr 1fr"><button class="btn soft" id="ml-sync">Revisar ahora</button><button class="btn soft" id="ml-reconnect">Volver a conectar</button></div>' + log;
   } else if (st.configured) {
     $('#ml-body').innerHTML = '<p style="font-size:14px">Último paso: tocá el botón e iniciá sesión con la cuenta de Mercado Libre de la tienda.</p>' +
@@ -1039,10 +1106,102 @@ $('#ml-body').addEventListener('click', async (e) => {
   }
   if (id === 'ml-sync') {
     e.target.disabled = true; e.target.textContent = 'Revisando…';
-    try { const r = await statsApi('/ml/sync', { method: 'POST' }); toast(r.ok ? (r.applied ? r.applied + ' cambio(s) aplicados ✓' : 'Todo igual, no hay cambios') : r.msg, !r.ok); }
+    try { const r = await runSync(); if (r.applied) refreshProducts(); toast(r.ok ? (r.applied ? r.applied + ' cambio(s) aplicados ✓' : 'Todo igual, no hay cambios') : r.msg, !r.ok); }
     catch (err) { toast('No se pudo revisar ahora.', true); }
     loadMl();
   }
+});
+
+// ---------- One product in Mercado Libre: price, pause and publish ----------
+let mlsPid = null, mlItems = null, mlFound = {};
+const LTYPE = { gold_special: 'Clásica', gold_pro: 'Premium' };
+const mlApi = (method, path, body) => statsApi('/ml/api', { method: 'POST', body: JSON.stringify({ method, path, body }) });
+const mlErr = (r) => { const d = (r && r.data) || {}, c = (d.cause || []).find((x) => x.type !== 'warning'); return String((c && c.message) || d.message || 'error ' + (r && r.status)).slice(0, 160); };
+const mlKeys = (o) => (String(o.ml || '').replace(/-/g, '').match(/MLAU?\d+/g) || []).concat(o.mlIds || []);
+const mlsTargets = (p) => p.variants.length ? p.variants.map((v) => ({ o: v, tone: v.name })) : [{ o: p, tone: '' }];
+const listingsOf = (o) => { const k = mlKeys(o); return mlItems.filter((x) => x.status !== 'closed' && [x.id, x.catalog_product_id, x.user_product_id].some((y) => y && k.includes(y))); };
+function closeMls() { $('#mls').classList.add('hidden'); if (!editing) $('#sheet-bg').classList.add('hidden'); mlsPid = null; }
+$('#mls-close').addEventListener('click', closeMls);
+async function openMls(pid) {
+  mlsPid = pid; mlFound = {};
+  $('#mls-body').innerHTML = '<p class="empty">Cargando Mercado Libre…</p>';
+  $('#mls').classList.remove('hidden'); $('#sheet-bg').classList.remove('hidden'); $('#mls').scrollTop = 0;
+  await reloadMls();
+}
+async function reloadMls() {
+  const pid = mlsPid;
+  try { mlItems = (await statsApi('/ml/metrics?part=items')).items; }
+  catch (e) { if (mlsPid === pid) $('#mls-body').innerHTML = '<p class="empty">No se pudo leer Mercado Libre. Fijate en Pedidos si está conectado.</p>'; return; }
+  if (mlsPid === pid) renderMls();
+}
+function renderMls() {
+  const p = byPid(mlsPid); if (!p) return closeMls();
+  $('#mls-body').innerHTML = '<p style="font-weight:700;margin:0 0 10px">' + esc(p.name) + '</p>' + mlsTargets(p).map((t, i) => {
+    const l = listingsOf(t.o), q = +t.o.stock || 0;
+    return '<div class="box" data-t="' + i + '">' + (t.tone ? '<b>' + esc(t.tone) + '</b><br>' : '') + '<span style="font-size:13px;color:var(--muted)">En la web: ' + q + (q === 1 ? ' unidad' : ' unidades') + '</span>' +
+      l.map((x) => {
+        const n = +x.available_quantity || 0, on = x.status === 'active', hand = x.status === 'paused' && n > 0;
+        const state = on ? 'A la venta · ' + n + ' en stock' : hand ? 'Pausada a mano' : x.status === 'paused' ? 'Sin stock. Se reactiva sola cuando cargues stock acá' : x.status === 'under_review' ? 'En revisión por Mercado Libre' : 'No está a la venta';
+        return '<div data-ml="' + esc(x.id) + '" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">' +
+          '<a href="' + esc(x.permalink) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:600">' + esc(x.title) + '</a>' +
+          '<p style="font-size:12px;margin:4px 0 8px;color:' + (on ? 'var(--ok)' : 'var(--muted)') + '">' + state + (LTYPE[x.listing_type_id] ? ' · ' + LTYPE[x.listing_type_id] : '') + '</p>' +
+          '<div class="row"><input class="in" type="number" inputmode="numeric" min="1" value="' + (+x.price || '') + '" aria-label="Precio en Mercado Libre"><button class="btn soft" type="button" data-mlprice>Cambiar precio</button></div>' +
+          (on ? '<button class="btn soft full" type="button" data-mlstatus="paused" style="margin-top:8px">Pausar</button>' : hand ? '<button class="btn soft full" type="button" data-mlstatus="active" style="margin-top:8px">Volver a activar</button>' : '') + '</div>';
+      }).join('') + (l.length ? '' : mlsForm(p, t, i)) + '</div>';
+  }).join('');
+}
+function mlsForm(p, t, i) {
+  if (!(+t.o.stock > 0)) return '<p style="font-size:13px;margin:8px 0 0">No está en Mercado Libre. Cargale stock para poder publicarlo.</p>';
+  const f = mlFound[i], web = +p.offer || +p.price || 0;
+  return '<div style="margin-top:10px"><label class="f"><span>Código de barras (los números de abajo de las barras)</span><input class="in" data-f="gtin" inputmode="numeric" value="' + esc((f && f.gtin) || '') + '"></label>' +
+    '<button class="btn soft full" type="button" data-mlfind>Buscar en Mercado Libre</button>' +
+    (f ? '<div style="margin:12px 0"><p style="font-size:13px;font-weight:600;margin:0 0 6px">' + (f.list.length ? '¿Cuál es? Mirá bien el tono y el tamaño' : 'No está en el catálogo: se publica con tus fotos') + '</p>' +
+      f.list.map((x) => '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px">' + esc(x.name) + '</label>').join('') +
+      '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px"><input type="radio" name="mlc' + i + '" value=""' + (f.list.length ? '' : ' checked') + '>' + (f.list.length ? 'Ninguno: publicar con mis fotos' : 'Publicar con mis fotos') + '</label></div>' +
+      '<label class="f"><span>Precio en Mercado Libre ($)</span><input class="in" data-f="price" type="number" inputmode="numeric" min="1" value="' + Math.round(web / 0.8 / 100) * 100 + '"></label>' +
+      '<label class="f"><span>Tamaño del paquete</span><select class="in" data-f="size"><option value="chico">Chico (labial, máscara, delineador)</option><option value="mediano">Mediano (base, sérum, paleta)</option><option value="grande">Grande (crema corporal, perfume, set)</option></select></label>' +
+      '<label class="f"><span>Tipo de publicación</span><select class="in" data-f="type"><option value="gold_special">Clásica</option><option value="gold_pro">Premium (cuotas, con más comisión)</option></select></label>' +
+      '<p data-out style="font-size:13px;color:var(--bad);margin:0 0 8px"></p>' +
+      '<button class="btn full" type="button" data-mlpub style="background:#ffe600;color:#2d3277">Publicar en Mercado Libre</button>' : '') + '</div>';
+}
+$('#mls-body').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'), box = e.target.closest('[data-t]'); if (!b || !box) return;
+  const p = byPid(mlsPid), i = +box.dataset.t, t = mlsTargets(p)[i], item = b.closest('[data-ml]'), val = (k) => { const x = box.querySelector('[data-f="' + k + '"]'); return x ? x.value.trim() : ''; };
+  const label = b.textContent; b.disabled = true; b.textContent = 'Un momento…';
+  const back = () => { b.disabled = false; b.textContent = label; };
+  try {
+    if (item) {
+      const x = mlItems.find((y) => y.id === item.dataset.ml), change = 'mlprice' in b.dataset ? { price: Math.round(+item.querySelector('input').value || 0) } : { status: b.dataset.mlstatus };
+      if ('price' in change && change.price < 1) { toast('Poné un precio', true); return back(); }
+      if (change.status === 'paused' && !confirm('¿Pausar en Mercado Libre? También queda sin stock en la web.')) return back();
+      const r = await mlApi('PUT', '/items/' + x.id, change);
+      if (!r.ok) { toast('Mercado Libre no lo aceptó: ' + mlErr(r), true); return back(); }
+      toast('Cambiado en Mercado Libre ✓');
+      const s = await runSync(); if (s.applied) await refreshProducts();
+      return reloadMls();
+    }
+    if ('mlfind' in b.dataset) {
+      const gtin = val('gtin').replace(/\D/g, ''), q = [p.brand === 'Otras marcas' ? '' : p.brand, p.name, t.tone || p.tone].filter(Boolean).join(' ');
+      const r = await mlApi('GET', '/products/search?status=active&site_id=MLA&limit=6&' + (gtin ? 'product_identifier=' + gtin : 'q=' + encodeURIComponent(q)));
+      const list = r.ok ? ((r.data || {}).results || []).filter((x) => !(x.children_ids || []).length).slice(0, 6) : [];
+      mlFound[i] = { gtin, list: list.map((x) => ({ id: x.id, name: x.name, img: String((((x.pictures || [])[0] || {}).url) || '').replace('http://', 'https://') })) };
+      return renderMls();
+    }
+    if ('mlpub' in b.dataset) {
+      const pick = box.querySelector('input[type=radio]:checked'), out = box.querySelector('[data-out]'); out.textContent = '';
+      if (!pick) { out.textContent = 'Elegí cuál es, o "Ninguno".'; return back(); }
+      const req = { pid: p.id, tone: t.tone, catalog: pick.value, gtin: val('gtin'), price: +val('price'), size: val('size'), type: val('type') };
+      const send = (check) => statsApi('/ml/publish', { method: 'POST', body: JSON.stringify({ ...req, check }) });
+      const c = await send(true);
+      if (!c.ok) { out.textContent = c.error || c.errors.join(' '); return back(); }
+      if (!confirm('Se publica en Mercado Libre:\n\n' + c.sum.name + '\n' + money.format(c.sum.price) + ' · ' + c.sum.qty + (c.sum.qty === 1 ? ' unidad' : ' unidades') + ' · ' + LTYPE[c.sum.type] + '\n\n¿Publicar?')) return back();
+      const r = await send(false);
+      if (!r.ok) { out.textContent = r.error || r.errors.join(' '); return back(); }
+      toast('Publicado en Mercado Libre ✓'); await refreshProducts();
+      return reloadMls();
+    }
+  } catch (err) { toast('No se pudo hacer. Probá de nuevo.', true); }
+  back();
 });
 
 // ---------- Cálculo: what sells, what people look at, what they want but don't buy ----------
