@@ -493,7 +493,7 @@ details.adv2{border-top:1px solid var(--line);margin:8px 0 0}details.adv2 summar
       <label class="f"><span>Ubicación</span><input class="in" data-set="place"></label>
       <label class="f"><span>Instagram (link)</span><input class="in" data-set="instagram"></label>
       <label class="f"><span>TikTok (link)</span><input class="in" data-set="tiktok"></label>
-      <label class="f"><span>Descuento por transferencia (%)</span><input class="in" data-set="transferDiscount" type="number" min="0" max="90" inputmode="numeric"></label>
+      <label class="f"><span>Descuento pagando en efectivo (%)</span><input class="in" data-set="transferDiscount" type="number" min="0" max="90" inputmode="numeric"></label>
     </div>
     <div class="card">
       <h2>Precios de envío a domicilio</h2>
@@ -1513,7 +1513,7 @@ async function iaAsk(k, text) {
   else S.log.push({ t: mine.length ? (r.ask ? r.ask + ' Mientras tanto, ¿hago esto?' : 'Voy a hacer esto. ¿Está bien?') : 'Eso no lo puedo hacer yo sola. ¿Se lo mando a Claude?', lines: todo.length > 14 ? [...todo.slice(0, 12).map(iaLine), 'Y ' + (todo.length - 12) + ' más, con el mismo cambio.'] : todo.map(iaLine), go: todo });
   paintIa(k);
 }
-const SET_ES = { tagline: 'Frase de la página', heroTitle: 'Título de la portada', heroHighlight: 'Parte en color del título', heroText: 'Texto de la portada', badges: 'Etiquetas de la portada', place: 'Zona', email: 'Mail', instagram: 'Instagram', tiktok: 'TikTok', transferDiscount: 'Descuento por transferencia', freeShippingFrom: 'Envío gratis desde', 'shipping.avellaneda': 'Envío a Avellaneda', 'shipping.lanus': 'Envío a Lanús', 'shipping.caba15': 'Envío a CABA hasta 15 km', 'shipping.caba20': 'Envío a CABA de 15 a 20 km', 'shipping.caba25': 'Envío a CABA de 20 a 25 km', 'colors.pink': 'Color rosa', 'colors.purple': 'Color violeta', 'colors.peach': 'Color durazno' };
+const SET_ES = { tagline: 'Frase de la página', heroTitle: 'Título de la portada', heroHighlight: 'Parte en color del título', heroText: 'Texto de la portada', badges: 'Etiquetas de la portada', place: 'Zona', email: 'Mail', instagram: 'Instagram', tiktok: 'TikTok', transferDiscount: 'Descuento pagando en efectivo', freeShippingFrom: 'Envío gratis desde', 'shipping.avellaneda': 'Envío a Avellaneda', 'shipping.lanus': 'Envío a Lanús', 'shipping.caba15': 'Envío a CABA hasta 15 km', 'shipping.caba20': 'Envío a CABA de 15 a 20 km', 'shipping.caba25': 'Envío a CABA de 20 a 25 km', 'colors.pink': 'Color rosa', 'colors.purple': 'Color violeta', 'colors.peach': 'Color durazno' };
 const setGet = (k) => k.split('.').reduce((o, x) => (o || {})[x], settings);
 const setPut = (k, v) => { const [a, b] = k.split('.'); if (b) settings[a] = { ...(settings[a] || {}), [b]: v }; else settings[a] = v; };
 function iaLine(x) {
