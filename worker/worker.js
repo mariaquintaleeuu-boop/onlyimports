@@ -183,13 +183,14 @@ const CLASSIFY = [
   [/perfum|parfum|colonia|body (splash|mist)/, 'Perfumes', 'Perfumes'],
   [/brocha|pincel|esponja|brush/, 'Brochas y accesorios', 'Brochas y esponjas'],
   [/ceja|brow/, 'Cejas', 'Productos para cejas'],
+  [/^(?!.*(delinea|liner|perfilador)).*(lapiz|barra) (de )?labi/, 'Labios', 'Labiales y gloss'],
   [/(delinea|liner|lapiz|perfilador).*(labi|lip)|(labi|lip).*(delinea|liner|lapiz|perfilador)/, 'Labios', 'Delineadores de labios'],
   [/pestan|rimel/, 'Ojos', 'Máscaras de pestañas'],
   [/delinea|eyeliner|perfilador/, 'Ojos', 'Delineadores de ojos'],
   [/sombra|eyeshadow/, 'Ojos', 'Sombras y paletas'],
   [/balsamo|tinta|lip (oil|balm|tint)/, 'Labios', 'Bálsamos y tintes'],
   [/labial|lipstick|gloss|brillo de labios/, 'Labios', 'Labiales y gloss'],
-  [/rubor|blush/, 'Rostro', 'Rubores'], [/iluminador|highlight/, 'Rostro', 'Iluminadores'],
+  [/rubor|blush|colorete/, 'Rostro', 'Rubores'], [/iluminador|highlight/, 'Rostro', 'Iluminadores'],
   [/corrector|concealer/, 'Rostro', 'Correctores'], [/bronce|bronz/, 'Rostro', 'Bronceadores'], [/contorno|contour/, 'Rostro', 'Contorno'],
   [/primer|prebase/, 'Rostro', 'Primers'], [/polvo|powder/, 'Rostro', 'Polvos'], [/base de maquillaje|foundation/, 'Rostro', 'Bases'],
   [/paleta/, 'Ojos', 'Sombras y paletas'],
@@ -211,7 +212,7 @@ function lookAlike(products, title) {
   return products.find((p) => { const n = words(p.name), min = Math.min(n.length, w.length); return min >= 3 && !p.ml && n.filter((x) => w.includes(x)).length / min >= 0.7; });
 }
 // Same product already in the shop? A new tone goes inside it; a second listing of the same tone is only linked
-const brandKey = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/cosmetics$/, '');
+const brandKey = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/(cosmetics|professionalmakeup)$/, '');
 const COMMON = 'lip lips liner labial labios tinta tint cheek mejillas mas mascara mascaras pestanas delineador lapiz sombra sombras ojos crema set kit pack larga duracion maquillaje makeup original para rostro facial piel'.split(' ');
 const coreWords = (t, brand, tone) => { const no = words(tone || ''); return words(t).filter((w) => !COMMON.includes(w) && !no.includes(w) && !brandKey(brand).includes(w)); };
 function sameTone(a, b) {
@@ -240,7 +241,7 @@ function relative(products, it) {
 const tidyName = (t) => { const seen = new Set(), out = []; for (const w of String(t || '').split(/\s+/)) { const k = plain(w).replace(/[^a-z0-9]/g, ''); if (k.length > 2 && seen.has(k)) continue; seen.add(k); if ((out.join(' ') + ' ' + w).length > 75) break; out.push(w); } return out.join(' '); };
 function productFrom(it, desc, products) {
   const t = plain(it.title), c = CLASSIFY.find((x) => x[0].test(t)) || [null, 'Cuerpo y bienestar', 'Cuidado personal'];
-  const key = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/cosmetics$/, ''), raw = attr(it, 'BRAND');
+  const key = (b) => plain(b).replace(/[^a-z0-9]/g, '').replace(/(cosmetics|professionalmakeup)$/, ''), raw = attr(it, 'BRAND');
   const brand = raw ? (products.find((p) => key(p.brand) === key(raw)) || { brand: raw }).brand : 'Otras marcas';
   const img = (x) => /^\d+-ML[A-Z]\d+_\d+$/.test(x.id) ? 'https://http2.mlstatic.com/D_NQ_NP_2X_' + x.id + '-F.webp' : x.secure_url;
   const pics = (it.pictures || []).slice(0, 5).map(img).filter(Boolean);

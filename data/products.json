@@ -6,7 +6,7 @@
   "cat": [
    "Labios"
   ],
-  "type": "Delineadores de labios",
+  "type": "Labiales y gloss",
   "price": 76000,
   "offer": 0,
   "stock": 1,
@@ -37,7 +37,7 @@
   "cat": [
    "Labios"
   ],
-  "type": "Delineadores de labios",
+  "type": "Labiales y gloss",
   "price": 76000,
   "offer": 0,
   "stock": 1,
@@ -64,7 +64,7 @@
  {
   "id": "p70",
   "name": "Corrector De Ojeras Nyx Professional Makeup Bare With Me Serum Tono Medium",
-  "brand": "NYX Professional Makeup",
+  "brand": "NYX",
   "cat": [
    "Rostro"
   ],
@@ -103,9 +103,9 @@
   "name": "Colorete Cremoso, Suave Y Glamuroso De E.l.f. - Plum Intended 82267",
   "brand": "e.l.f.",
   "cat": [
-   "Cuerpo y bienestar"
+   "Rostro"
   ],
-  "type": "Cuidado personal",
+  "type": "Rubores",
   "price": 36000,
   "offer": 0,
   "stock": 2,
