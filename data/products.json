@@ -1,5 +1,35 @@
 [
  {
+  "id": "p68",
+  "name": "Kiko Milano-hidra Lipgloss Con Efecto 3d-color 21 Brun Rose 21 Rosa",
+  "brand": "Kiko Milano",
+  "cat": [
+   "Labios"
+  ],
+  "type": "Labiales y gloss",
+  "price": 55200,
+  "offer": 0,
+  "stock": 1,
+  "img": "https://http2.mlstatic.com/D_NQ_NP_2X_631161-MLU73304440548_122023-F.webp",
+  "mp": "",
+  "ml": "https://articulo.mercadolibre.com.ar/MLA-2450781011-kiko-milano-hidra-lipgloss-con-efecto-3d-color-21-brun-rose-21-brun-rosa-_JM",
+  "mlIds": [
+   "MLA28813982",
+   "MLAU6561877740",
+   "MLA2450781011"
+  ],
+  "variants": [],
+  "images": [
+   "https://http2.mlstatic.com/D_NQ_NP_2X_664531-MLU74159468325_012024-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_661975-MLU73304440568_122023-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_882230-MLA108239331688_032026-F.webp"
+  ],
+  "desc": "Lápiz labial hidratante con efecto 3D para un resultado superbrillante. La textura, suave y sensorial, se funde con los labios, dejándolos suaves y luminosos. La fórmula contiene extracto de Bidens. La sensorialidad extrema mejora la experiencia de aplicación y la consiguiente sensación de confort. La aplicación es fácil y ultradelgada, y se adhiere inmediatamente a los labios. El embalaje moderno está realzado por una tapa metalizada con el logotipo de KK grabado en la parte superior.",
+  "mlPrice": 69000,
+  "pop": 0,
+  "tone": "21 Brun Rosa"
+ },
+ {
   "id": "p67",
   "name": "Brillo Labial Kiko Milano 3d Hydra Gloss Hidratante Con Efecto 3d Color 17",
   "brand": "Kiko Milano",
@@ -959,7 +989,7 @@
   "type": "Máscaras de pestañas",
   "price": 25000,
   "offer": 21000,
-  "stock": 6,
+  "stock": 5,
   "img": "img/p/cc80262f69bcc60d.jpg",
   "images": [
    "img/p/fd7836135448e2a4.jpg",
@@ -984,7 +1014,7 @@
    },
    {
     "name": "I love Extreme Crazy",
-    "stock": 3,
+    "stock": 2,
     "img": "img/p/fd7836135448e2a4.jpg",
     "ml": "https://www.mercadolibre.com.ar/p/MLA24068808?pdp_filters=seller_id%3A2986264091",
     "desc": "Máscara I Love Extreme Crazy Volume de Essence: volumen extremo con su cepillo grande de fibras, para pestañas súper cargadas desde la primera pasada. Color negro intenso.",
@@ -1472,7 +1502,7 @@
   "type": "Labiales y gloss",
   "price": 35000,
   "offer": 0,
-  "stock": 2,
+  "stock": 4,
   "img": "img/p/1b8eee13c5d2128c.jpg",
   "images": [
    "img/p/6b2052fdf9e9e684.jpg",
@@ -1482,6 +1512,20 @@
   "mp": "",
   "ml": "https://www.mercadolibre.com.ar/p/MLA67838906?pdp_filters=seller_id%3A2986264091",
   "variants": [
+   {
+    "name": "Pink Quartz",
+    "stock": 2,
+    "img": "https://http2.mlstatic.com/D_NQ_NP_2X_934941-MLU75542330326_042024-F.webp",
+    "ml": "https://articulo.mercadolibre.com.ar/MLA-2450693183-elf-glow-reviver-lip-oil-labial-de-aceite-ultra-brillante-acabado-brillantes-color-pink-quartz-_JM",
+    "mlIds": [
+     "MLA35590782",
+     "MLAU6561969946",
+     "MLA2450693183"
+    ],
+    "gtin": [
+     "609332820043"
+    ]
+   },
    {
     "name": "Mauve Mentality",
     "stock": 0,
