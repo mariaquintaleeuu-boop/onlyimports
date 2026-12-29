@@ -1,5 +1,39 @@
 [
  {
+  "id": "p69",
+  "name": "Colorete Cremoso, Suave Y Glamuroso De E.l.f. - Plum Intended 82267",
+  "brand": "e.l.f.",
+  "cat": [
+   "Cuerpo y bienestar"
+  ],
+  "type": "Cuidado personal",
+  "price": 36000,
+  "offer": 0,
+  "stock": 2,
+  "img": "https://http2.mlstatic.com/D_NQ_NP_2X_953742-MLA114259869145_072026-F.webp",
+  "mp": "",
+  "ml": "https://articulo.mercadolibre.com.ar/MLA-2450820653-colorete-cremoso-suave-y-glamuroso-de-elf-plum-intended-82267-_JM",
+  "mlIds": [
+   "MLA75109842",
+   "MLAU6562047792",
+   "MLA2450820653"
+  ],
+  "variants": [],
+  "images": [
+   "https://http2.mlstatic.com/D_NQ_NP_2X_960955-MLA114260011835_072026-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_876977-MLA114259640097_072026-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_690030-MLA113039988960_072026-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_789940-MLA114259640119_072026-F.webp"
+  ],
+  "desc": "e.l.f. Soft Glam Cream Blush Stick Rubor en Barra\n\nDale a tus mejillas un toque de color natural y saludable con el e.l.f. Soft Glam Cream Blush Stick.\n\nSu formato en barra permite una aplicación rápida, cómoda y precisa. Su textura cremosa se difumina fácilmente sobre la piel para lograr un acabado",
+  "mlPrice": 45000,
+  "pop": 0,
+  "tone": "Plum Intended",
+  "gtin": [
+   "609332822672"
+  ]
+ },
+ {
   "id": "p68",
   "name": "Kiko Milano-hidra Lipgloss Con Efecto 3d-color 21 Brun Rose 21 Rosa",
   "brand": "Kiko Milano",
@@ -1110,7 +1144,7 @@
   "type": "Delineadores de labios",
   "price": 12500,
   "offer": 0,
-  "stock": 8,
+  "stock": 7,
   "img": "img/p/eb81039d6a721405.jpg",
   "images": [
    "img/p/8e3d5e957423fd52.jpg",
@@ -1136,7 +1170,7 @@
    },
    {
     "name": "Dark cocoa",
-    "stock": 4,
+    "stock": 3,
     "img": "",
     "ml": "https://www.mercadolibre.com.ar/p/MLA52903161?pdp_filters=seller_id%3A2986264091",
     "mlIds": [
