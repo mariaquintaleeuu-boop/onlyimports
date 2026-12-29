@@ -1483,13 +1483,13 @@
   "type": "Bálsamos y tintes",
   "price": 28000,
   "offer": 0,
-  "stock": 1,
+  "stock": 0,
   "img": "img/p/29fcc951fa0ca2ac.jpg",
   "mp": "",
   "variants": [
    {
     "name": "Maple latte",
-    "stock": 1,
+    "stock": 0,
     "img": "https://http2.mlstatic.com/D_NQ_NP_2X_702587-MLA114277090359_072026-F.webp",
     "ml": "https://www.mercadolibre.com.ar/p/MLA75175335?pdp_filters=seller_id%3A2986264091",
     "mlIds": [
