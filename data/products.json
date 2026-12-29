@@ -1,5 +1,70 @@
 [
  {
+  "id": "p67",
+  "name": "Brillo Labial Kiko Milano 3d Hydra Gloss Hidratante Con Efecto 3d Color 17",
+  "brand": "Kiko Milano",
+  "cat": [
+   "Labios"
+  ],
+  "type": "Labiales y gloss",
+  "price": 60000,
+  "offer": 0,
+  "stock": 1,
+  "img": "https://http2.mlstatic.com/D_NQ_NP_2X_952571-MLU72938730658_112023-F.webp",
+  "mp": "",
+  "ml": "https://articulo.mercadolibre.com.ar/MLA-2450643547-brillo-labial-kiko-milano-3d-hydra-gloss-hidratante-con-efecto-3d-color-17-rosa-_JM",
+  "mlIds": [
+   "MLA28258868",
+   "MLAU6490916997",
+   "MLA2450643547"
+  ],
+  "variants": [],
+  "images": [
+   "https://http2.mlstatic.com/D_NQ_NP_2X_707252-MLU74139470257_012024-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_708220-MLA88016650243_072025-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_612889-MLA88016739853_072025-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_605344-MLA93963241423_102025-F.webp"
+  ],
+  "desc": "El brillo de labios Hydra 3D de Kiko Milano Glossy Finish Color 17 es un brillo de lápiz labial hidratante con efecto 3D para un resultado superbrillante. Su textura suave y sensorial se funde con los labios, dejándolos suaves y luminosos. La fórmula contiene extracto de Bidens. \n \n La sensorialidad extrema mejora la experiencia de aplicación y la consiguiente sensación de confort. La aplicación es fácil y ultradelgada, y se adhiere inmediatamente a los labios. \n \n El embalaje moderno está realzado por una tapa metalizada con el logotipo de KK grabado en la parte superior.",
+  "mlPrice": 75000,
+  "pop": 0,
+  "tone": "Rosa"
+ },
+ {
+  "id": "p66",
+  "name": "Brillo Labial Kiko Milano Gloss 3d Hydra Lipgloss Pearly Amaryllis Red",
+  "brand": "Kiko Milano",
+  "cat": [
+   "Labios"
+  ],
+  "type": "Labiales y gloss",
+  "price": 55200,
+  "offer": 0,
+  "stock": 1,
+  "img": "https://http2.mlstatic.com/D_NQ_NP_2X_922060-MLU73413446070_122023-F.webp",
+  "mp": "",
+  "ml": "https://articulo.mercadolibre.com.ar/MLA-4397077100-brillo-labial-kiko-milano-gloss-3d-hydra-lipgloss-pearly-amaryllis-red-_JM",
+  "mlIds": [
+   "MLA29044268",
+   "MLAU6490954049",
+   "MLA4397077100"
+  ],
+  "variants": [],
+  "images": [
+   "https://http2.mlstatic.com/D_NQ_NP_2X_765579-MLU74110329279_012024-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_846896-MLA92587490595_092025-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_687368-MLA92587885651_092025-F.webp",
+   "https://http2.mlstatic.com/D_NQ_NP_2X_855101-MLA92397241140_092025-F.webp"
+  ],
+  "desc": "Brillo de labios emoliente con efecto 3D para un resultado brillante. Su textura suave y sensorial se funde sobre los labios, dejándolos lisos y brillantes. Contiene extracto de Bidens* que proporciona una hidratación intensa.\n\nLa experiencia de aplicación es realzada por su extrema sensorialidad, proporcionando una sensación de confort posterior. Su aplicación es fácil y fluida, con una adherencia inmediata a los labios.\n\nEl diseño moderno del envase se destaca por un tapón metalizado con el logotipo KK grabado en la parte superior.",
+  "mlPrice": 69000,
+  "pop": 0,
+  "tone": "Pearly amaryllis red",
+  "gtin": [
+   "8025272603980"
+  ]
+ },
+ {
   "id": "p65",
   "name": "Esponja E.l.f. Blanco",
   "brand": "e.l.f.",
